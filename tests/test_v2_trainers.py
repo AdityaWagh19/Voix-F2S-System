@@ -14,9 +14,12 @@ import torch.nn.functional as F
 
 from voix.models.contrastive_net import ContrastiveFaceVoiceNet
 from voix.training.trainer_adapter_cfvn import (
+    _fit_input_whitening,
     _head_losses,
     adapter_centered_norm_loss,
     adapter_diversity_loss,
+    adapter_pairwise_structure_loss,
+    pairwise_cosine_tail_stats,
 )
 from voix.training.trainer_cfvn import speaker_centroid_targets
 from voix.training.trainer_cvae_v3_diversity import (
@@ -325,6 +328,93 @@ class TestAdapterLoss:
         loss.backward()
         assert float(prediction.grad.norm()) > 0.0
 
+    def test_symmetric_norm_loss_penalizes_overshoot(self):
+        center = torch.zeros(1, 8)
+        unit = torch.eye(8)[:4]
+
+        matched = adapter_centered_norm_loss(
+            (center + unit).requires_grad_(),
+            center,
+            target_norm=1.0,
+            mode="symmetric",
+        )
+        assert float(matched) == pytest.approx(0.0, abs=1e-6)
+
+        under = adapter_centered_norm_loss(
+            center + 0.5 * unit,
+            center,
+            target_norm=1.0,
+            mode="symmetric",
+        )
+        over = adapter_centered_norm_loss(
+            center + 2.0 * unit,
+            center,
+            target_norm=1.0,
+            mode="symmetric",
+        )
+        assert float(under) == pytest.approx(0.25, abs=1e-5)
+        assert float(over) == pytest.approx(1.0, abs=1e-5)
+
+        # The historical hinge mode leaves overshoot unpenalized.
+        hinge_over = adapter_centered_norm_loss(
+            center + 2.0 * unit, center, target_norm=1.0
+        )
+        assert float(hinge_over) == pytest.approx(0.0, abs=1e-6)
+
+    def test_pairwise_structure_loss_is_zero_for_matching_geometry(self):
+        center = torch.zeros(1, 4)
+        target = torch.eye(4)
+        prediction = target.clone().requires_grad_()
+        codes = torch.arange(4)
+        loss = adapter_pairwise_structure_loss(
+            prediction, target, codes, center
+        )
+        assert float(loss) == pytest.approx(0.0, abs=1e-6)
+        assert loss.requires_grad
+
+    def test_pairwise_structure_loss_penalizes_collapsed_speakers(self):
+        center = torch.zeros(1, 4)
+        target = torch.eye(4)
+        # Exactly identical rows sit at a cosine maximum, where the gradient
+        # is zero; use a near-collapsed matrix so the test exercises the
+        # penalty and its gradient away from that singular point.
+        collapsed = (target[:1].repeat(4, 1) + 0.01 * target).requires_grad_()
+        codes = torch.arange(4)
+        collapsed_loss = adapter_pairwise_structure_loss(
+            collapsed, target, codes, center
+        )
+        matching_loss = adapter_pairwise_structure_loss(
+            target, target, codes, center
+        )
+        assert float(collapsed_loss) == pytest.approx(0.98, abs=0.05)
+        assert float(matching_loss) == pytest.approx(0.0, abs=1e-6)
+        collapsed_loss.backward()
+        assert float(collapsed.grad.norm()) > 0.0
+
+    def test_pairwise_structure_loss_ignores_same_speaker_pairs(self):
+        center = torch.zeros(1, 4)
+        target = torch.eye(4)
+        codes = torch.zeros(4, dtype=torch.long)
+        loss = adapter_pairwise_structure_loss(
+            target[:1].repeat(4, 1), target, codes, center
+        )
+        assert float(loss) == 0.0
+
+    def test_pairwise_tail_stats_report_collapse(self):
+        center = torch.zeros(1, 4)
+        target = torch.eye(4)
+        codes = torch.arange(4)
+        collapsed = pairwise_cosine_tail_stats(
+            target[:1].repeat(4, 1), codes, center
+        )
+        assert collapsed["p90"] == pytest.approx(1.0, abs=1e-6)
+        assert collapsed["frac_gt_0.5"] == pytest.approx(1.0, abs=1e-6)
+        assert collapsed["frac_gt_0.8"] == pytest.approx(1.0, abs=1e-6)
+        spread = pairwise_cosine_tail_stats(target, codes, center)
+        assert spread["p90"] == pytest.approx(0.0, abs=1e-6)
+        assert spread["frac_gt_0.5"] == pytest.approx(0.0, abs=1e-6)
+        assert spread["frac_gt_0.8"] == pytest.approx(0.0, abs=1e-6)
+
     def test_centered_diversity_ignores_a_common_style_mean(self):
         center = torch.randn(1, 8)
         residual = torch.eye(8)[:6]
@@ -490,3 +580,43 @@ class TestCheckpointDevice:
         assert calls, "from_checkpoint must move the constructed module"
         assert calls[-1][0][0] == "cpu"
         assert next(loaded.parameters()).device.type == "cpu"
+
+
+class TestInputWhitening:
+    def test_whitening_reduces_off_diagonal_covariance(self):
+        generator = torch.Generator().manual_seed(0)
+        latent = torch.randn(512, 8, generator=generator)
+        mix = torch.randn(8, 8, generator=generator)
+        inputs = latent @ mix.T + 3.0
+
+        mean, whiten = _fit_input_whitening(inputs, shrink=0.0)
+        whitened = (inputs - mean) @ whiten
+        covariance = whitened.T @ whitened / (len(whitened) - 1)
+        off_diagonal = covariance - torch.diag(torch.diag(covariance))
+
+        assert mean.shape == (8,)
+        assert whiten.shape == (8, 8)
+        assert torch.isfinite(whiten).all()
+        # Without shrinkage the transform is an exact inverse square root, so
+        # the whitened covariance should be the identity up to float error.
+        assert float(off_diagonal.abs().max()) < 1e-3
+        assert torch.allclose(
+            covariance.diagonal(), torch.ones(8), atol=1e-3
+        )
+
+        # With shrinkage the transform is deliberately not exact, but it must
+        # still remove far more covariance than the raw inputs had.
+        raw = inputs - inputs.mean(dim=0)
+        raw_covariance = raw.T @ raw / (len(raw) - 1)
+        raw_off = raw_covariance - torch.diag(torch.diag(raw_covariance))
+        mean_shrunk, whiten_shrunk = _fit_input_whitening(inputs, shrink=0.01)
+        shrunk = (inputs - mean_shrunk) @ whiten_shrunk
+        shrunk_covariance = shrunk.T @ shrunk / (len(shrunk) - 1)
+        shrunk_off = shrunk_covariance - torch.diag(
+            torch.diag(shrunk_covariance)
+        )
+        assert float(shrunk_off.abs().max()) < float(raw_off.abs().max())
+
+    def test_rejects_invalid_shrink(self):
+        with pytest.raises(ValueError):
+            _fit_input_whitening(torch.randn(8, 4), shrink=1.0)

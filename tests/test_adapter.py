@@ -72,3 +72,27 @@ class TestStyleAdapter:
 
         out = adapter(extreme)
         assert torch.isfinite(out).all()
+
+    def test_whiten_input_is_fixed_and_differentiable(self):
+        adapter = StyleAdapter(in_dim=192, hidden_dim=256, out_dim=256, whiten_input=True)
+        mean = torch.randn(192)
+        whiten = torch.eye(192) * 0.5
+        adapter.set_input_whitening(mean, whiten)
+
+        e_s = torch.randn(8, 192, requires_grad=True)
+        out = adapter(e_s)
+        assert out.shape == (8, 256)
+        assert torch.isfinite(out).all()
+
+        out.sum().backward()
+        assert e_s.grad is not None
+        assert torch.isfinite(e_s.grad).all()
+        # Buffers are fixed: whitening is not a learned parameter.
+        assert sum(p.numel() for p in adapter.parameters()) == sum(
+            p.numel() for p in StyleAdapter(192, 256, 256).parameters()
+        )
+
+    def test_whiten_input_rejects_wrong_shape(self):
+        adapter = StyleAdapter(in_dim=192, hidden_dim=256, out_dim=256, whiten_input=True)
+        with pytest.raises(ValueError):
+            adapter.set_input_whitening(torch.zeros(191), torch.eye(192))

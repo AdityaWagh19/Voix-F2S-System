@@ -169,14 +169,50 @@ def validate_calibration(calibration: Mapping[str, Any]) -> None:
             raise ValueError(f"calibration delta for {gender!r} is not finite")
 
 
+def face_mean_for(
+    calibration: Mapping[str, Any], gender: str
+) -> torch.Tensor:
+    """Return the stored face-style mean for ``gender``.
+
+    The artifact stores ``real_mean`` and ``delta = real_mean - face_mean``,
+    so the face mean is recoverable without changing the frozen schema.
+    """
+    if gender not in GENDERS:
+        raise ValueError(f"gender must be one of {GENDERS}, got {gender!r}")
+    entry = calibration["by_gender"][gender]
+    real_mean = entry.get("real_mean")
+    delta = entry.get("delta")
+    if real_mean is None:
+        raise ValueError(f"calibration is missing real_mean for {gender!r}")
+    value = np.asarray(real_mean, dtype=np.float64).reshape(-1) - np.asarray(
+        delta, dtype=np.float64
+    ).reshape(-1)
+    return torch.as_tensor(value, dtype=torch.float64)
+
+
 def apply_translation(
     style: torch.Tensor,
     calibration: Mapping[str, Any],
     gender: str,
     *,
     alpha: Optional[float] = None,
+    timbre_alpha: Optional[float] = None,
+    prosody_alpha: Optional[float] = None,
+    deviation_gain: float = 1.0,
 ) -> torch.Tensor:
-    """Return ``style + alpha * delta_gender`` with shape/device/dtype preserved."""
+    """Return ``style + alpha * delta_gender`` with shape/device/dtype preserved.
+
+    ``timbre_alpha`` and ``prosody_alpha`` optionally override the scalar
+    strength for the first and second 128 style dimensions.  This is for
+    ablations that separate the timbre and prosody halves of the translation;
+    omitting both is exactly the original scalar behavior.
+
+    ``deviation_gain`` scales each style's deviation from the gender-matched
+    face mean before the translation is applied.  ``1.0`` is the original
+    behavior.  Values above one restore the style spread that a
+    mean-regressing adapter loses, while still mapping the face mean onto the
+    real-style mean; this is a demo calibration, not a serving path.
+    """
     validate_calibration(calibration)
     if gender not in GENDERS:
         raise ValueError(f"gender must be one of {GENDERS}, got {gender!r}")
@@ -184,12 +220,25 @@ def apply_translation(
         raise ValueError(
             f"style must have last dimension {STYLE_DIM}, got {tuple(style.shape)}"
         )
+    gain = float(deviation_gain)
+    if not np.isfinite(gain) or gain < 0.0:
+        raise ValueError(f"deviation_gain must be finite and >= 0, got {gain!r}")
     entry = calibration["by_gender"][gender]
     delta = torch.as_tensor(
         entry["delta"], dtype=style.dtype, device=style.device
     ).reshape(-1)
+    if gain != 1.0:
+        face_mean = face_mean_for(calibration, gender).to(
+            dtype=style.dtype, device=style.device
+        )
+        style = face_mean + gain * (style - face_mean)
     strength = float(calibration.get("alpha", 1.0) if alpha is None else alpha)
-    return style + strength * delta
+    timbre_strength = strength if timbre_alpha is None else float(timbre_alpha)
+    prosody_strength = strength if prosody_alpha is None else float(prosody_alpha)
+    scale = torch.ones(STYLE_DIM, dtype=style.dtype, device=style.device)
+    scale[:128] = timbre_strength
+    scale[128:] = prosody_strength
+    return style + scale * delta
 
 
 def save_calibration(path: Any, calibration: Mapping[str, Any]) -> Path:

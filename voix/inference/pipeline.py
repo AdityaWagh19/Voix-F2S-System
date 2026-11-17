@@ -234,6 +234,7 @@ class VoixPipeline:
             hidden_dim=int(hparams.get("hidden_dim", 256)),
             out_dim=int(hparams.get("out_dim", 256)),
             dropout=float(hparams.get("dropout", 0.0)),
+            whiten_input=bool(hparams.get("whiten_input", False)),
         ).to(self.device)
         try:
             self.adapter.load_state_dict(a_state, strict=True)

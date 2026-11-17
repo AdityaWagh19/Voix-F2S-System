@@ -47,6 +47,7 @@ def _load_adapter(path: Path, device: str) -> Tuple[StyleAdapter, dict]:
         hidden_dim=int(hparams.get("hidden_dim", 256)),
         out_dim=int(hparams.get("out_dim", 256)),
         dropout=float(hparams.get("dropout", 0.0)),
+        whiten_input=bool(hparams.get("whiten_input", False)),
     ).to(device)
     model.load_state_dict(checkpoint["model_state_dict"], strict=True)
     model.eval()

@@ -11,6 +11,7 @@ import torch
 from voix.models.style_calibration import (
     CALIBRATION_SCHEMA,
     apply_translation,
+    face_mean_for,
     fit_translation,
     gender_for_code,
     load_calibration,
@@ -80,6 +81,69 @@ def test_alpha_override_and_zero_is_identity():
     shifted = apply_translation(style, calibration, "male", alpha=0.5)
     delta = torch.as_tensor(calibration["by_gender"]["male"]["delta"]).float()
     assert torch.allclose(shifted, 0.5 * delta, atol=1e-6)
+
+
+def test_per_half_alpha_applies_only_requested_half():
+    calibration = _calibration()
+    style = torch.zeros(1, 256)
+    delta = torch.as_tensor(calibration["by_gender"]["male"]["delta"]).float()
+
+    timbre_only = apply_translation(
+        style,
+        calibration,
+        "male",
+        alpha=0.0,
+        timbre_alpha=1.0,
+        prosody_alpha=0.0,
+    )
+    expected_timbre = torch.zeros(256)
+    expected_timbre[:128] = delta[:128]
+    assert torch.allclose(timbre_only, expected_timbre.unsqueeze(0), atol=1e-6)
+
+    prosody_only = apply_translation(
+        style,
+        calibration,
+        "male",
+        alpha=0.0,
+        timbre_alpha=0.0,
+        prosody_alpha=1.0,
+    )
+    expected_prosody = torch.zeros(256)
+    expected_prosody[128:] = delta[128:]
+    assert torch.allclose(prosody_only, expected_prosody.unsqueeze(0), atol=1e-6)
+
+
+def test_deviation_gain_matches_mean_and_scales_spread():
+    calibration = _calibration()
+    style = torch.as_tensor(
+        _styles(2.0, [0.0, 0.25, -0.25])[1], dtype=torch.float32
+    ).unsqueeze(0)
+    face_mean = face_mean_for(calibration, "male").float()
+    real_mean = torch.as_tensor(
+        calibration["by_gender"]["male"]["real_mean"], dtype=torch.float32
+    )
+    delta = torch.as_tensor(
+        calibration["by_gender"]["male"]["delta"], dtype=torch.float32
+    )
+
+    unchanged = apply_translation(style, calibration, "male", alpha=1.0)
+    assert torch.allclose(unchanged, style + delta, atol=1e-6)
+
+    gained = apply_translation(
+        style, calibration, "male", alpha=1.0, deviation_gain=2.0
+    )
+    assert torch.allclose(
+        gained - real_mean, 2.0 * (style - face_mean), atol=1e-5
+    )
+
+    # Alpha still controls the mean shift independently of the spread gain.
+    half = apply_translation(
+        style, calibration, "male", alpha=0.5, deviation_gain=2.0
+    )
+    expected_half = (
+        face_mean + 2.0 * (style - face_mean) + 0.5 * delta
+    )
+    assert torch.allclose(half, expected_half, atol=1e-5)
 
 
 def test_save_load_roundtrip(tmp_path: Path):

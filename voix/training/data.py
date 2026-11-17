@@ -13,6 +13,7 @@ the fused 560-D representation from the same rows.
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, Optional, Tuple
@@ -240,6 +241,7 @@ def validate_scaler_for_dataset(
     dataset: CleanFeatureDataset,
     *,
     face_key: str = "face_features",
+    allow_external: bool = False,
 ) -> dict:
     """Fail when a scaler does not describe this corpus's train split.
 
@@ -247,6 +249,12 @@ def validate_scaler_for_dataset(
     dimension-only check silently accepts it after the corpus grows.  The row
     and speaker counts make that staleness visible instead of training the
     full model on the wrong normalization.
+
+    ``allow_external`` skips only the same-corpus ``n_train`` and
+    ``n_train_speakers`` equality checks.  Schema, face key, dimension, and
+    finite-value validation still run.  It exists for the pre-registered Phase
+    3 transfer from the VoxCeleb2-fitted canonical scaler to CREMA-D; it is not
+    a general-purpose bypass.
     """
     train = dataset.subset("train")
     expected_rows = len(train)
@@ -265,17 +273,18 @@ def validate_scaler_for_dataset(
             f"Scaler dimension {tuple(scaler['face_mean'].shape)} does not match "
             f"the corpus dimension {dataset.face_raw.shape[1]}"
         )
-    if int(scaler.get("n_train", -1)) != expected_rows:
-        raise ValueError(
-            f"Scaler was fit on {scaler.get('n_train')} train rows but the corpus "
-            f"has {expected_rows}; rebuild it with scripts/data/build_face_scaler_v2.py"
-        )
-    if int(scaler.get("n_train_speakers", -1)) != expected_speakers:
-        raise ValueError(
-            f"Scaler was fit on {scaler.get('n_train_speakers')} train speakers "
-            f"but the corpus has {expected_speakers}; rebuild it with "
-            "scripts/data/build_face_scaler_v2.py"
-        )
+    if not allow_external:
+        if int(scaler.get("n_train", -1)) != expected_rows:
+            raise ValueError(
+                f"Scaler was fit on {scaler.get('n_train')} train rows but the corpus "
+                f"has {expected_rows}; rebuild it with scripts/data/build_face_scaler_v2.py"
+            )
+        if int(scaler.get("n_train_speakers", -1)) != expected_speakers:
+            raise ValueError(
+                f"Scaler was fit on {scaler.get('n_train_speakers')} train speakers "
+                f"but the corpus has {expected_speakers}; rebuild it with "
+                "scripts/data/build_face_scaler_v2.py"
+            )
     return scaler
 
 
@@ -336,6 +345,22 @@ def split_summary(dataset: CleanFeatureDataset) -> Dict[str, Dict[str, int]]:
         }
         for split in sorted(set(dataset.split))
     }
+
+
+def train_selection_split_hash(
+    train_speakers: Iterable[str],
+    selection_speakers: Iterable[str],
+) -> str:
+    """Stable hash of the Phase 3 training/selection identity lists.
+
+    The pre-registered definition is
+    ``sha256("|".join(sorted(train)) + "||" + "|".join(sorted(selection)))``
+    with decimal actor-id strings.  Both scripts and the trainer use this
+    helper so the recorded hash cannot drift.
+    """
+    train = "|".join(sorted(str(value) for value in train_speakers))
+    selection = "|".join(sorted(str(value) for value in selection_speakers))
+    return hashlib.sha256(f"{train}||{selection}".encode("utf-8")).hexdigest()
 
 
 def normalize_speaker_features(speaker: np.ndarray | torch.Tensor) -> torch.Tensor:
