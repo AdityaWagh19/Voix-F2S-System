@@ -921,6 +921,15 @@ Initial Docs/                 original literature survey and outline
   block. Raw ArcFace improved the centered pair tail but lost target fidelity;
   the report is `results/audit/face_encoder_ceiling/report.json`. Phase 2 was
   not entered; Phase 3 (paired face/voice data) is next.
+  Phase 3 CREMA-D data quality passed (91/91 actors eligible, 1,086 face
+  clips, 91 reliable style targets with minimum split-half cosine `0.9535`),
+  and the pre-training sanity screen passed S1-S4 but failed S5: the
+  train-only ridge on serving `e_s` reached residual cosine `0.3583`
+  (>= `0.35`), beat the canonical adapter by `0.1805`, and cut the centered
+  pair p90 by `0.1329`, yet its absolute p90 was `0.8339` against the frozen
+  `<= 0.65` ceiling. Per the pre-registration the candidate was not trained;
+  the report is `results/audit/crema_phase3/readiness.json`. GRID is the
+  pre-registered fallback.
   See `docs/IDENTITY_CALIBRATION_AUDIT.md`,
   `docs/ADAPTER_MANIFOLD_RETRAINING.md`, and
   `docs/IDENTITY_NEXT_PHASE.md`.

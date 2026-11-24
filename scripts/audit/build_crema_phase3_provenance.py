@@ -127,10 +127,14 @@ def load_failure_summary(path: Path) -> dict:
     }
 
 
+def _decode(value: object) -> str:
+    return value.decode("utf-8") if isinstance(value, bytes) else str(value)
+
+
 def load_features(path: Path) -> dict:
     with h5py.File(path, "r") as store:
-        clip_ids = [str(value) for value in store["clip_ids"][:]]
-        speakers = [str(value) for value in store["speaker_ids"][:]]
+        clip_ids = [_decode(value) for value in store["clip_ids"][:]]
+        speakers = [_decode(value) for value in store["speaker_ids"][:]]
         row_count = int(store["face_features"].shape[0])
         config_raw = store.attrs.get("extraction_config")
     if config_raw is None:
@@ -261,7 +265,7 @@ def main() -> None:
 
     failures = load_failure_summary(root / "extraction_failures.csv")
     with h5py.File(root / "features_v2.h5", "r") as store:
-        extracted = {str(value) for value in store["clip_ids"][:]}
+        extracted = {_decode(value) for value in store["clip_ids"][:]}
     failure_clips = set()
     if (root / "extraction_failures.csv").exists():
         with (root / "extraction_failures.csv").open(newline="", encoding="utf-8") as handle:
@@ -278,7 +282,11 @@ def main() -> None:
             root / "style_targets_neutral.pt", map_location="cpu", weights_only=False
         )["speaker_ids"]
     )
-    all_actors = set(roles["train"]) | set(roles["selection"])
+    all_actors = (
+        set(roles["train"])
+        | set(roles["selection"])
+        | set(str(value) for value in split["roles"]["test"])
+    )
     if not style_speakers <= all_actors:
         raise ValueError("style targets contain actors outside the frozen split")
 
