@@ -1,0 +1,664 @@
+{
+  "schema": "voix.grid_phase3.feasibility.v1",
+  "generated_utc": "2026-11-24T04:49:01.413946+00:00",
+  "status": "probe_complete_awaiting_activation_approval",
+  "activation_approved": false,
+  "split_frozen": false,
+  "training_started": false,
+  "corpus": {
+    "name": "GRID audiovisual sentence corpus",
+    "doi": "10.5281/zenodo.3625687",
+    "license": "CC BY 4.0",
+    "access_date": "2026-11-24",
+    "audio_archive": "audio_25k.zip",
+    "video_archives": "s1.zip ... s34.zip",
+    "talkers_with_video": 33,
+    "talkers_without_video": [
+      "s21"
+    ],
+    "clips_per_talker": 1000,
+    "paired_clips": 33000,
+    "gender_mapping_source": [
+      "GRID thesis Table 3.3",
+      "official GRID page examples (s2 male, s23 female)",
+      "arXiv 1708.01204 (S1-S3 male, S4 female)",
+      "probe face classifier agreement for s1, s19, s4"
+    ],
+    "male_talkers": [
+      "s1",
+      "s2",
+      "s3",
+      "s5",
+      "s6",
+      "s8",
+      "s9",
+      "s10",
+      "s12",
+      "s13",
+      "s14",
+      "s17",
+      "s19",
+      "s26",
+      "s27",
+      "s28",
+      "s30",
+      "s32"
+    ],
+    "female_talkers": [
+      "s4",
+      "s7",
+      "s11",
+      "s15",
+      "s16",
+      "s18",
+      "s20",
+      "s21",
+      "s22",
+      "s23",
+      "s24",
+      "s25",
+      "s29",
+      "s31",
+      "s33",
+      "s34"
+    ],
+    "female_talkers_with_video": [
+      "s4",
+      "s7",
+      "s11",
+      "s15",
+      "s16",
+      "s18",
+      "s20",
+      "s22",
+      "s23",
+      "s24",
+      "s25",
+      "s29",
+      "s31",
+      "s33",
+      "s34"
+    ],
+    "sentence_panel": {
+      "shared_across_talkers": false,
+      "pairwise_intersection_example": {
+        "s1_s2": 0,
+        "s1_s19": 0
+      },
+      "union_across_33": 33000,
+      "implication": "A single content-matched sentence panel is impossible; each talker needs its own deterministic clip sample."
+    }
+  },
+  "acquisition_plan": {
+    "path": "data\\processed\\grid_phase3\\acquisition_plan_hash.json",
+    "sha256": "fbbf70ef78d293c5e0b745f2757ca1bfd6d2a7ca5b74b62a6a5a81b35f3699d6",
+    "clip_seed": "voix-phase3-grid-clips-v1",
+    "clips_per_talker": 12,
+    "totals": {
+      "talkers": 33,
+      "clips": 396,
+      "compressed_bytes": 192544741,
+      "uncompressed_bytes": 202400776
+    },
+    "selection_rule": "Within each talker, rank the 1,000 shared audio/video stems by sha256('voix-phase3-grid-clips-v1|<talker>|<stem>') hex ascending and take the first 12.",
+    "grammar_coverage_hash12": {
+      "positions": [
+        "verb",
+        "color",
+        "preposition",
+        "letter",
+        "digit",
+        "adverb"
+      ],
+      "mean_distinct": [
+        3.8182,
+        3.8182,
+        3.9394,
+        9.5455,
+        6.7273,
+        3.8788
+      ],
+      "min_distinct": [
+        3,
+        3,
+        3,
+        6,
+        5,
+        3
+      ],
+      "max_distinct": [
+        4,
+        4,
+        4,
+        11,
+        9,
+        4
+      ]
+    },
+    "first12_comparison": {
+      "path": "data\\processed\\grid_phase3\\acquisition_plan.json",
+      "sha256": "37ca345283a0433712164797b658b8f4266596699526c520a565519063674b06",
+      "grammar_coverage": {
+        "positions": [
+          "verb",
+          "color",
+          "preposition",
+          "letter",
+          "digit",
+          "adverb"
+        ],
+        "mean_distinct": [
+          1.0,
+          1.0,
+          1.0,
+          3.9394,
+          10.0,
+          4.0
+        ],
+        "min_distinct": [
+          1,
+          1,
+          1,
+          3,
+          10,
+          4
+        ],
+        "max_distinct": [
+          1,
+          1,
+          1,
+          5,
+          10,
+          4
+        ]
+      }
+    },
+    "transfer_estimate": {
+      "payload_bytes": 192544741,
+      "measured_sustained_mbps": [
+        0.3,
+        0.55
+      ],
+      "payload_seconds_at_measured_rate": [
+        350.1,
+        641.8
+      ],
+      "note": "Excludes per-request and central-directory overhead; end-to-end fetch not yet timed."
+    }
+  },
+  "probe": {
+    "purpose": "feasibility only; no talker is assigned to train, selection, or final",
+    "talkers": {
+      "s1": "male",
+      "s19": "male",
+      "s4": "female"
+    },
+    "samples_per_talker": 12,
+    "artifact_hashes": {
+      "first12_features": "a7607b3d87319ff957e94b9a6019c49265553de1849ac132fd53b9666154f82d",
+      "hash12_features": "16b8d0a13d1be5094709b5490b985fd2119ae83eebf56a80961591dc77614572",
+      "style_measurements": "0a52cc3a362d34c1a07d298dd034fa9e9da8852998f44c626d7b4c2f9fb9b55d"
+    },
+    "face_extraction": {
+      "config": {
+        "num_frames": 16,
+        "recognition_frames": 4,
+        "min_audio_sec": 1.0,
+        "detector": "buffalo_l",
+        "extractor": "extract_voxceleb2_v2.py"
+      },
+      "first12": {
+        "rows": 36,
+        "talkers": {
+          "s1": {
+            "clips": 12,
+            "face_gender_counts": {
+              "1": 12
+            },
+            "frames_used": [
+              4.0
+            ],
+            "n_faces": [
+              16.0
+            ],
+            "face_area_min": 0.13371680676937103,
+            "face_area_median": 0.14896634221076965,
+            "frontal_min": 0.785297155380249,
+            "det_score_min": 0.8727500438690186,
+            "arcface_within_mean": 0.9554851624098691,
+            "arcface_within_min": 0.9110584259033203,
+            "demo_max_cosine": 0.16920755803585052,
+            "demo_nearest": "C2_11_black_male_Barack_Obama",
+            "demo_top3": [
+              {
+                "label": "C2_11_black_male_Barack_Obama",
+                "cosine": 0.16920755803585052
+              },
+              {
+                "label": "C3_18_elongated_face_Benedict_Cumberbatch",
+                "cosine": 0.0592615120112896
+              },
+              {
+                "label": "C1_03_adult_female_Sandra_Bullock",
+                "cosine": 0.04121450334787369
+              }
+            ]
+          },
+          "s19": {
+            "clips": 12,
+            "face_gender_counts": {
+              "1": 12
+            },
+            "frames_used": [
+              4.0
+            ],
+            "n_faces": [
+              16.0
+            ],
+            "face_area_min": 0.17637208104133606,
+            "face_area_median": 0.18585608899593353,
+            "frontal_min": 0.8424839973449707,
+            "det_score_min": 0.8671745657920837,
+            "arcface_within_mean": 0.9768749484510133,
+            "arcface_within_min": 0.957532525062561,
+            "demo_max_cosine": 0.0937858447432518,
+            "demo_nearest": "C3_18_elongated_face_Benedict_Cumberbatch",
+            "demo_top3": [
+              {
+                "label": "C3_18_elongated_face_Benedict_Cumberbatch",
+                "cosine": 0.0937858447432518
+              },
+              {
+                "label": "C1_04_adult_male_George_Clooney",
+                "cosine": 0.0837930217385292
+              },
+              {
+                "label": "C2_14_caucasian_female_Scarlett_Johansson",
+                "cosine": 0.06559660285711288
+              }
+            ]
+          },
+          "s4": {
+            "clips": 12,
+            "face_gender_counts": {
+              "0": 8,
+              "1": 4
+            },
+            "frames_used": [
+              4.0
+            ],
+            "n_faces": [
+              16.0
+            ],
+            "face_area_min": 0.1130099818110466,
+            "face_area_median": 0.18453449010849,
+            "frontal_min": 0.8411514163017273,
+            "det_score_min": 0.8088954091072083,
+            "arcface_within_mean": 0.9523641629652544,
+            "arcface_within_min": 0.9051948189735413,
+            "demo_max_cosine": 0.13263903558254242,
+            "demo_nearest": "C1_01_young_female_Zendaya",
+            "demo_top3": [
+              {
+                "label": "C1_01_young_female_Zendaya",
+                "cosine": 0.13263903558254242
+              },
+              {
+                "label": "C2_10_east_asian_female_Michelle_Yeoh",
+                "cosine": 0.12283708900213242
+              },
+              {
+                "label": "C1_02_young_male_Timothee_Chalamet",
+                "cosine": 0.08439376205205917
+              }
+            ]
+          }
+        },
+        "centroid_pairs": {
+          "s1_s19": 0.02503236196935177,
+          "s1_s4": -0.0659218356013298,
+          "s19_s4": -0.010176340118050575
+        }
+      },
+      "hash12": {
+        "rows": 36,
+        "talkers": {
+          "s1": {
+            "clips": 12,
+            "face_gender_counts": {
+              "1": 12
+            },
+            "frames_used": [
+              4.0
+            ],
+            "n_faces": [
+              16.0
+            ],
+            "face_area_min": 0.133565753698349,
+            "face_area_median": 0.14545650780200958,
+            "frontal_min": 0.801263689994812,
+            "det_score_min": 0.8745087385177612,
+            "arcface_within_mean": 0.9626003007094065,
+            "arcface_within_min": 0.9289268255233765,
+            "demo_max_cosine": 0.17048346996307373,
+            "demo_nearest": "C2_11_black_male_Barack_Obama",
+            "demo_top3": [
+              {
+                "label": "C2_11_black_male_Barack_Obama",
+                "cosine": 0.17048346996307373
+              },
+              {
+                "label": "C3_18_elongated_face_Benedict_Cumberbatch",
+                "cosine": 0.05865969508886337
+              },
+              {
+                "label": "C1_03_adult_female_Sandra_Bullock",
+                "cosine": 0.040048036724328995
+              }
+            ]
+          },
+          "s19": {
+            "clips": 12,
+            "face_gender_counts": {
+              "1": 11,
+              "0": 1
+            },
+            "frames_used": [
+              4.0
+            ],
+            "n_faces": [
+              16.0
+            ],
+            "face_area_min": 0.17535890638828278,
+            "face_area_median": 0.1856643408536911,
+            "frontal_min": 0.8488875031471252,
+            "det_score_min": 0.8455961346626282,
+            "arcface_within_mean": 0.9560348752773169,
+            "arcface_within_min": 0.8694838881492615,
+            "demo_max_cosine": 0.09304717928171158,
+            "demo_nearest": "C3_18_elongated_face_Benedict_Cumberbatch",
+            "demo_top3": [
+              {
+                "label": "C3_18_elongated_face_Benedict_Cumberbatch",
+                "cosine": 0.09304717928171158
+              },
+              {
+                "label": "C1_04_adult_male_George_Clooney",
+                "cosine": 0.08679786324501038
+              },
+              {
+                "label": "C2_14_caucasian_female_Scarlett_Johansson",
+                "cosine": 0.07127685844898224
+              }
+            ]
+          },
+          "s4": {
+            "clips": 12,
+            "face_gender_counts": {
+              "0": 9,
+              "1": 3
+            },
+            "frames_used": [
+              4.0
+            ],
+            "n_faces": [
+              16.0
+            ],
+            "face_area_min": 0.11385226994752884,
+            "face_area_median": 0.14345645904541016,
+            "frontal_min": 0.8519761562347412,
+            "det_score_min": 0.8065862059593201,
+            "arcface_within_mean": 0.9326828402100187,
+            "arcface_within_min": 0.8870543241500854,
+            "demo_max_cosine": 0.14222262799739838,
+            "demo_nearest": "C1_01_young_female_Zendaya",
+            "demo_top3": [
+              {
+                "label": "C1_01_young_female_Zendaya",
+                "cosine": 0.14222262799739838
+              },
+              {
+                "label": "C2_10_east_asian_female_Michelle_Yeoh",
+                "cosine": 0.12114165723323822
+              },
+              {
+                "label": "C1_02_young_male_Timothee_Chalamet",
+                "cosine": 0.07370195537805557
+              }
+            ]
+          }
+        },
+        "centroid_pairs": {
+          "s1_s19": 0.028726201504468918,
+          "s1_s4": -0.07526534795761108,
+          "s19_s4": 0.002300269901752472
+        }
+      },
+      "failures": {
+        "first12": 0,
+        "hash12": 0,
+        "rows": {
+          "first12": 36,
+          "hash12": 36
+        }
+      }
+    },
+    "style_targets": {
+      "talkers": {
+        "first12": {
+          "s1": {
+            "clips": 12,
+            "dim": 256,
+            "split_half_cosine": 0.9715949892997742,
+            "within_clip_cosine_mean": 0.8260119873465914,
+            "within_clip_cosine_min": 0.7015173435211182,
+            "target_norm": 2.8033275604248047
+          },
+          "s19": {
+            "clips": 12,
+            "dim": 256,
+            "split_half_cosine": 0.9761983752250671,
+            "within_clip_cosine_mean": 0.8739317068547914,
+            "within_clip_cosine_min": 0.7930875420570374,
+            "target_norm": 2.677499294281006
+          },
+          "s4": {
+            "clips": 12,
+            "dim": 256,
+            "split_half_cosine": 0.9717386960983276,
+            "within_clip_cosine_mean": 0.8589500224951542,
+            "within_clip_cosine_min": 0.7205179929733276,
+            "target_norm": 2.71760892868042
+          }
+        },
+        "hash12": {
+          "s1": {
+            "clips": 12,
+            "dim": 256,
+            "split_half_cosine": 0.9700350761413574,
+            "within_clip_cosine_mean": 0.8047165093999921,
+            "within_clip_cosine_min": 0.6741027235984802,
+            "target_norm": 2.5833752155303955
+          },
+          "s19": {
+            "clips": 12,
+            "dim": 256,
+            "split_half_cosine": 0.9611804485321045,
+            "within_clip_cosine_mean": 0.8231972799156652,
+            "within_clip_cosine_min": 0.6959039568901062,
+            "target_norm": 2.6399452686309814
+          },
+          "s4": {
+            "clips": 12,
+            "dim": 256,
+            "split_half_cosine": 0.9764961004257202,
+            "within_clip_cosine_mean": 0.7888942080916781,
+            "within_clip_cosine_min": 0.5998506546020508,
+            "target_norm": 2.550631046295166
+          }
+        }
+      },
+      "pairs": {
+        "s1_s19": {
+          "between_clip_cosine_mean": 0.7005856629047129,
+          "between_clip_cosine_min": 0.5727194547653198,
+          "between_clip_cosine_max": 0.8343490362167358,
+          "target_cosine": 0.8435237407684326
+        },
+        "s1_s4": {
+          "between_clip_cosine_mean": 0.5489971583916081,
+          "between_clip_cosine_min": 0.34766343235969543,
+          "between_clip_cosine_max": 0.644679605960846,
+          "target_cosine": 0.6735938191413879
+        },
+        "s19_s4": {
+          "between_clip_cosine_mean": 0.5470667326201996,
+          "between_clip_cosine_min": 0.37562644481658936,
+          "between_clip_cosine_max": 0.6598021984100342,
+          "target_cosine": 0.6638943552970886
+        }
+      },
+      "cross_sample_target_cosine": {
+        "s1": 0.9397094249725342,
+        "s19": 0.963972806930542,
+        "s4": 0.9585937261581421
+      }
+    },
+    "hygiene": {
+      "threshold": 0.6,
+      "pass": true,
+      "note": "Three talkers only. The remaining 30 talkers require the frozen 12-clip fetch before the section 5.4 hygiene gate can be evaluated."
+    },
+    "caveats": [
+      "GRID is fixed-grammar read speech; style diversity may be lower than CREMA-D.",
+      "The hash-12 s1/s19 style-target cosine is 0.8435 in this 3-talker probe; this is a risk for S1, not a gate result.",
+      "The soft face-gender classifier disagreed on 1/12 s19 clips and 3/12 s4 clips; the split uses corpus metadata, not the classifier.",
+      "No MOS, CMOS, identification-accuracy, or perceptual-distinctness claim follows from these proxies."
+    ]
+  },
+  "proposed_split": {
+    "status": "proposed_not_frozen_pending_user_approval",
+    "ranking": "sha256('voix-phase3-grid-v1|<talker_id>') hex ascending within each gender stratum",
+    "counts": {
+      "train": 19,
+      "selection": 6,
+      "final": 8
+    },
+    "gender_counts": {
+      "train": {
+        "male": 10,
+        "female": 9
+      },
+      "selection": {
+        "male": 3,
+        "female": 3
+      },
+      "final": {
+        "male": 5,
+        "female": 3
+      }
+    },
+    "train": [
+      "s19",
+      "s28",
+      "s13",
+      "s1",
+      "s2",
+      "s3",
+      "s10",
+      "s6",
+      "s32",
+      "s26",
+      "s7",
+      "s24",
+      "s22",
+      "s25",
+      "s18",
+      "s31",
+      "s11",
+      "s4",
+      "s15"
+    ],
+    "selection": [
+      "s12",
+      "s8",
+      "s17",
+      "s23",
+      "s34",
+      "s20"
+    ],
+    "final": [
+      "s27",
+      "s14",
+      "s30",
+      "s9",
+      "s5",
+      "s16",
+      "s33",
+      "s29"
+    ],
+    "hash_definition": "sha256('|'.join(sorted(train)) + '||' + '|'.join(sorted(selection)))",
+    "hash": "7cbf9953249c20baa4149e4c9ccf9a69c887956c20364728dbad1a2f53df1312",
+    "hash_order": {
+      "male": [
+        "s19",
+        "s28",
+        "s13",
+        "s1",
+        "s2",
+        "s3",
+        "s10",
+        "s6",
+        "s32",
+        "s26",
+        "s12",
+        "s8",
+        "s17",
+        "s27",
+        "s14",
+        "s30",
+        "s9",
+        "s5"
+      ],
+      "female_with_video": [
+        "s7",
+        "s24",
+        "s22",
+        "s25",
+        "s18",
+        "s31",
+        "s11",
+        "s4",
+        "s15",
+        "s23",
+        "s34",
+        "s20",
+        "s16",
+        "s33",
+        "s29"
+      ]
+    },
+    "fallback_if_gate_fails": "Exclude the failed talker, re-rank the remaining talkers in the same gender stratum, preserve the 10M/9F, 3M/3F, 5M/3F targets where possible, and record the revised lists and hash before training. No threshold changes."
+  },
+  "gates": {
+    "section_5_4": "not run for GRID; requires the full 396-clip fetch",
+    "section_6_s1_s5": "not run for GRID",
+    "adapter_training": "not authorized and not started",
+    "audio_floor_gates": "not run for GRID",
+    "crema_d_readiness": "NO_GO at S5=0.833921492099762 > 0.65"
+  },
+  "decision_required": {
+    "question": "Activate full range-based GRID acquisition and run the frozen gates, or stop?",
+    "options": [
+      "activate_full_grid",
+      "stop_after_feasibility_probe"
+    ],
+    "if_activated": [
+      "Approve the exact 19/6/8 split and split hash.",
+      "Freeze the hash-ranked 12-clip-per-talker acquisition plan.",
+      "Range-fetch 396 clips (192,544,741 compressed bytes) and verify CRC/size.",
+      "Run section 5.4 including the 33-talker demo-face hygiene screen.",
+      "Run section 6 S1-S5 with no threshold changes before any training."
+    ]
+  }
+}

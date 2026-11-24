@@ -1,0 +1,81 @@
+{
+  "talkers": {
+    "first12": {
+      "s1": {
+        "clips": 12,
+        "dim": 256,
+        "split_half_cosine": 0.9715949892997742,
+        "within_clip_cosine_mean": 0.8260119873465914,
+        "within_clip_cosine_min": 0.7015173435211182,
+        "target_norm": 2.8033275604248047
+      },
+      "s19": {
+        "clips": 12,
+        "dim": 256,
+        "split_half_cosine": 0.9761983752250671,
+        "within_clip_cosine_mean": 0.8739317068547914,
+        "within_clip_cosine_min": 0.7930875420570374,
+        "target_norm": 2.677499294281006
+      },
+      "s4": {
+        "clips": 12,
+        "dim": 256,
+        "split_half_cosine": 0.9717386960983276,
+        "within_clip_cosine_mean": 0.8589500224951542,
+        "within_clip_cosine_min": 0.7205179929733276,
+        "target_norm": 2.71760892868042
+      }
+    },
+    "hash12": {
+      "s1": {
+        "clips": 12,
+        "dim": 256,
+        "split_half_cosine": 0.9700350761413574,
+        "within_clip_cosine_mean": 0.8047165093999921,
+        "within_clip_cosine_min": 0.6741027235984802,
+        "target_norm": 2.5833752155303955
+      },
+      "s19": {
+        "clips": 12,
+        "dim": 256,
+        "split_half_cosine": 0.9611804485321045,
+        "within_clip_cosine_mean": 0.8231972799156652,
+        "within_clip_cosine_min": 0.6959039568901062,
+        "target_norm": 2.6399452686309814
+      },
+      "s4": {
+        "clips": 12,
+        "dim": 256,
+        "split_half_cosine": 0.9764961004257202,
+        "within_clip_cosine_mean": 0.7888942080916781,
+        "within_clip_cosine_min": 0.5998506546020508,
+        "target_norm": 2.550631046295166
+      }
+    }
+  },
+  "pairs": {
+    "s1_s19": {
+      "between_clip_cosine_mean": 0.7005856629047129,
+      "between_clip_cosine_min": 0.5727194547653198,
+      "between_clip_cosine_max": 0.8343490362167358,
+      "target_cosine": 0.8435237407684326
+    },
+    "s1_s4": {
+      "between_clip_cosine_mean": 0.5489971583916081,
+      "between_clip_cosine_min": 0.34766343235969543,
+      "between_clip_cosine_max": 0.644679605960846,
+      "target_cosine": 0.6735938191413879
+    },
+    "s19_s4": {
+      "between_clip_cosine_mean": 0.5470667326201996,
+      "between_clip_cosine_min": 0.37562644481658936,
+      "between_clip_cosine_max": 0.6598021984100342,
+      "target_cosine": 0.6638943552970886
+    }
+  },
+  "cross_sample_target_cosine": {
+    "s1": 0.9397094249725342,
+    "s19": 0.963972806930542,
+    "s4": 0.9585937261581421
+  }
+}
