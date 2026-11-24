@@ -196,6 +196,26 @@ Measured results:
 Do not lower the 2 h gate to make CREMA-D confirmatory. MSP-Podcast or another
 licensed corpus is required first.
 
+### 3.3.1 Phase 3 paired face/voice acquisition
+
+Phase 3 uses CREMA-D neutral clips as paired face/voice identity data. Access was
+registered through the CREMA-D access form on 2026-11-17. The license review is:
+
+- Source license: ODbL 1.0 for the database, DbCL 1.0 for individual contents
+  (`data/raw/crema_d/LICENSE.txt`, SHA-256
+  `a214f811b7c0aadb23abec19f27746b5a4277aa0e356f82ee7506e36ca9f97d2`).
+- Scope fetched: only `VideoFlash/*_NEU_*.flv` (1,087 files / 337,337,472 bytes).
+  Non-neutral videos were not checked out and `AudioMP3` was not fetched.
+- The per-file SHA-256 manifest is
+  `data/processed/crema_d_phase3/fetched_media_sha256.csv`; the acquisition
+  record is `data/processed/crema_d_phase3/source_integrity.json`.
+- Research use only. ODbL/DbCL does not grant commercial clearance, and the
+  VoxCeleb2 research terms still apply to the identity stack.
+
+No raw media, face crops, or derived biometric vectors are committed. The full
+artifact record is `data/processed/crema_d_phase3/provenance.json`, built by
+`scripts/audit/build_crema_phase3_provenance.py`.
+
 ### 3.4 Human ratings and consent
 
 - Use real listeners; never invent ratings or placeholder values.

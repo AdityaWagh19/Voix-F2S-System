@@ -262,6 +262,7 @@ def _prefetch_worker(
     *,
     max_frames: int,
     max_seconds: float,
+    min_audio_sec: float = MIN_AUDIO_SEC,
 ) -> None:
     for row in rows:
         if stop_event.is_set():
@@ -306,7 +307,7 @@ def _prefetch_worker(
                     break
                 continue
             duration = audio_duration_sec(wav_path)
-            if duration < MIN_AUDIO_SEC:
+            if duration < min_audio_sec:
                 if not _queue_put(
                     out_q,
                     (_SKIP, row, f"audio_too_short:{duration:.2f}"),
@@ -571,6 +572,7 @@ def run_extraction(
     num_frames: int = 16,
     recognition_frames: int = 4,
     max_seconds: float = MAX_AUDIO_SEC,
+    min_audio_sec: float = MIN_AUDIO_SEC,
     batch_size: int = 200,
     ecapa_batch: int = N_ECAPA_BATCH,
     max_speakers: Optional[int] = None,
@@ -661,6 +663,7 @@ def run_extraction(
             "num_frames": int(num_frames),
             "recognition_frames": int(recognition_frames),
             "max_seconds": float(max_seconds),
+            "min_audio_sec": float(min_audio_sec),
             "device": device,
             "det_size": int(det_size),
             "max_faces": int(max_faces),
@@ -676,7 +679,11 @@ def run_extraction(
     prefetch_thread = threading.Thread(
         target=_prefetch_worker,
         args=(pending, videos_root, done_keys, prefetch_q, stop_event),
-        kwargs={"max_frames": num_frames, "max_seconds": max_seconds},
+        kwargs={
+            "max_frames": num_frames,
+            "max_seconds": max_seconds,
+            "min_audio_sec": min_audio_sec,
+        },
         daemon=True,
     )
     prefetch_thread.start()
@@ -893,6 +900,16 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--num-frames", type=int, default=16)
     p.add_argument("--recognition-frames", type=int, default=4)
     p.add_argument("--max-seconds", type=float, default=MAX_AUDIO_SEC)
+    p.add_argument(
+        "--min-audio-sec",
+        type=float,
+        default=MIN_AUDIO_SEC,
+        help=(
+            "Reject clips whose extracted audio is shorter than this. The "
+            "default is the VoxCeleb2 floor; short-utterance corpora such as "
+            "CREMA-D use a lower documented value."
+        ),
+    )
     p.add_argument("--batch-size", type=int, default=200)
     p.add_argument("--ecapa-batch", type=int, default=N_ECAPA_BATCH)
     p.add_argument("--max-speakers", type=int, default=None)
@@ -929,6 +946,7 @@ if __name__ == "__main__":
         num_frames=args.num_frames,
         recognition_frames=args.recognition_frames,
         max_seconds=args.max_seconds,
+        min_audio_sec=args.min_audio_sec,
         batch_size=args.batch_size,
         ecapa_batch=args.ecapa_batch,
         max_speakers=args.max_speakers,
