@@ -1,9 +1,9 @@
 {
   "schema": "voix.grid_phase3.feasibility.v1",
   "generated_utc": "2026-11-24T04:49:01.413946+00:00",
-  "status": "probe_complete_awaiting_activation_approval",
-  "activation_approved": false,
-  "split_frozen": false,
+  "status": "activated_split_frozen_acquisition_complete_readiness_no_go",
+  "activation_approved": true,
+  "split_frozen": true,
   "training_started": false,
   "corpus": {
     "name": "GRID audiovisual sentence corpus",
@@ -183,8 +183,27 @@
         350.1,
         641.8
       ],
-      "note": "Excludes per-request and central-directory overhead; end-to-end fetch not yet timed."
+      "note": "End-to-end fetch completed: 396 clips / 33 talkers / 202.4 MB with zero failures; see full_acquisition."
     }
+  },
+  "full_acquisition": {
+    "status": "complete",
+    "clips": 396,
+    "talkers": 33,
+    "clips_per_talker": 12,
+    "failures": 0,
+    "audio_files": 396,
+    "video_files": 396,
+    "bytes": {
+      "audio": 36318216,
+      "video": 166082560,
+      "total": 202400776
+    },
+    "fetched_at_utc": "2026-11-24T05:20:42.147335+00:00",
+    "software_commit": "649454ee64930cb0ba067253839154071b683b80",
+    "source_integrity": "data/processed/grid_phase3/source_integrity.json",
+    "media_manifest": "data/raw/grid/media_manifest.csv",
+    "verification": "All 396 files exist with exact central-directory size and CRC32; audio durations 1.23-2.87 s (median 1.81 s)."
   },
   "probe": {
     "purpose": "feasibility only; no talker is assigned to train, selection, or final",
@@ -536,8 +555,11 @@
       "No MOS, CMOS, identification-accuracy, or perceptual-distinctness claim follows from these proxies."
     ]
   },
-  "proposed_split": {
-    "status": "proposed_not_frozen_pending_user_approval",
+  "frozen_split": {
+    "status": "frozen",
+    "frozen_before_download": true,
+    "frozen_at": "2026-11-24 04:56:37 UTC",
+    "activation_approved": true,
     "ranking": "sha256('voix-phase3-grid-v1|<talker_id>') hex ascending within each gender stratum",
     "counts": {
       "train": 19,
@@ -638,27 +660,44 @@
         "s29"
       ]
     },
-    "fallback_if_gate_fails": "Exclude the failed talker, re-rank the remaining talkers in the same gender stratum, preserve the 10M/9F, 3M/3F, 5M/3F targets where possible, and record the revised lists and hash before training. No threshold changes."
+    "policy": {
+      "re_ranking_fallback": false,
+      "on_required_talker_failure": "Stop with NO_GO. No GRID talker is substituted or re-ranked; the split hash and lists are not changed after download.",
+      "training_authorized": false
+    }
+  },
+  "readiness": {
+    "report": "results/audit/grid_phase3/readiness.json",
+    "created_at": "2026-11-27 16:10:15 UTC",
+    "decision": "no_go",
+    "data_quality": {
+      "pass": true,
+      "talkers": 33,
+      "required_failures": [],
+      "min_style_split_half_cosine": 0.9460707306861877
+    },
+    "sanity": {
+      "S1_target_pair_p90": 0.46910443902015686,
+      "S2_ridge_residual_cosine": 0.39753255248069763,
+      "S3_ridge_gain_over_canonical": 0.21319440007209778,
+      "S4_ridge_pair_p90_gain": 0.018724679946899414,
+      "S5_ridge_pair_p90": 0.9700853824615479,
+      "pass": false
+    }
   },
   "gates": {
-    "section_5_4": "not run for GRID; requires the full 396-clip fetch",
-    "section_6_s1_s5": "not run for GRID",
+    "section_5_4": "PASS; 33/33 talkers eligible with 12 face and 12 style clips each; minimum split-half cosine 0.9460707306861877; no demo-face ArcFace cosine >= 0.60",
+    "section_6_s1_s5": "FAIL; S1-S3 pass, S4=0.018724679946899414 < 0.05, S5=0.9700853824615479 > 0.65",
     "adapter_training": "not authorized and not started",
-    "audio_floor_gates": "not run for GRID",
+    "audio_floor_gates": "not run for GRID; no audio synthesized",
     "crema_d_readiness": "NO_GO at S5=0.833921492099762 > 0.65"
   },
-  "decision_required": {
-    "question": "Activate full range-based GRID acquisition and run the frozen gates, or stop?",
-    "options": [
-      "activate_full_grid",
-      "stop_after_feasibility_probe"
-    ],
-    "if_activated": [
-      "Approve the exact 19/6/8 split and split hash.",
-      "Freeze the hash-ranked 12-clip-per-talker acquisition plan.",
-      "Range-fetch 396 clips (192,544,741 compressed bytes) and verify CRC/size.",
-      "Run section 5.4 including the 33-talker demo-face hygiene screen.",
-      "Run section 6 S1-S5 with no threshold changes before any training."
-    ]
+  "decision": {
+    "status": "no_go",
+    "activation_approved": true,
+    "training_authorized": false,
+    "training_started": false,
+    "readiness_report": "results/audit/grid_phase3/readiness.json",
+    "note": "Section 5.4 passed for all 33 frozen talkers. S1-S3 passed but S4 and S5 failed. Per the pre-registration, the GRID candidate is not trained and no further adapter objective is run on the same e_s; the next step is a scope decision on a consented internal collection or a synthetic paired corpus with explicit limitations."
   }
 }

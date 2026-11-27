@@ -768,6 +768,26 @@ The result ledger is appended here after each stage:
 | fixed gate | not started | - |
 | decision | not started | - |
 
+### 10.1 GRID Phase 3 result ledger
+
+GRID was activated as the pre-registered backup. It is recorded separately so
+the original CREMA-D ledger rows above are not rewritten.
+
+| stage | status | artifact |
+|---|---|---|
+| data acquisition | complete: 396 clips / 33 paired talkers, zero failures | `data/processed/grid_phase3/source_integrity.json` |
+| split freeze | frozen before download; hash `7cbf9953249c20baa4149e4c9ccf9a69c887956c20364728dbad1a2f53df1312` | `results/audit/grid_phase3/split.json` |
+| corpus extraction | 396 FaceFeatureV2 rows; 33 style targets x 12 clips | `data/processed/grid_phase3/features_v2.h5`, `data/processed/grid_phase3/style_targets_neutral.pt` |
+| data-quality gate | PASS: 33/33 talkers; minimum split-half cosine `0.9461`; no demo-face ArcFace cosine `>= 0.60` | `results/audit/grid_phase3/readiness.json` |
+| encoder sanity gate | FAIL: S1-S3 pass; S4 `0.0187 < 0.05`; S5 `0.9701 > 0.65` | same |
+| candidate training | not started; not authorized | - |
+| demo calibration | not run | - |
+| fixed gate | not run | - |
+| decision | NO_GO; stop the `e_s` adapter line | same |
+
+No threshold was changed. No GRID talker was substituted or re-ranked. No audio
+was synthesized for this gate.
+
 ---
 
 ## 11. Limitations

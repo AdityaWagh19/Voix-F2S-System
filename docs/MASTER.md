@@ -216,6 +216,14 @@ No raw media, face crops, or derived biometric vectors are committed. The full
 artifact record is `data/processed/crema_d_phase3/provenance.json`, built by
 `scripts/audit/build_crema_phase3_provenance.py`.
 
+GRID is the pre-registered backup corpus. It is CC BY 4.0 (DOI
+`10.5281/zenodo.3625687`) and requires attribution. The frozen Phase 3 GRID
+acquisition fetched only 396 hash-ranked clips (33 paired talkers x 12) over
+HTTP range requests: 36,318,216 audio bytes and 166,082,560 video bytes, with
+zero size/CRC failures. Raw media are not committed. The source record is
+`data/processed/grid_phase3/source_integrity.json`; the frozen split is
+`results/audit/grid_phase3/split.json`.
+
 ### 3.4 Human ratings and consent
 
 - Use real listeners; never invent ratings or placeholder values.
@@ -928,8 +936,17 @@ Initial Docs/                 original literature survey and outline
   (>= `0.35`), beat the canonical adapter by `0.1805`, and cut the centered
   pair p90 by `0.1329`, yet its absolute p90 was `0.8339` against the frozen
   `<= 0.65` ceiling. Per the pre-registration the candidate was not trained;
-  the report is `results/audit/crema_phase3/readiness.json`. GRID is the
-  pre-registered fallback.
+  the report is `results/audit/crema_phase3/readiness.json`. GRID was then
+  activated as the fallback. The frozen split was 19 train / 6 selection /
+  8 test talkers (hash
+  `7cbf9953249c20baa4149e4c9ccf9a69c887956c20364728dbad1a2f53df1312`), and
+  all 396 hash-ranked clips were fetched with zero failures. Section 5.4
+  passed for all 33 talkers (12 face and 12 style clips each; minimum
+  split-half cosine `0.9461`; no demo-face ArcFace cosine `>= 0.60`). The
+  S1-S5 screen passed S1 `0.4691`, S2 `0.3975`, and S3 `0.2132`, but failed
+  S4 `0.0187 < 0.05` and S5 `0.9701 > 0.65`. The GRID candidate was not
+  trained, and no further adapter objective is run on the same `e_s`. The
+  report is `results/audit/grid_phase3/readiness.json`.
   See `docs/IDENTITY_CALIBRATION_AUDIT.md`,
   `docs/ADAPTER_MANIFOLD_RETRAINING.md`, and
   `docs/IDENTITY_NEXT_PHASE.md`.
