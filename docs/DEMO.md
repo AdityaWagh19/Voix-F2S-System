@@ -84,19 +84,26 @@ it is not the default.
 
 ## 3. Quick start
 
-From the repository root:
+From the repository root, the one-command launcher verifies the canonical
+artifacts, runs the demo, and then re-verifies the report, calibration, and
+audio hashes:
 
 ```powershell
-python scripts/demo/generate_character_demo.py `
+python scripts/demo/run_character_demo.py `
   --faces path\to\face-a.jpg path\to\face-b.jpg `
   --output-dir results\demo\my_character_run
 ```
 
-Add `--evaluate` to compute evaluation-only Whisper WER and ECAPA after all
-audio has been written:
+If `--output-dir` is omitted, the launcher writes to
+`results/demo/voice_character_run/`. It will not overwrite a non-empty directory
+unless you pass `--overwrite`; the committed prototype at
+`results/demo/voice_character/` is left alone by default.
+
+It forwards every other flag to the demo. Add `--evaluate` to compute
+evaluation-only Whisper WER and ECAPA after all audio has been written:
 
 ```powershell
-python scripts/demo/generate_character_demo.py `
+python scripts/demo/run_character_demo.py `
   --faces path\to\face-a.jpg path\to\face-b.jpg `
   --output-dir results\demo\my_character_run `
   --evaluate
@@ -105,13 +112,20 @@ python scripts/demo/generate_character_demo.py `
 Add variation:
 
 ```powershell
-python scripts/demo/generate_character_demo.py `
+python scripts/demo/run_character_demo.py `
   --faces path\to\face-a.jpg `
   --temperature 1.0 --candidates 2 `
   --output-dir results\demo\my_character_run_varied
 ```
 
-Preflight the canonical artifacts first:
+The launcher's post-check fails if `report.sha256` does not match
+`report.json`, if a recorded calibration hash does not match its file, or if an
+audio file's hash does not match the report. It does not listen to or grade the
+audio.
+
+To run the demo directly (for example, when iterating on the script), invoke
+`generate_character_demo.py` with the same arguments. Preflight the canonical
+artifacts manually in that case:
 
 ```powershell
 python scripts/setup/verify_artifacts.py
@@ -119,6 +133,10 @@ python scripts/setup/verify_artifacts.py
 
 The demo refuses to write a fallback-backend demo unless `--allow-fallback` is
 passed explicitly. The neural StyleTTS2 backend is the intended path.
+
+On the local GTX 1650, the first synthesis includes model loading and took about
+`94 s` in the measured run; later clips took about `1 s` each. Timings vary by
+hardware and are not a quality claim.
 
 ---
 
@@ -346,13 +364,13 @@ python scripts/audit/fit_voice_character.py
 Generate the three-face deterministic demo:
 
 ```powershell
-python scripts/demo/generate_character_demo.py --evaluate
+python scripts/demo/run_character_demo.py --evaluate
 ```
 
 Generate the five-face prototype:
 
 ```powershell
-python scripts/demo/generate_character_demo.py `
+python scripts/demo/run_character_demo.py `
   --faces data\test_subjects\C2_12_black_female_Lupita_Nyongo.jpg `
           data\test_subjects\C1_02_young_male_Timothee_Chalamet.jpg `
           data\test_subjects\C2_09_east_asian_male_Jackie_Chan.jpg `
@@ -365,11 +383,19 @@ python scripts/demo/generate_character_demo.py `
 Run the focused tests:
 
 ```powershell
-python -m pytest tests/test_voice_character.py -q
+python -m pytest tests/test_voice_character.py tests/test_character_demo_launcher.py -q
 ```
 
 The five-face report is at `results/demo/voice_character_v2/report.json`. The
-default three-face run writes to `results/demo/voice_character/`.
+committed three-face prototype is at `results/demo/voice_character/`; the
+launcher's default live output is `results/demo/voice_character_run/`, so a bare
+launcher run does not overwrite the committed report.
+
+An end-to-end launcher smoke run on the three default faces verified `10/10`
+required artifacts, wrote the report and three clips, and passed the post-run
+hash check. Its audio hashes are identical to the committed three-face run, and
+its evaluation-only WER is `0.000` with ECAPA mean `0.292`. This is a
+reproducibility check on one machine, not a new quality result.
 
 ---
 

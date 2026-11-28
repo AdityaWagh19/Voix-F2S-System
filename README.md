@@ -613,9 +613,11 @@ style calibration alpha 1.00, style-norm guard enabled):
 The default is the deterministic CVAE prior mean. Temperature 2.0 was rejected
 as the default because one candidate was unintelligible (WER `16.7%`). The
 style-norm guard rescales a calibrated style only when it exceeds the real-style
-p95 for that gender; it triggered only for the `C2_08` outlier. Full operating
-guide, inputs, outputs, failure modes, and licensing are in
-[`docs/DEMO.md`](docs/DEMO.md).
+p95 for that gender; it triggered only for the `C2_08` outlier. The
+one-command launcher
+`python scripts/demo/run_character_demo.py --faces ...` runs the artifact
+preflight, the demo, and a post-run hash check. Full operating guide, inputs,
+outputs, failure modes, and licensing are in [`docs/DEMO.md`](docs/DEMO.md).
 
 ### 6.3 Noise, loudness, and delivery
 

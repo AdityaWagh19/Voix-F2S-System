@@ -630,7 +630,12 @@ Design: five faces, one deterministic CVAE prior-mean sample per face, seed 42,
 10 diffusion steps, 24 kHz PCM-16, -23 LUFS, style calibration alpha 1.00, and
 a demo-only style norm guard. The guard rescales a calibrated style only when
 its norm exceeds the real-style p95 for that gender (female `3.718`, male
-`3.808`). It uses no recognizer and is a no-op for the three v3 demo faces.
+`3.808`). It uses no recognizer and is a no-op for the three v3 demo faces. The
+one-command launcher `scripts/demo/run_character_demo.py` runs the artifact
+preflight, the demo, and a post-run report/audio hash check; the focused tests
+are `tests/test_voice_character.py` and
+`tests/test_character_demo_launcher.py`. An end-to-end launcher smoke run
+reproduced the committed three-face audio hashes and passed the hash check.
 
 | Face | Gender | Age | Pitch | WER | Noise floor | SNR | Guard |
 |---|---|---:|---:|---:|---:|---:|---|
