@@ -1,6 +1,6 @@
 # VOIX research status
 
-**As of 2026-11-12.** This page is a short index, not the authoritative record.
+**As of 2026-11-28.** This page is a short index, not the authoritative record.
 The consolidated methods, evidence tables, gates, rejected options, and
 limitations are in [`docs/MASTER.md`](../docs/MASTER.md). Per-track
 `FINDINGS.md` files remain authoritative for their own experiments.
@@ -46,6 +46,11 @@ limitations are in [`docs/MASTER.md`](../docs/MASTER.md). Per-track
   `0.000` on all 24; emotion directions pass `9/9`; identity preservation
   passes (min ECAPA-to-neutral `0.9453`); the three neutral voices **fail**
   distinctness (max pair `0.5696` vs real same-gender maximum `0.438`).
+- **Character sketch (demo-only):** `results/demo/voice_character_v2/` adds a
+  bounded, deterministic pitch offset from frozen CFVN `e_f_voice`. Five faces,
+  WER `0.000`, noise floor min `-63.7 dBFS`, SNR min `41.1 dB`; evaluation-only
+  ECAPA mean `0.300`, max `0.645`. It is a heuristic sketch, not learned
+  identity, not impersonation, and not human-validated. See `docs/DEMO.md`.
 - **External panel:** on the v3 demo, all three evaluators are valid on real
   speech and pass the generated-domain gate, but generated accuracy is `0.250`
   for all three. This is a null external-recognition result, not proof that

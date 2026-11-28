@@ -1,6 +1,6 @@
 # VOIX Master Research Record
 
-**Status:** research/demo record, last updated 2026-11-12.
+**Status:** research/demo record, last updated 2026-11-28.
 **Scope:** face-to-voice identity plus four explicit emotion and four explicit
 accent controls. This is not a production system, an identity-verification
 system, or an impersonation tool.
@@ -609,6 +609,53 @@ external recognition.
 direction, has no WER measurement, and has inconsistent external recognition.
 It remains in `results/emotion/c1/` as an exploratory comparison and is not
 wired into serving.
+
+### 4.8 Face-derived character sketch (demo-only)
+
+`results/demo/voice_character_v2/` is a five-face demonstration of a bounded
+face-derived pitch character. It does not change the canonical serving path.
+The full operating guide, claims, non-claims, and failure modes are in
+[`DEMO.md`](DEMO.md).
+
+The layer reads the deterministic CFVN `e_f_voice`, removes the gender/age
+component with coefficients fitted on the VoxCeleb2 train split, projects the
+residual onto the PC1 direction of the residualized train embedding, scales by
+the validation p90 absolute residual (`0.268738`), and maps through `tanh` to a
+pitch offset bounded at `+/-1.75` semitones. PC1 explains `0.0742` of the
+residual variance; split-half cosines are `0.986` by frames and `0.956` by
+speakers. The offset is applied as `f0_scale` during synthesis. Pace is
+disabled because a ~3% time-stretch raised Whisper WER in the prototype.
+
+Design: five faces, one deterministic CVAE prior-mean sample per face, seed 42,
+10 diffusion steps, 24 kHz PCM-16, -23 LUFS, style calibration alpha 1.00, and
+a demo-only style norm guard. The guard rescales a calibrated style only when
+its norm exceeds the real-style p95 for that gender (female `3.718`, male
+`3.808`). It uses no recognizer and is a no-op for the three v3 demo faces.
+
+| Face | Gender | Age | Pitch | WER | Noise floor | SNR | Guard |
+|---|---|---:|---:|---:|---:|---:|---|
+| `C2_12` | female | 26.4 | +0.11 st | 0.000 | -59.7 dBFS | 41.4 dB | no |
+| `C1_02` | male | 24.7 | +1.12 st | 0.000 | -61.6 dBFS | 42.2 dB | no |
+| `C2_09` | male | 39.0 | -1.30 st | 0.000 | -61.7 dBFS | 43.9 dB | no |
+| `C1_04` | male | 41.5 | -0.29 st | 0.000 | -63.7 dBFS | 45.4 dB | no |
+| `C2_08` | female | 26.8 | +0.50 st | 0.000 | -59.2 dBFS | 41.1 dB | yes |
+
+All five clips have WER `0.000` with Whisper base. Evaluation-only ECAPA over
+the five clips has mean `0.300`, min `0.145`, and max `0.645`; the maximum is
+the male pair `C2_09`/`C1_04`, while the three v3 demo faces have a maximum of
+`0.3945`. The high male pair is a real limitation of this sketch, not an
+identity-distinctness guarantee. The three v3 demo-face audio hashes are
+identical with and without the guard, which confirms the guard is a no-op for
+in-distribution styles.
+
+The deterministic default replaced a temperature-2.0 prototype because one
+`C1_02` candidate at temperature 2.0 was unintelligible (WER `16.7%`, noise
+floor `-55.6 dBFS`, SNR `37.1 dB`). Temperature 1.0 with two candidates was
+clean (WER `0.0`) but is optional variation, not the default.
+
+**Verdict.** Exploratory demo only. The character layer is a heuristic sketch,
+not learned identity, not an impersonation claim, and not human-validated. It
+is not wired into serving.
 
 ---
 

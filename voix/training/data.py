@@ -253,8 +253,8 @@ def validate_scaler_for_dataset(
     ``allow_external`` skips only the same-corpus ``n_train`` and
     ``n_train_speakers`` equality checks.  Schema, face key, dimension, and
     finite-value validation still run.  It exists for the pre-registered Phase
-    3 transfer from the VoxCeleb2-fitted canonical scaler to CREMA-D; it is not
-    a general-purpose bypass.
+    3 transfer from the VoxCeleb2-fitted canonical scaler to the external
+    expression corpus; it is not a general-purpose bypass.
     """
     train = dataset.subset("train")
     expected_rows = len(train)

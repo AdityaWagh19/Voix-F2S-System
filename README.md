@@ -15,7 +15,9 @@ deployment, or commercial use.
 > generated emotion and accent conditions, and no human perceptual study exists. This
 > README does not assert unverified numbers. The full audit is in
 > [`docs/AUDIT_REPORT.md`](docs/AUDIT_REPORT.md); the consolidated research record is in
-> [`docs/MASTER.md`](docs/MASTER.md).
+> [`docs/MASTER.md`](docs/MASTER.md). A separate demo-only face-derived
+> character sketch is documented in [`docs/DEMO.md`](docs/DEMO.md); it does not
+> change the canonical serving path.
 
 ### Current scope
 
@@ -586,7 +588,36 @@ heuristic deltas, not the current residuals, and are retained only as a
 negative baseline. The v1 candidate identity numbers (pairwise ECAPA 0.7236
 mean / 0.5408 min; face→voice cosine 0.1019) are also historical.
 
-### 6.2 Noise, loudness, and delivery
+### 6.2 Face-derived character sketch (demo-only)
+
+A separate demo surface at `results/demo/voice_character_v2/` adds a bounded,
+deterministic pitch offset derived from the frozen CFVN `e_f_voice`. The
+calibration removes the gender/age component, projects the residual onto a PC1
+direction fitted on VoxCeleb2 train, and maps it through `tanh` to `+/-1.75`
+semitones. It is a **heuristic sketch**, not learned identity, not an
+impersonation claim, and not human-validated. The canonical serving path is
+unchanged.
+
+Five-face prototype (one deterministic prior-mean sample per face, seed 42,
+style calibration alpha 1.00, style-norm guard enabled):
+
+| Check | Result |
+|---|---|
+| Clips | 5 / 5 present |
+| WER (Whisper `base`) | 0.000 on all 5 |
+| Noise floor / SNR | min -63.7 dBFS / 41.1 dB |
+| Evaluation-only ECAPA | mean 0.300, max 0.645 (`C2_09`/`C1_04`) |
+| Three v3 demo-face audio hashes | unchanged by the guard |
+| Human MOS / identification | **none** |
+
+The default is the deterministic CVAE prior mean. Temperature 2.0 was rejected
+as the default because one candidate was unintelligible (WER `16.7%`). The
+style-norm guard rescales a calibrated style only when it exceeds the real-style
+p95 for that gender; it triggered only for the `C2_08` outlier. Full operating
+guide, inputs, outputs, failure modes, and licensing are in
+[`docs/DEMO.md`](docs/DEMO.md).
+
+### 6.3 Noise, loudness, and delivery
 
 **V2 demo (2026-11-05, retained).** The research demo at
 `results/demo/research_v2/` has **21 clips**: three face-derived voices

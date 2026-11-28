@@ -9,6 +9,14 @@ older demo and MVP claims where they conflict. It describes a **research/demo
 system**, not a production or commercial deployment. No result in this document
 is a production-readiness claim.
 
+> **2026-11-28 update:** a demo-only face-derived character sketch is at
+> `results/demo/voice_character_v2/`, with its guide in `docs/DEMO.md`. It adds
+> a deterministic, bounded pitch offset from the frozen CFVN `e_f_voice` on top
+> of the canonical path, plus a style-norm guard for out-of-distribution styles.
+> It is a heuristic sketch, not learned identity, not impersonation, and not
+> human-validated. The canonical serving path and the v3 research demo are
+> unchanged.
+
 > **2026-11-08 update:** the current research demo is the 24-clip v3 surface at
 > `results/demo/research_v3/`: three voices × eight conditions (neutral, happy,
 > sad, angry, and US, England, Indian English, Australian), generated at
