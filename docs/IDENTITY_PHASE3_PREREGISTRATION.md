@@ -4,8 +4,8 @@
 **Date:** 2026-11-12
 **Scope:** the frozen `CFVN -> CVAE -> StyleAdapter -> StyleTTS2` identity path.
 Only the adapter candidate and its demo calibration may change. The canonical
-adapter, the demo, the fixed gates, and the accent/emotion controls remain
-unchanged until a candidate passes.
+adapter, the demo, and the fixed gates remain unchanged until a candidate
+passes. The former accent/emotion tracks are archived under `legacy/`.
 **Pre-registration rule:** thresholds, faces, splits, objectives, and
 hyperparameters in this document are fixed before data extraction. Results may
 not be used to move them. A run that changes any of them is a new,
@@ -58,9 +58,9 @@ another adapter objective on the same input.
   trained in this phase.
 - `checkpoints/style_adapter_cfvn_best.pt` is read-only. It may be used as an
   initialization source, but it is not modified, replaced, or overwritten.
-- The four accents (`us`, `england`, `indian_english`, `australian`) and four
-  emotions (`neutral`, `happy`, `sad`, `angry`) remain explicit. No default
-  conditioning is introduced.
+- The former four accents (`us`, `england`, `indian_english`, `australian`) and
+  four emotions (`neutral`, `happy`, `sad`, `angry`) are archived under
+  `legacy/`; the dormant pipeline parameters have no default selection.
 - Evaluation recognizers (ECAPA, ArcFace, and any ASR/identification model) are
   evaluation-only. They are never used to synthesize, select, rank, or filter
   audio.
@@ -71,8 +71,8 @@ another adapter objective on the same input.
 - The three demo selection faces are `C1_02`, `C2_09`, `C2_12`. The eight
   demo held-out faces are `C1_01`, `C1_03`, `C1_05`, `C2_08`, `C1_04`,
   `C2_07`, `C2_13`, `C2_15`. They are evaluation-only.
-- No accent or emotion work starts until a candidate passes both fixed gates on
-  all 11 gate faces.
+- No archived accent or emotion work restarts until a candidate passes both
+  fixed gates on all 11 gate faces.
 - No MOS, CMOS, identification-accuracy, or perceptual-distinctness claim
   follows from style, ECAPA, or audio proxies.
 

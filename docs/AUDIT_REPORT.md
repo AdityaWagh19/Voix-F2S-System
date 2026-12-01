@@ -3,6 +3,11 @@
 **Date:** 2026-10-24
 **Scope:** current working tree (including uncommitted changes), source and artifacts only; documentation treated as non-authoritative. No code was modified during the audit.
 
+> **Archive note (2026-12-01):** this is a historical audit. The v1/v2
+> expression demos and the emotion/accent code it references were retired to
+> `legacy/`; the current scope is in [`SCOPE.md`](SCOPE.md). Paths below are
+> preserved as the audit was written.
+
 **Verdict:** The system is not production-ready, and the central product claim — that a face produces a distinct, identity-consistent voice — is not currently supported by the artifacts or the runtime behavior. Three independent stages destroy the conditioning signal, the training/evaluation protocol cannot detect this, and several user-facing controls are cosmetic or broken. The good news is that the raw data still contains identity information, so this is recoverable with a representation-contract rewrite and retraining, not a data recollection problem.
 
 ---

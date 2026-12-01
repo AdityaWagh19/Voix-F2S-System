@@ -105,7 +105,7 @@ Variance matching (`gain ~= 2`) was therefore tested as a principled variant.
 `C2_12` (female), `C1_02` (male), `C2_09` (male).  Identity is the maximum
 neutral pair cosine; the gate is `<= 0.4379`.  Audio values are noise floor
 dBFS / SNR proxy dB.  The alpha `1.0` row is the v3 demo neutral clips
-(`results/demo/research_v3`), which used the same calibration alpha.
+(legacy path: `legacy/results/demo/research_v3`), which used the same calibration alpha.
 
 | setting | max ECAPA | identity | noise (C2_12 / C1_02 / C2_09) | SNR | naturalness |
 |---|---:|---|---:|---:|---|

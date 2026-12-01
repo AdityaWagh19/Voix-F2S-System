@@ -3,9 +3,10 @@
 **Date:** 2026-11-12
 **Status:** Phase 1 pre-registered; results pending.
 **Scope:** face-specific identity in the frozen
-`CFVN -> CVAE -> StyleAdapter -> StyleTTS2` path. No accent or emotion work
-starts until this phase resolves the identity blocker. No canonical checkpoint,
-demo calibration, demo audio, or evaluation gate is changed by Phase 1.
+`CFVN -> CVAE -> StyleAdapter -> StyleTTS2` path. The former accent/emotion
+tracks are archived under `legacy/` and are not current scope. No canonical
+checkpoint, demo calibration, demo audio, or evaluation gate is changed by
+Phase 1.
 
 ---
 
@@ -41,9 +42,9 @@ another calibration scalar or another objective on the existing `e_s`.
 
 - The canonical serving path stays
   `CFVN -> CVAE -> StyleAdapter -> StyleTTS2`.
-- The four accents (`us`, `england`, `indian_english`, `australian`) and four
-  emotions (`neutral`, `happy`, `sad`, `angry`) remain explicit; no default
-  conditioning is introduced.
+- The former four accents (`us`, `england`, `indian_english`, `australian`) and
+  four emotions (`neutral`, `happy`, `sad`, `angry`) are archived under
+  `legacy/`; the dormant pipeline parameters have no default selection.
 - The identity gate stays
   `max neutral pairwise ECAPA cosine <= 0.4378563828374123`.
 - The audio floors stay `noise_floor_dbfs <= -58.0` and
@@ -320,8 +321,8 @@ served on, not another objective on VoxCeleb2-only data.
 - Evaluate on the three selection faces and at least eight held-out faces with
   the fixed identity and audio gates. A candidate that passes only one set is
   not promoted.
-- Do not start accent or emotion work until a candidate passes both gates and
-  the demo identity check on all required faces.
+- Do not restart archived accent or emotion work until a candidate passes both
+  gates and the demo identity check on all required faces.
 
 ---
 

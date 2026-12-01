@@ -329,9 +329,10 @@ an accuracy or perceptual-quality guarantee.
 
 ## 11. What this setup does not establish
 
-- The v3 external panel scores generated emotion and accent at chance
+- The archived v3 external panel scored generated emotion and accent at chance
   (`3/12 = 0.250`, condition-invariant). No MOS, CMOS, emotion-identification,
-  or accent-identification study exists.
+  or accent-identification study exists. Emotion and accent are retired from
+  the current scope; see [`SCOPE.md`](SCOPE.md).
 - The v3 identity distinctness gate fails: the maximum neutral between-voice
   ECAPA cosine is 0.5696 versus 0.4379 for real same-gender speakers.
 - CFVN face-to-voice retrieval is weak: R@1 0.0932 against 0.0085 chance.

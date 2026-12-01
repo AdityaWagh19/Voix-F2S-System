@@ -1,14 +1,19 @@
 # VOIX Master Research Record
 
-**Status:** research/demo record, last updated 2026-11-28.
-**Scope:** face-to-voice identity plus four explicit emotion and four explicit
-accent controls. This is not a production system, an identity-verification
-system, or an impersonation tool.
+**Status:** historical research record, last updated 2026-12-01.
+**Current scope:** face-to-voice identity, candidate generation, and the
+demo-only face-derived character sketch (see [`SCOPE.md`](SCOPE.md)). Emotion
+and accent were retired from the current surface after the negative
+evaluation-only accent diagnostic and the at-chance emotion panel. Their code,
+tests, docs, and results are archived under [`legacy/`](../legacy/). Sections
+4.3-4.7 and 5.1 remain as historical evidence; they are not current
+capabilities.
 
 This file is the consolidated record for architecture, data access, measured
 evidence, rejected options, reproduction, and non-claims. The top-level
-[`README.md`](../README.md) is the shorter entry point. A short status index is
-in [`results/RESEARCH_STATUS.md`](../results/RESEARCH_STATUS.md). Older planning
+[`README.md`](../README.md) is intentionally unchanged while the accent result
+is negative and is not the scope of record. A short status index is in
+[`results/RESEARCH_STATUS.md`](../results/RESEARCH_STATUS.md). Older planning
 files (`BASELINE_REPORT_PHASE_0.md`, `DATASET_ACCESS.md`,
 `EMOTION_ACCENT_PROD_PLAN.md`, `PARALLEL_RESEARCH_PLAN.md`) were merged here so
 there is one authoritative research record.
@@ -21,9 +26,9 @@ there is one authoritative research record.
 | Confirmatory | Speaker-disjoint corpus above the size gate, pre-registered gates, multiple seeds, held-out test untouched during selection | Generalization claim inside the measured domain |
 | Deployment | Confirmatory plus human MOS/CMOS and identification, license review, serving parity | Product claim for the validated population |
 
-No VOIX emotion or accent condition has reached confirmatory or deployment
-level. No human MOS, CMOS, emotion-identification, accent-identification, or
-voice-triad study exists.
+No VOIX feature has reached confirmatory or deployment level. The archived
+emotion and accent research also has no human MOS, CMOS,
+emotion-identification, accent-identification, or voice-triad study.
 
 ---
 
@@ -33,12 +38,20 @@ voice-triad study exists.
 
 - Candidate generation: face image or precomputed 560-D FaceFeatureV2 vector to
   a distribution of plausible voices.
+- The demo-only face-derived character sketch: a deterministic, bounded pitch
+  offset from frozen CFVN `e_f_voice` (see [`DEMO.md`](DEMO.md)).
+- Objective evaluation, evaluation-only external panels, and reproducible
+  artifacts.
+
+### 1.1.1 Archived, not current
+
 - Emotions: `neutral`, `happy`, `sad`, `angry`.
 - Accents: `us`, `england`, `indian_english`, `australian`.
-- Evaluation-only research artifacts may contain additional GLOBE classes
-  (Canadian, Irish) inherited from the accent corpus. They are not exposed as
-  serving controls.
-- Objective evaluation, external evaluator panels, and reproducible artifacts.
+
+The archived expression code and results are under `legacy/`. The explicit
+model modules and pipeline parameters remain in the main tree only as a
+dormant, explicit-only surface with no default selection. They are not current
+features.
 
 ### 1.2 Out of scope
 
@@ -52,19 +65,21 @@ voice-triad study exists.
 - Recognition models as controllers. All recognizers are evaluation-only.
 - Commercial use of VoxCeleb2 or other research-only data.
 
-### 1.3 Serving rules
+### 1.3 Serving and demo rules
 
-- No default accent, no default emotion, and no implicit conditioning in the
-  CLI or Python API. Omit the argument to get the neutral path.
 - The canonical face-to-voice path is frozen:
   `CFVN -> CVAE -> StyleAdapter -> StyleTTS2`.
-- Expression controls are style residuals or text transforms applied around that
-  path. They do not modify canonical checkpoints.
-- The validated serving scales are emotion residual `0.28`, accent residual
-  `0.30`, and accent timbre weight `0.25`. The v2 demo used exploratory
-  `0.56/1.0`; that scale is not serving guidance.
-- A demo or research artifact must label every expression condition
-  `exploratory_application` unless a confirmatory study exists.
+- Accent and emotion parameters remain a dormant, explicit-only surface with no
+  default selection. They are not current features and must not be advertised
+  as supported capabilities.
+- Historical expression controls are style residuals or text transforms
+  applied around the canonical path. The archived scales (emotion `0.28`,
+  accent `0.30`, timbre weight `0.25`) are not serving guidance for the current
+  scope.
+- A demo or research artifact must not describe an archived expression
+  condition as supported unless a human study passes the pre-registered gates.
+- The character sketch is demo-only. It does not modify canonical checkpoints
+  and is not part of the serving path.
 
 ---
 
@@ -105,7 +120,10 @@ The demo writer verifies these hashes before and after generation. Experimental
 adapters live under `results/checkpoints/experimental/` and are never loaded by
 `VoixPipeline` by default.
 
-### 2.3 Expression artifacts
+### 2.3 Archived expression artifacts (historical)
+
+These paths are retained for reproducibility. They are not current
+capabilities; the archived code and results are under `legacy/`.
 
 | Artifact | Path | Role |
 |---|---|---|
@@ -170,9 +188,10 @@ Measured results:
 - Five trainable classes: 2.185-2.257 h each, 94-198 train speakers.
 - Irish: 1.176 h actual, evaluation-only.
 
-The serving scope exposes four accents: US, England, Indian English, and
-Australian. Canadian remains in the five-class research classifier and residual
-artifact; Irish is evaluation-only. No face-derived accent labels are used.
+The retired accent research exposed four labels: US, England, Indian English,
+and Australian. Canadian remains in the five-class research classifier and
+residual artifact; Irish was evaluation-only. These labels are archived, not
+current serving features, and no face-derived accent labels are used.
 
 ### 3.3 Emotion corpus acquisition
 
@@ -358,7 +377,7 @@ is a four-speaker, one-epoch, diffusion-only proxy result with no MOS, and N2
 was not entered. N1 is omitted from the demo because its controlled matrix had
 a worse noise floor than the calibrated baseline.
 
-### 4.3 Emotion
+### 4.3 Emotion (archived, historical)
 
 **Protocol.** CREMA-D, 73 train / 9 validation / 9 test actors. The identity base
 is the frozen StyleTTS2 style encoder on one real neutral clip per actor, not the
@@ -412,7 +431,7 @@ The real-speech calibration is 0.535 accuracy / 0.532 macro-F1.
 and serving scale 0.28. Do not promote E2. Do not start E3 from CREMA-D. Fear and
 disgust remain unavailable as validated controls.
 
-### 4.4 Accent
+### 4.4 Accent (archived, historical)
 
 **A0 classifier (real speech).** 222-D ECAPA + prosody features; GLOBE
 speaker-disjoint train/validation/test. Five classes: US, England, Australian,
@@ -479,7 +498,7 @@ never predicts Canada or India. WER and identity budgets were not the limiting
 factor. **This is not evidence that A3 produces recognizable accents.** It is
 used only as `exploratory_application` in the demo, with timbre weight 0.25.
 
-### 4.5 External evaluator panel
+### 4.5 External evaluator panel (archived, historical)
 
 The panel is evaluation-only. Frozen third-party recognizers never feed back into
 synthesis. Each evaluator must pass a real-speech gate (accuracy above chance and
@@ -526,9 +545,9 @@ direction checks and identity-preservation checks do not imply perceptual
 control. No human study exists, so this is a null external-recognition result,
 not proof that listeners hear nothing.
 
-### 4.6 Demo v3
+### 4.6 Demo v3 (archived, historical)
 
-`results/demo/research_v3/` is the current research demo. Design: 3 face-derived
+`legacy/results/demo/research_v3/` is the archived v3 research demo. Design: 3 face-derived
 voices (Lupita Nyong'o, Timothee Chalamet, Jackie Chan), 24 clips = 3 voices x
 (neutral + happy/sad/angry + US/England/Indian/Australian), one prompt, seed 42,
 10 diffusion steps, 24 kHz PCM-16, -23 LUFS, -1 dBTP limiter, serving scales
@@ -563,7 +582,7 @@ the E1 sad F0 lowering did not transfer to calibrated face styles, and a
 post-synthesis pitch shift was rejected because it collapsed ECAPA identity to
 about 0.57.
 
-### 4.7 C1: reference-prosody transfer
+### 4.7 C1: reference-prosody transfer (archived, historical)
 
 C1 keeps the calibrated face-derived timbre half (`style[:128]`) and replaces the
 prosody half (`style[128:]`) with the mean prosody of real CREMA-D **training**
@@ -607,8 +626,8 @@ external recognition.
 **Verdict.** C1 is **not promoted**. It preserves the timbre half but fails the
 0.90 ECAPA-to-neutral identity guard (0.773), does not produce the sad
 direction, has no WER measurement, and has inconsistent external recognition.
-It remains in `results/emotion/c1/` as an exploratory comparison and is not
-wired into serving.
+It remains in `legacy/results/emotion/c1/` as an archived exploratory
+comparison and is not wired into serving.
 
 ### 4.8 Face-derived character sketch (demo-only)
 
@@ -666,7 +685,7 @@ is not wired into serving.
 
 ## 5. Evaluation protocol and gates
 
-### 5.1 Pre-declared gates
+### 5.1 Pre-declared gates (archived expression gates)
 
 | Gate | Emotion | Accent |
 |---|---|---|
@@ -713,7 +732,7 @@ not a human similarity judgment.
 
 ## 6. Research status, rejected options, and blockers
 
-### 6.1 Track status
+### 6.1 Track status (expression tracks archived)
 
 | Track | Status | Evidence |
 |---|---|---|
@@ -757,6 +776,13 @@ not a human similarity judgment.
 ---
 
 ## 7. Reproduction
+
+> **Archive note (2026-12-01).** The expression commands in §7.2-§7.6 and their
+> output paths are historical. Their scripts, tests, and results now live under
+> `legacy/`, preserving the original relative layout. Run them from `legacy/`
+> (or prefix paths with `legacy/`), and use paths under `legacy/results/`.
+> Sections 4.3-4.7 and 5.1 are evidence records, not current capabilities. The
+> current scope reproduces the identity path and the character demo.
 
 ### 7.1 Environment
 
@@ -914,6 +940,7 @@ silently use random weights.
 README.md                     entry point and quickstart
 docs/MASTER.md                this research record
 docs/SCOPE.md                 scope contract
+docs/DEMO.md                  current character-demo guide
 docs/SETUP.md                 clean env, artifacts, caches, offline/OOM
 docs/AUDIT_REPORT.md          historical code audit
 docs/voix_banner.jpg          banner asset
@@ -921,23 +948,18 @@ configs/                      environment, hardware, artifact manifest, training
 constraints/                  validated dependency pins
 data/processed/               local corpora, manifests, caches, scalers
 checkpoints/                  canonical and experimental weights
+legacy/                       archived expression code, tests, docs, and results
 results/
-  RESEARCH_STATUS.md          short status index
+  RESEARCH_STATUS.md          short current status index
   checkpoints/                CFVN and experimental checkpoints
-  audit/                      audio, style, ECAPA, and cleanup audits
-  demo/research/              v1 15-asset demo
-  demo/research_v2/           v2 21-clip demo
-  demo/research_v3/           v3 24-clip demo
-  emotion/                    E0/E1/E2 findings, C1
-  accent/                     A0/A2/A2c/A3 findings
-  evaluation/panel_v2/        external panel on v2
-  evaluation/panel_v3/        external panel on v3
+  audit/                      audio, style, ECAPA, identity, and cleanup audits
+  demo/voice_character*/      current character-demo prototypes
 scripts/
-  data/                       corpus builders and feature extraction
-  training/                   identity and expression trainers
-  evaluation/                 gates, panels, metrics
-  demo/                       research demo and C1 generators
-  audit/                      audio, style, and data-firewall audits
+  data/                       identity, naturalness, and Phase 3 corpus builders
+  training/                   identity and naturalness trainers
+  evaluation/                 identity/naturalness gates and metrics
+  demo/                       character-demo and identity-candidate generators
+  audit/                      audio, style, identity, and data-firewall audits
   maintenance/                cleanup and manifest utilities
   setup/                      bootstrap, artifact verification, cache prefetch
 voix/
@@ -1021,9 +1043,9 @@ Initial Docs/                 original literature survey and outline
 
 - No human MOS, CMOS, emotion-identification, accent-identification, or
   voice-triad study exists. Every perceptual claim is unavailable.
-- The external panel is at chance on generated emotion and accent conditions.
-  This does not prove listeners cannot hear differences; it proves the frozen
-  recognizers do not identify the intended categories.
+- The archived external panel is at chance on generated emotion and accent
+  conditions. This does not prove listeners cannot hear differences; it proves
+  the frozen recognizers do not identify the intended categories.
 - Generated emotion/accent direction checks are objective proxies. They do not
   establish perceived emotion, perceived accent, appropriateness, or
   naturalness.
@@ -1033,8 +1055,9 @@ Initial Docs/                 original literature survey and outline
   Indian class for generated clips.
 - The emotion classifier proxy is invalid for generated audio (domain-shift
   ratio 8.36x in E1/E2; the external panel is the better evaluator).
-- The demo has three voices. It does not establish speaker generalization. Two
-  of the three neutral voices fail the demo's identity-distinctness criterion.
+- The archived v3 demo has three voices. It does not establish speaker
+  generalization. Two of the three neutral voices fail the demo's
+  identity-distinctness criterion.
 - The generated neutral ECAPA-to-real-speaker similarity is 0.204, below the
   0.50 sanity threshold. Absolute identity is domain-shifted; only relative
   comparisons are interpretable.

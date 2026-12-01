@@ -73,8 +73,10 @@ it is not the default.
   is synthetic.
 - **Not human-validated.** There is no MOS, CMOS, identification, or
   naturalness study for this layer. WER and ECAPA are automated proxies.
-- **Not emotion or accent.** Those remain separate explicit controls and are
-  outside this demo. No emotion or accent is inferred from the face.
+- **Not emotion or accent.** The former four-emotion and four-accent controls
+  were retired from the current scope after the negative accent diagnostic and
+  the at-chance emotion panel. Their code and results are archived under
+  `legacy/`. No emotion or accent is inferred from the face.
 - **Not a production system.** The canonical models are research-only and
   VoxCeleb2/InsightFace-derived. See §8.
 - **Not a replacement for the canonical serving path.** The character layer is
@@ -412,3 +414,4 @@ reproducibility check on one machine, not a new quality result.
 | Impersonation or real-person voice | **No** |
 | Production or commercial readiness | **No** |
 | Emotion/accent inference from face | **No** |
+| Emotion/accent controls as current features | **No** — retired to `legacy/` |
