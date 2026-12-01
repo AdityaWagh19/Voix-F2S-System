@@ -9,10 +9,12 @@ Examples::
     python scripts/evaluation/evaluate_identity_guardrail.py --verify-hashes --require-pass
 
     # Evaluate per-condition ECAPA rows and CFVN retrieval metrics.
+    # Supply your own rows/metrics; the archived expression example moved to
+    # legacy/results/emotion/e0/ and its generated rows are not tracked.
     python scripts/evaluation/evaluate_identity_guardrail.py \
-        --rows results/emotion/e0/identity_rows.csv \
-        --cfvn-metrics results/emotion/e0/cfvn.json \
-        --output results/emotion/e0/identity_guardrail.json --require-pass
+        --rows path/to/identity_rows.csv \
+        --cfvn-metrics path/to/cfvn.json \
+        --output path/to/identity_guardrail.json --require-pass
 """
 from __future__ import annotations
 

@@ -128,8 +128,9 @@ as “authentic,” “full,” “production-ready,” or a real person's voice
 
 - Out-of-scope code and experiments move to `legacy/`; they are preserved, not
   deleted.
-- Out-of-scope CLI flags and showcase categories must not appear in the default
-  product path or current demo.
+- Out-of-scope CLI flags and showcase categories must not be defaults or part
+  of the current demo. Dormant explicit flags may remain for reproducibility,
+  but they must not be presented as supported features.
 - Out-of-scope generated assets may be archived; they must not appear in the
   default demo report or README capability table.
 - No new work, bug fixes, or claims for out-of-scope features unless they are

@@ -21,7 +21,7 @@ CSV + spectrogram PNGs and every row carries its input SHA-256.
 
 Usage:
     python scripts/audit/audit_audio_quality.py \
-        --audio-dir results/demo/research/audio \
+        --audio-dir results/demo/voice_character_v2/audio \
         --output-dir results/audit/baseline_audio
 """
 from __future__ import annotations
