@@ -1,8 +1,0 @@
-# Archived corpora and weights stay on local disk.  Only code, docs, and small
-# reports are versioned from the archive.
-/data/
-/checkpoints/
-/results/**/*.wav
-/results/**/*.png
-/results/**/*.jpg
-/results/**/*.jpeg
