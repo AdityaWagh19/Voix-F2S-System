@@ -43,6 +43,8 @@ The supported surface is exactly:
 - 1–10 candidate voices with an optional diversity selector;
 - optional AudioSeal watermarking;
 - the demo-only face-derived pitch sketch;
+- the key-protected HTTP job API, which wraps this same path and adds no new
+  face-conditioned control;
 - objective evaluation and artifact/gate checks.
 
 No other face-conditioned control is part of the current surface. A capability

@@ -486,6 +486,65 @@ def handle_capabilities(service: VoixService, as_json: bool = False) -> int:
 
 
 
+def handle_serve(args: argparse.Namespace) -> int:
+    """Run the HTTP API with Uvicorn.
+
+    The API is an optional surface, so the import stays inside the handler and
+    a missing ``.[api]`` extra produces an actionable message instead of a
+    broken CLI import.
+    """
+    import os
+
+    if getattr(args, "device", None):
+        os.environ["VOIX_API_DEVICE"] = str(args.device)
+
+    try:
+        from voix.api.config import ApiSettings
+    except ImportError as exc:
+        print(
+            f"API dependencies are not installed: {exc}\n"
+            "Install them with: pip install -e '.[api]'",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        ApiSettings.from_env()
+    except ValueError as exc:
+        print(f"API configuration error: {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        import uvicorn
+    except ImportError:
+        print(
+            "Uvicorn is not installed. Install the API extra: "
+            "pip install -e '.[api]'",
+            file=sys.stderr,
+        )
+        return 2
+
+    if args.reload:
+        uvicorn.run(
+            "voix.api.app:create_app",
+            factory=True,
+            host=args.host,
+            port=args.port,
+            reload=True,
+            log_level=args.log_level,
+        )
+    else:
+        from voix.api.app import create_app
+
+        uvicorn.run(
+            create_app(),
+            host=args.host,
+            port=args.port,
+            log_level=args.log_level,
+        )
+    return 0
+
+
 def handle_preflight(args: argparse.Namespace, service: VoixService) -> int:
     """Check artifacts, caches, device, and output paths without synthesizing."""
     request = None
@@ -676,6 +735,27 @@ def build_parser() -> argparse.ArgumentParser:
     wm_group.add_argument("--no-watermark", action="store_true", help="Do not require the AudioSeal cache")
     p_pre.add_argument("--json", action="store_true", help="Output the preflight report as JSON")
 
+    # 7. Subcommand: serve
+    p_serve = subparsers.add_parser(
+        "serve",
+        help="Run the HTTP API (requires the api extra and VOIX_API_KEY)",
+    )
+    p_serve.add_argument("--host", type=str, default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    p_serve.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
+    p_serve.add_argument(
+        "--device",
+        type=str,
+        default=argparse.SUPPRESS,
+        help="Execution device ('cuda', 'cpu', 'mps')",
+    )
+    p_serve.add_argument("--reload", action="store_true", help="Reload on source changes (development only)")
+    p_serve.add_argument(
+        "--log-level",
+        choices=("critical", "error", "warning", "info", "debug", "trace"),
+        default="info",
+        help="Uvicorn log level (default: info)",
+    )
+
     return parser
 
 
@@ -691,6 +771,7 @@ def main() -> None:
         print("  voix synth -f photo.jpg -v 3 --temp 1.0 -o candidates_dir/")
         print("  voix batch -d faces_folder/ -o output_folder/")
         print("  voix preflight -f photo.jpg -o output.wav")
+        print("  voix serve --host 127.0.0.1 --port 8000")
         print("  voix interactive")
         print("  voix info")
         sys.exit(0)
@@ -712,6 +793,8 @@ def main() -> None:
         sys.exit(handle_capabilities(service, as_json=getattr(args, "json", False)))
     elif args.command in ["preflight", "check"]:
         sys.exit(handle_preflight(args, service))
+    elif args.command == "serve":
+        sys.exit(handle_serve(args))
     else:
         parser.print_help()
         sys.exit(0)

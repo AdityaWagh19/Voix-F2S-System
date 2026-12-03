@@ -125,6 +125,22 @@ report, calibration, and audio hashes. Add `--evaluate` for post-hoc Whisper WER
 and ECAPA. The committed five-face run is
 [`results/demo/voice_character_v2/`](results/demo/voice_character_v2/).
 
+### 4. HTTP API
+
+The API is optional and serves the Playground with a small job queue:
+
+```powershell
+pip install -e ".[api]"
+$env:VOIX_API_KEY = "replace-with-a-long-random-key"
+python -m voix serve --host 127.0.0.1 --port 8000
+```
+
+It exposes health, capabilities, create-job, job-status, audio, and
+delete-job endpoints under `/api/v1`. Uploads are validated and re-encoded,
+face files are deleted after synthesis, jobs expire after one hour, and the
+API key stays server-side. See [`docs/API.md`](docs/API.md) for the contract,
+environment variables, smoke-test script, and local/AWS deployment notes.
+
 ## Evidence
 
 Canonical gate: [`results/ci_gate_v2.json`](results/ci_gate_v2.json).
@@ -174,14 +190,16 @@ filter candidates.
 | `SynthesisRequest` | Face, text, output, candidates, temperature, selection, seed, overrides, watermark |
 | `SynthesisResponse` | Waveforms, timing, backend, watermark, per-candidate acoustic metadata |
 | `python -m voix capabilities --json` | Machine-readable supported surface |
+| `voix serve` / `/api/v1/*` | HTTP job API for the Playground |
 
 `VoixService` also exposes preflight, batch synthesis, capabilities, and
 diagnostics. Full contract: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+API contract: [`docs/API.md`](docs/API.md).
 
 ## Tests
 
 ```powershell
-python -m pytest tests/test_cli.py tests/test_service.py tests/test_artifacts.py -q
+python -m pytest tests/test_cli.py tests/test_service.py tests/test_api.py -q
 python -m pytest -q
 python scripts/setup/verify_artifacts.py --strict --json
 python scripts/setup/prefetch_models.py --check --json
@@ -213,6 +231,7 @@ evidence · `docs/` guides · `tests/` contracts.
 - [`docs/INDEX.md`](docs/INDEX.md) — documentation index
 - [`docs/SCOPE.md`](docs/SCOPE.md) — scope of record
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — model path and backend contracts
+- [`docs/API.md`](docs/API.md) — HTTP job API and security/deployment notes
 - [`docs/DEMO.md`](docs/DEMO.md) — character-demo guide
 - [`docs/SETUP.md`](docs/SETUP.md) — setup, artifacts, caches, and diagnostics
 - [`results/RESEARCH_STATUS.md`](results/RESEARCH_STATUS.md) — current evidence index

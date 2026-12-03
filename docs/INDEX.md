@@ -10,6 +10,7 @@ with it, the scope document wins.
 | [`../README.md`](../README.md) | Project overview, quick start, repository map |
 | [`SCOPE.md`](SCOPE.md) | What is in scope, what is not claimed, production gates |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Canonical model path, shapes, artifacts, service/backend contracts |
+| [`API.md`](API.md) | HTTP job API, security model, configuration, deployment |
 | [`DEMO.md`](DEMO.md) | Face-derived character demo, calibration, results, limits |
 | [`SETUP.md`](SETUP.md) | Environment, artifacts, model caches, preflight, CUDA OOM fallback |
 
@@ -24,6 +25,7 @@ with it, the scope document wins.
 | [`../results/audit/style_calibration/`](../results/audit/style_calibration/) | Style calibration, real-style bank, and audit |
 | [`../results/audit/face_voice_diversity/`](../results/audit/face_voice_diversity/) | Face-to-style diversity report used by calibration |
 | [`../results/demo/voice_character_v2/`](../results/demo/voice_character_v2/) | Committed five-face character demo and report |
+| [`../results/api/live_smoke_2026-12-03.json`](../results/api/live_smoke_2026-12-03.json) | Two-face live HTTP API smoke, WAV hashes, and cleanup checks |
 
 ## Configuration and contracts
 
@@ -39,10 +41,13 @@ with it, the scope document wins.
 | Path | Purpose |
 |---|---|
 | `voix/service.py` | Frontend-facing synthesis, preflight, capabilities, diagnostics |
+| `voix/api/app.py` | FastAPI app factory and six-endpoint job API |
+| `voix/api/jobs.py` | In-memory job queue, worker, TTL cleanup |
 | `voix/cli.py` | `python -m voix ...` command surface |
 | `voix/inference/pipeline.py` | Canonical face-to-waveform pipeline |
 | `voix/inference/voice_character.py` | Demo-only character calibration and pitch mapping |
 | `voix/models/style_calibration.py` | Gender-matched style translation and norm guard |
 | `scripts/demo/run_character_demo.py` | One-command demo launcher and report verifier |
+| `scripts/demo/check_api.py` | Stdlib-only live API smoke client |
 | `scripts/setup/verify_artifacts.py` | Artifact validation and restore |
 | `scripts/evaluation/ci_gate_v2.py` | Canonical identity/structure gate |

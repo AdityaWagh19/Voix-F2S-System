@@ -1,6 +1,6 @@
 # VOIX Research Status
 
-**As of 2026-12-01.** This page is a short index of current evidence, not the
+**As of 2026-12-03.** This page is a short index of current evidence, not the
 authoritative scope. The scope of record is [`docs/SCOPE.md`](../docs/SCOPE.md);
 the canonical model path and contracts are in
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
@@ -39,6 +39,7 @@ the canonical model path and contracts are in
 | `results/audit/style_calibration/style_calibration_audit.json` | Style-calibration audit |
 | `results/audit/face_voice_diversity/face_voice_diversity.json` | Face→style diversity report |
 | `results/demo/voice_character_v2/report.json` | Committed five-face demo report |
+| `results/api/live_smoke_2026-12-03.json` | Two-face live API smoke, WAV hashes, and cleanup checks |
 
 ## Not claimed
 

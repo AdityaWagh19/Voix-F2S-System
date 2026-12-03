@@ -1,0 +1,105 @@
+{
+  "kind": "live_api_smoke",
+  "date": "2026-12-03",
+  "base_commit": "47ef47d",
+  "note": "Working tree that became the API commit; health and both jobs were exercised over HTTP.",
+  "server": {
+    "command": "python -m voix serve --host 127.0.0.1 --port 8000",
+    "device": "cuda",
+    "health_status": "degraded",
+    "health_ready": true,
+    "health_warnings": ["low_vram"],
+    "gpu_vram_gb": 4.29
+  },
+  "request": {
+    "text": "Hello. This synthetic voice was generated from a face image.",
+    "num_voices": 1,
+    "temperature": 0.0,
+    "selection": "independent",
+    "watermark": false,
+    "consent": true
+  },
+  "images": [
+    {
+      "role": "male",
+      "file": "pexels_614810.jpg",
+      "source_url": "https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg",
+      "license": "Pexels license; local validation only, not redistributed",
+      "width": 1024,
+      "height": 874,
+      "sha256": "6f90965d18014e44e74dbbe77b0ca08651a35d77a864611865722e1d3b215ea5",
+      "face_detection": {
+        "detected": true,
+        "gender": 1,
+        "age_years": 29.0,
+        "det_score": 0.858,
+        "bbox_xyxy": [281, 119, 717, 714]
+      }
+    },
+    {
+      "role": "female",
+      "file": "pexels_415829.jpg",
+      "source_url": "https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg",
+      "license": "Pexels license; local validation only, not redistributed",
+      "width": 1024,
+      "height": 902,
+      "sha256": "f11b88af2a7cbece99634c9879e43dc0f513f036577b6b9de98244a0cfb3e277",
+      "face_detection": {
+        "detected": true,
+        "gender": 0,
+        "age_years": 23.0,
+        "det_score": 0.912,
+        "bbox_xyxy": [340, 143, 649, 558]
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "12f52cb19319479ea38160db1fd1861e",
+      "image": "pexels_614810.jpg",
+      "status": "succeeded",
+      "output": {
+        "file": "pexels_614810_candidate_1.wav",
+        "channels": 1,
+        "sample_rate": 24000,
+        "bits_per_sample": 16,
+        "frames": 116950,
+        "duration_seconds": 4.873,
+        "f0_mean_hz": 151.9,
+        "rms_energy": 0.1368,
+        "peak_amplitude": 0.9,
+        "sha256": "f84ca6388ba08bd9041a27ab3cefdb835417d0886ee67105a8b741b335aceb02"
+      }
+    },
+    {
+      "job_id": "87e619e5b3cd49378ec97e5318a13118",
+      "image": "pexels_415829.jpg",
+      "status": "succeeded",
+      "output": {
+        "file": "pexels_415829_candidate_1.wav",
+        "channels": 1,
+        "sample_rate": 24000,
+        "bits_per_sample": 16,
+        "frames": 117550,
+        "duration_seconds": 4.898,
+        "f0_mean_hz": 242.4,
+        "rms_energy": 0.1185,
+        "peak_amplitude": 0.9,
+        "sha256": "e76dc069e4fe9ddd1fd7d2cfeafde25cc96c4c7eeb83e6d1c0b0c39c18accc6a"
+      }
+    }
+  ],
+  "checks": {
+    "deleted_job_http_status": 404,
+    "missing_auth_http_status": 401,
+    "remaining_job_directories": 0,
+    "log_errors": 0,
+    "api_tests": "26 passed",
+    "full_tests": "377 passed, 1 skipped"
+  },
+  "limits": [
+    "Watermarking was disabled for this GPU run to avoid the local 4.29 GB VRAM limit; watermark policy and failures are covered by tests.",
+    "Acoustic metrics are proxies, not a human identity or perceptual validation.",
+    "The result is a synthetic voice conditioned on a face embedding, not the voice of the person in the photo."
+  ]
+}
