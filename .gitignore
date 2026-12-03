@@ -84,6 +84,3 @@ checkpoints/*.history.json
 # Local processed datasets and feature caches
 data/processed/*
 !data/processed/.gitkeep
-
-# Legacy archive: tracked on the legacy-archive branch, local-only on main
-/legacy/
