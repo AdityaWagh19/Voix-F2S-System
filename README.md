@@ -80,7 +80,13 @@ opt-in. Full shapes and artifact paths are in
 
 ### 1. Setup
 
+**Requirements:** Python 3.10–3.12 (validated on 3.12.1), about 420 MB of
+artifacts plus several hundred MB of model caches, and optionally an NVIDIA GPU
+with CUDA 12.1. CPU works without a GPU.
+
 ```powershell
+git clone https://github.com/AdityaWagh19/Voix-F2S-System.git
+cd Voix-F2S-System
 python scripts/setup/bootstrap_env.py --recreate
 .venv\Scripts\Activate.ps1
 python scripts/setup/verify_artifacts.py --verbose
@@ -100,10 +106,11 @@ python -m voix synth -f face.jpg -t "Hello from VOIX." -o candidates\ -v 3 --see
 python -m voix synth -f face.jpg -t "Hello from VOIX." -o output.wav --device cpu
 ```
 
-Multiple candidates require a directory destination. The CLI accepts 1–10
-voices and temperature `0.1–3.0`; the service DTO also accepts `0` for one
-deterministic candidate. `--json` keeps stdout machine-readable, and watermarking
-is opt-in.
+Use a JPEG or PNG with one clearly visible frontal face; if several faces are
+detected, the largest is used. Multiple candidates require a directory
+destination. The CLI accepts 1–10 voices and temperature `0.1–3.0`; the service
+DTO also accepts `0` for one deterministic candidate. `--json` keeps stdout
+machine-readable, and watermarking is opt-in.
 
 ### 3. Character demo
 
@@ -122,7 +129,12 @@ and ECAPA. The committed five-face run is
 
 Canonical gate: [`results/ci_gate_v2.json`](results/ci_gate_v2.json).
 
-| Canonical gate | Value |
+Protocol: 604 clips from 118 held-out speakers. R@k is face→voice retrieval
+recall; chance R@1 is 1/118 = 0.0085. Face-only retrieval with the same fused
+features is 0.915 R@1, so the gap is cross-modal rather than a collapsed face
+representation.
+
+| Canonical gate (118 speakers, 604 clips) | Value |
 |---|---:|
 | CFVN test R@1 | 0.0932 |
 | Chance R@1 | 0.0085 |
@@ -132,21 +144,24 @@ Canonical gate: [`results/ci_gate_v2.json`](results/ci_gate_v2.json).
 | CVAE across-face cosine | 0.0449 |
 | Gate status | pass |
 
-Five-face demo:
+Five-face demo (one deterministic candidate per face):
 [`results/demo/voice_character_v2/report.json`](results/demo/voice_character_v2/report.json).
 
-| Five-face demo | Value |
+| Five-face demo (5 faces / 5 clips) | Value |
 |---|---:|
 | Whisper WER | 0.000 |
-| Noise floor | -63.7 dBFS |
-| SNR proxy | 41.1 dB |
-| ECAPA mean / max | 0.300 / 0.645 |
+| Worst noise floor | -63.7 dBFS |
+| Worst SNR proxy | 41.1 dB |
+| Pairwise ECAPA mean / max | 0.300 / 0.645 |
+
+The committed run uses one deterministic candidate per face; `--temperature 1.0
+--candidates 2` shows within-face variation.
 
 The gate establishes structural non-collapse, not identification accuracy or
 perceptual quality. R@1 is 0.0932 against 0.0085 chance — about 11× chance, but
-still low in absolute terms. Adapter cosine 0.8736 shows the adapter reproduces
-its target style direction; CVAE within-face 0.2678 vs across-face 0.0449 shows
-the prior is not collapsed across identities. The demo ECAPA maximum is a male
+still low in absolute terms. Adapter cosine 0.8736 is slightly below the 0.8980
+target-mean baseline; CVAE within-face 0.2678 vs across-face 0.0449 shows the
+prior is not collapsed across identities. The demo ECAPA maximum is a male
 pair; cross-face distinctness is not guaranteed. These are distributional
 results, and WER/ECAPA are computed after synthesis and never select, rank, or
 filter candidates.
