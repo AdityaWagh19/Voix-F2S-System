@@ -1,4 +1,4 @@
-"""Unit test suite for VoixPipeline End-to-End Inference (Phase 4)."""
+"""Unit test suite for VoixPipeline End-to-End Inference."""
 
 import os
 import pytest

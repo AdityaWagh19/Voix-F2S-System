@@ -37,12 +37,10 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from audit_audio_quality import measure_clip  # noqa: E402
-from audit_synthesis_matrix import (  # noqa: E402
-    DEFAULT_TEXT,
-    _normalized,
-    _raw_inference,
-    _save,
-    _set_seed,
+
+DEFAULT_TEXT = (
+    "The human voice carries identity, emotion, and the rhythm of lived "
+    "experience."
 )
 
 DEFAULT_FACE_REPORT = (
@@ -53,13 +51,62 @@ DEFAULT_BANK = (
 )
 DEFAULT_OUT = ROOT / "results" / "audit" / "style_calibration"
 ECAPA_DIR = ROOT / "checkpoints" / "speechbrain" / "spkrec-ecapa"
-DEFAULT_FACES = (
-    "C2_12_black_female_Lupita_Nyongo",
-    "C1_02_young_male_Timothee_Chalamet",
-    "C1_06_senior_male_Morgan_Freeman",
-    "C2_09_east_asian_male_Jackie_Chan",
-    "C2_14_caucasian_female_Scarlett_Johansson",
-)
+DEFAULT_FACE_IDS = ("C2_12", "C1_02", "C1_06", "C2_09", "C2_14")
+
+
+def _set_seed(seed: int) -> None:
+    torch.manual_seed(int(seed))
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(int(seed))
+    np.random.seed(int(seed))
+
+
+def _raw_inference(
+    tts,
+    *,
+    text: str,
+    style: torch.Tensor,
+    alpha: float,
+    beta: float,
+    diffusion_steps: int,
+    seed: int,
+) -> np.ndarray:
+    _set_seed(seed)
+    ref_s = style.to(tts.device).float()
+    if ref_s.dim() == 1:
+        ref_s = ref_s.unsqueeze(0)
+    with torch.no_grad():
+        output = tts._model.inference(
+            text=text,
+            ref_s=ref_s,
+            alpha=float(alpha),
+            beta=float(beta),
+            diffusion_steps=int(diffusion_steps),
+        )
+    if isinstance(output, torch.Tensor):
+        output = output.detach().cpu().numpy()
+    return np.asarray(output, dtype=np.float32).reshape(-1)
+
+
+def _normalized(wav: np.ndarray, sample_rate: int) -> np.ndarray:
+    from voix.models.tts_backend import _lufs_normalize
+
+    tensor = torch.from_numpy(wav).float().unsqueeze(0)
+    with torch.no_grad():
+        return _lufs_normalize(tensor, sample_rate).squeeze(0).numpy()
+
+
+def _save(path: Path, wav: np.ndarray, sample_rate: int) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(
+        str(path),
+        np.asarray(wav, dtype=np.float32),
+        int(sample_rate),
+        subtype="FLOAT",
+    )
+    digest = hashlib.sha256()
+    digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def _cos(a: np.ndarray, b: np.ndarray) -> float:
@@ -82,9 +129,26 @@ def _ecapa_embedding(model, wav: np.ndarray, sample_rate: int) -> np.ndarray:
     return embedding / max(float(np.linalg.norm(embedding)), 1e-12)
 
 
+def _resolve_face_labels(requested: Sequence[str], labels: Sequence[str]) -> List[str]:
+    """Map face IDs to report labels, accepting exact labels or unique prefixes."""
+    resolved: List[str] = []
+    for token in requested:
+        if token in labels:
+            resolved.append(token)
+            continue
+        matches = [label for label in labels if label.startswith(f"{token}_")]
+        if len(matches) != 1:
+            raise KeyError(
+                f"face {token!r} matches {len(matches)} report labels; "
+                "pass an exact label or a unique ID prefix"
+            )
+        resolved.append(matches[0])
+    return resolved
+
+
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--faces", nargs="*", default=list(DEFAULT_FACES))
+    parser.add_argument("--faces", nargs="*", default=list(DEFAULT_FACE_IDS))
     parser.add_argument("--alphas", nargs="*", type=float, default=[0.0, 0.5, 1.0, 1.25])
     parser.add_argument("--face-report", type=Path, default=DEFAULT_FACE_REPORT)
     parser.add_argument("--bank", type=Path, default=DEFAULT_BANK)
@@ -103,9 +167,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     face_report = json.loads(args.face_report.read_text(encoding="utf-8"))
     bank = json.loads(args.bank.read_text(encoding="utf-8"))
     faces_by_label = {entry["label"]: entry for entry in face_report["entries"]}
-    missing = [label for label in args.faces if label not in faces_by_label]
-    if missing:
-        raise KeyError(f"faces not in report: {missing}")
+    requested_faces = _resolve_face_labels(args.faces, list(faces_by_label))
 
     face_vectors = {
         label: np.asarray(entry["style_vector"], dtype=np.float64)
@@ -149,7 +211,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
 
     rows: List[Dict[str, Any]] = []
-    for label in args.faces:
+    for label in requested_faces:
         entry = faces_by_label[label]
         gender = "female" if entry["gender"] == 0 else "male"
         base = face_vectors[label]
@@ -236,7 +298,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "diffusion_steps": int(args.diffusion_steps),
         "alpha_ab": float(args.alpha_ab),
         "beta_ab": float(args.beta_ab),
-        "faces": args.faces,
+        "faces": requested_faces,
         "alphas": [float(a) for a in args.alphas],
         "face_report": str(args.face_report),
         "face_report_sha256": hashlib.sha256(args.face_report.read_bytes()).hexdigest(),

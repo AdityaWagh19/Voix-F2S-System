@@ -33,8 +33,6 @@ except ImportError:
     console = None
 
 from voix import __version__
-from voix.models.accent_control import AccentType
-from voix.models.emotion_control import EmotionType
 from voix.service import SynthesisRequest, SynthesisResponse, VoixService
 
 
@@ -47,9 +45,6 @@ ASCII_BANNER = r"""
      \/      \____/  |_____| /_/ \_"""
 
 DEFAULT_TEXT = "Hello. This voice was generated from a face image."
-
-ACCENT_CHOICES = tuple(accent.value for accent in AccentType)
-EMOTION_CHOICES = tuple(emotion.value for emotion in EmotionType)
 
 
 def _bounded_int(minimum: int, maximum: int):
@@ -154,10 +149,7 @@ def handle_synth(args: argparse.Namespace, service: VoixService) -> int:
         seed=args.seed,
         gender=args.gender,
         age=args.age,
-        accent=args.accent,
-        accent_strength=args.accent_strength,
-        emotion=args.emotion,
-        emotion_intensity=args.emotion_intensity,
+        selection=args.selection,
         watermark=_watermark_requested(args),
     )
 
@@ -284,10 +276,7 @@ def handle_batch(args: argparse.Namespace, service: VoixService) -> int:
             output_path=str(target_wav),
             num_voices=args.voices,
             temperature=args.temp,
-            accent=args.accent,
-            accent_strength=args.accent_strength,
-            emotion=args.emotion,
-            emotion_intensity=args.emotion_intensity,
+            selection=args.selection,
             watermark=_watermark_requested(args),
         )
         requests.append(req)
@@ -361,17 +350,7 @@ def handle_interactive(service: VoixService) -> int:
     except ValueError:
         temperature = 1.0
 
-    # 6. Optional Expressivity
-    caps = service.get_capabilities()
-    
-    print(f"\nAvailable Accents: none, {', '.join(caps['accents'])}")
-    accent_input = input("Select accent [none]: ").strip() or None
-    accent = accent_input if accent_input in caps["accents"] else None
-
-    print(f"Available Emotions: none, {', '.join(caps['emotions'])}")
-    emotion_input = input("Select emotion [none]: ").strip() or None
-    emotion = emotion_input if emotion_input in caps["emotions"] else None
-
+    # 6. Optional watermarking
     wm_input = input("Embed AudioSeal watermark? [y/N]: ").strip().lower()
     watermark = wm_input in {"y", "yes"}
 
@@ -382,8 +361,6 @@ def handle_interactive(service: VoixService) -> int:
         output_path=out_input,
         num_voices=num_voices,
         temperature=temperature,
-        accent=accent,
-        emotion=emotion,
         watermark=watermark,
     )
 
@@ -397,10 +374,6 @@ def handle_interactive(service: VoixService) -> int:
         seed = None
         gender = None
         age = None
-        accent = request.accent
-        accent_strength = request.accent_strength
-        emotion = request.emotion
-        emotion_intensity = request.emotion_intensity
         watermark = request.watermark
         no_watermark = not request.watermark
         quiet = False
@@ -502,13 +475,13 @@ def handle_capabilities(service: VoixService, as_json: bool = False) -> int:
         table.add_column("Dimension", style="bold white")
         table.add_column("Available Options", style="cyan")
 
-        table.add_row("Regional Accents", ", ".join(caps["accents"]))
-        table.add_row("Affective Emotions", ", ".join(caps["emotions"]))
+        for key, value in caps.items():
+            table.add_row(key.replace("_", " ").title(), str(value))
         console.print(table)
     else:
         print("\n--- VOIX Capabilities ---")
         for k, v in caps.items():
-            print(f"  {k:<22}: {', '.join(v)}")
+            print(f"  {k:<22}: {v}")
     return 0
 
 
@@ -522,8 +495,7 @@ def handle_preflight(args: argparse.Namespace, service: VoixService) -> int:
             text=args.text or DEFAULT_TEXT,
             output_path=getattr(args, "out", None),
             num_voices=getattr(args, "voices", 1),
-            accent=getattr(args, "accent", None),
-            emotion=getattr(args, "emotion", None),
+            selection=getattr(args, "selection", "independent"),
             watermark=_watermark_requested(args),
         )
 
@@ -606,35 +578,11 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="YEARS",
         help="Force estimated age in years (0-120)",
     )
-
-    # Expressivity
     p_synth.add_argument(
-        "--accent",
-        type=str,
-        choices=ACCENT_CHOICES,
-        default=None,
-        help="Accent: us, england, indian_english, or australian",
-    )
-    p_synth.add_argument(
-        "--accent-strength",
-        type=_bounded_float(0.0, 1.0),
-        default=1.0,
-        metavar="X",
-        help="Accent intensity (0.0 to 1.0)",
-    )
-    p_synth.add_argument(
-        "--emotion",
-        type=str,
-        choices=EMOTION_CHOICES,
-        default=None,
-        help="Emotion: neutral, happy, sad, or angry",
-    )
-    p_synth.add_argument(
-        "--emotion-intensity",
-        type=_bounded_float(0.0, 1.0),
-        default=1.0,
-        metavar="X",
-        help="Emotion intensity (0.0 to 1.0)",
+        "--selection",
+        choices=("independent", "diverse"),
+        default="independent",
+        help="Candidate selection mode (default: independent)",
     )
 
     # Output options.  Watermarking is opt-in for live demos; the neural
@@ -675,21 +623,11 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="T",
         help="CVAE diversity temperature (0.1 - 3.0)",
     )
-    p_batch.add_argument("--accent", type=str, choices=ACCENT_CHOICES, default=None, help="Accent")
     p_batch.add_argument(
-        "--accent-strength",
-        type=_bounded_float(0.0, 1.0),
-        default=1.0,
-        metavar="X",
-        help="Accent intensity (0.0 to 1.0)",
-    )
-    p_batch.add_argument("--emotion", type=str, choices=EMOTION_CHOICES, default=None, help="Emotion")
-    p_batch.add_argument(
-        "--emotion-intensity",
-        type=_bounded_float(0.0, 1.0),
-        default=1.0,
-        metavar="X",
-        help="Emotion intensity (0.0 to 1.0)",
+        "--selection",
+        choices=("independent", "diverse"),
+        default="independent",
+        help="Candidate selection mode (default: independent)",
     )
     wm_group = p_batch.add_mutually_exclusive_group()
     wm_group.add_argument("--watermark", action="store_true", help="Embed the AudioSeal watermark")
@@ -706,7 +644,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_info.add_argument("--json", action="store_true", help="Output diagnostics as JSON")
 
     # 5. Subcommand: capabilities
-    p_caps = subparsers.add_parser("capabilities", help="List supported accents and emotions")
+    p_caps = subparsers.add_parser("capabilities", help="List the supported synthesis surface")
     p_caps.add_argument("--json", action="store_true", help="Output capabilities as JSON")
 
     # 6. Subcommand: preflight
@@ -727,8 +665,12 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="N",
         help="Candidate count to validate (1-10)",
     )
-    p_pre.add_argument("--accent", type=str, choices=ACCENT_CHOICES, default=None, help="Accent")
-    p_pre.add_argument("--emotion", type=str, choices=EMOTION_CHOICES, default=None, help="Emotion")
+    p_pre.add_argument(
+        "--selection",
+        choices=("independent", "diverse"),
+        default="independent",
+        help="Candidate selection mode to validate (default: independent)",
+    )
     wm_group = p_pre.add_mutually_exclusive_group()
     wm_group.add_argument("--watermark", action="store_true", help="Require the AudioSeal cache")
     wm_group.add_argument("--no-watermark", action="store_true", help="Do not require the AudioSeal cache")
@@ -747,7 +689,6 @@ def main() -> None:
         print("\nQuickstart Examples:")
         print("  voix synth -f photo.jpg -t \"Hello world\" -o output.wav")
         print("  voix synth -f photo.jpg -v 3 --temp 1.0 -o candidates_dir/")
-        print("  voix synth -f photo.jpg --accent england --emotion happy")
         print("  voix batch -d faces_folder/ -o output_folder/")
         print("  voix preflight -f photo.jpg -o output.wav")
         print("  voix interactive")

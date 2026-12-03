@@ -33,6 +33,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+if str(ROOT / "scripts" / "data") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts" / "data"))
 
 from voix.data.demographics import (  # noqa: E402
     SoftDemographicEstimator,

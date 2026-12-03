@@ -3,7 +3,7 @@
 Estimates 3D head pose (yaw, pitch, roll) from MediaPipe FaceMesh landmarks
 using OpenCV solvePnP with a canonical 3D facial anchor model.
 
-Frontal frame selection metric (from Phase 2 plan):
+Frontal frame selection metric:
     S_t = |yaw_t| + 1.5|pitch_t| + 0.5|roll_t| + mouth_openness_t * 100
     t* = argmin_t S_t
 """

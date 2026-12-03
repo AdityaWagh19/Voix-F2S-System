@@ -158,14 +158,12 @@ _PATH_FIELDS: tuple[str, ...] = (
     "features_h5",
     "training_index_csv",
     "feature_scaler",
-    "style_pairs",
     "cvae_checkpoint",
     "adapter_checkpoint",
     "cfvn_checkpoint",
     "mediapipe_model",
     "arcface_cache",
     "ecapa_savedir",
-    "librispeech_root",
 )
 
 _TOP_LEVEL_PATH_FIELDS: tuple[str, ...] = ("checkpoint_dir", "cache_dir")

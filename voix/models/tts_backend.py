@@ -1,4 +1,4 @@
-"""StyleTTS 2 Acoustic Synthesis Backend for VOIX (Phase 4).
+"""StyleTTS 2 Acoustic Synthesis Backend for VOIX.
 
 Wraps the frozen StyleTTS 2 neural text-to-speech synthesis model.
 Receives text prompt and a predicted 128-D style conditioning vector s_hat
@@ -273,9 +273,9 @@ class StyleTTS2Backend(nn.Module):
     def compute_style(self, audio_path: str) -> "torch.Tensor":
         """Compute the 256-D StyleTTS2 reference style from real speech.
 
-        The style and predictor encoders are frozen.  This is the face-free
-        identity base used by the expression research track; it is not the
-        canonical face-to-voice adapter, which expects a face embedding.
+        The style and predictor encoders are frozen.  This utility supports
+        style-space audits and calibration; it is not the canonical
+        face-to-voice adapter, which expects a face embedding.
         """
         self.load()
         if self._use_fallback or self._model is None:
@@ -306,8 +306,7 @@ class StyleTTS2Backend(nn.Module):
 
         StyleTTS2 conditions its F0 predictor on ``ref_s[:, 128:]``.  The old
         implementation replaced 80% of that half with a gender/age template and
-        renormalised it, which erased the adapter's individual prosody and the
-        emotion/accent/craniofacial deltas applied earlier in the pipeline.
+        renormalised it, which erased the adapter's individual prosody.
 
         This version adds a bounded residual instead: ``prosody + strength *
         bias``.  At the default strength (0.15) the adapter remains dominant,
@@ -427,8 +426,8 @@ class StyleTTS2Backend(nn.Module):
                     # Legacy single-head: duplicate timbre as placeholder prosody
                     ref_s = torch.cat([style_proj, style_proj], dim=-1)
 
-                # Small gender/age F0-register residual; adapter prosody and
-                # emotion/accent deltas remain dominant.
+                # Small gender/age F0-register residual; adapter prosody
+                # remains dominant.
                 ref_s = self._apply_biometric_prosody_bias(
                     ref_s=ref_s,
                     gender=int(gender),

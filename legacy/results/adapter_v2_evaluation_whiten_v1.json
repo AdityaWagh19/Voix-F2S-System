@@ -1,0 +1,124 @@
+{
+  "artifacts": {
+    "features": "D:\\voix\\data\\processed\\voxceleb2_v2\\features_v2.h5",
+    "index": "D:\\voix\\data\\processed\\voxceleb2_v2\\index.csv",
+    "scaler": "D:\\voix\\data\\processed\\voxceleb2_v2\\face_scaler_v2.pt",
+    "cfvn": "D:\\voix\\results\\checkpoints\\cfvn_v2_best.pt",
+    "cvae": "D:\\voix\\checkpoints\\cvae_cfvn_face192_latent128_diversity.pt",
+    "adapter": "checkpoints\\experiments\\style_adapter_residual_whiten_v1.pt",
+    "style_targets": "D:\\voix\\data\\processed\\style_targets_voxceleb2_5clip.pt"
+  },
+  "adapter_epoch": 14,
+  "adapter_hparams": {
+    "in_dim": 192,
+    "hidden_dim": 256,
+    "out_dim": 256,
+    "dropout": 0.0,
+    "whiten_input": true
+  },
+  "adapter_training": {
+    "adapter_input": "cvae",
+    "val_input": "cvae_prior_mean",
+    "samples_per_clip": 4,
+    "lambda_div": 1.0,
+    "lambda_norm": 1.0,
+    "lambda_var": 0.01,
+    "val_loss": 1.2660594261039546,
+    "val_output_across_cosine": 0.6870194673538208,
+    "val_output_centered_across_cosine": 0.0046852282248437405,
+    "target_center_norm": 2.7230327129364014,
+    "target_centered_norm": 1.3137972354888916
+  },
+  "style_targets": {
+    "style_target_speakers": 6111.0,
+    "style_target_clips": 35892.0,
+    "style_target_missing_speakers": 0.0,
+    "style_target_across_cosine": 0.8128116130828857,
+    "style_target_centered_cosine": 0.0013315810356289148,
+    "style_target_mean_norm": 2.7196850776672363,
+    "style_target_centered_norm_mean": 1.3040822744369507,
+    "style_target_per_dim_std": 0.07572036981582642,
+    "style_target_norm_mean": 3.019930839538574,
+    "style_target_mean_clips": 4.839797087219767,
+    "style_target_clips_per_speaker": 5.0
+  },
+  "target_center_norm": 2.7230327129364014,
+  "splits": {
+    "val": {
+      "clips": 3539,
+      "speakers": 601,
+      "prior_mean": {
+        "n": 3539,
+        "raw_within_cosine": 0.9006295800209045,
+        "raw_across_cosine": 0.6870194673538208,
+        "raw_identity_margin": 0.21361011266708374,
+        "centered_within_cosine": 0.6881110668182373,
+        "centered_across_cosine": 0.0046852282248437405,
+        "centered_identity_margin": 0.6834258385933936,
+        "per_dim_std": 0.029993196949362755,
+        "norm_mean": 3.314563274383545,
+        "centered_norm_mean": 1.8613375425338745,
+        "mse": 0.012840090319514275,
+        "target_cosine": 0.8450077772140503,
+        "target_cosine_timbre": 0.871751070022583,
+        "target_cosine_prosody": 0.8341516256332397,
+        "target_mean_cosine": 0.9012511968612671
+      },
+      "cvae_samples": {
+        "n": 14156,
+        "raw_within_cosine": 0.9064106345176697,
+        "raw_across_cosine": 0.7044384479522705,
+        "raw_identity_margin": 0.20197218656539917,
+        "centered_within_cosine": 0.6853499412536621,
+        "centered_across_cosine": 0.004430875647813082,
+        "centered_identity_margin": 0.680919065605849,
+        "per_dim_std": 0.0286317877471447,
+        "norm_mean": 3.237168073654175,
+        "centered_norm_mean": 1.7627803087234497,
+        "mse": 0.012094467878341675,
+        "target_cosine": 0.8492738008499146,
+        "target_cosine_timbre": 0.8793975710868835,
+        "target_cosine_prosody": 0.8367442488670349,
+        "target_mean_cosine": 0.9012513160705566
+      }
+    },
+    "test": {
+      "clips": 604,
+      "speakers": 118,
+      "prior_mean": {
+        "n": 604,
+        "raw_within_cosine": 0.9291164875030518,
+        "raw_across_cosine": 0.695874810218811,
+        "raw_identity_margin": 0.23324167728424072,
+        "centered_within_cosine": 0.772427499294281,
+        "centered_across_cosine": 0.03063097596168518,
+        "centered_identity_margin": 0.7417965233325958,
+        "per_dim_std": 0.02901908941566944,
+        "norm_mean": 3.323955535888672,
+        "centered_norm_mean": 1.866683006286621,
+        "mse": 0.01213840488344431,
+        "target_cosine": 0.8534377217292786,
+        "target_cosine_timbre": 0.8776727318763733,
+        "target_cosine_prosody": 0.8435534834861755,
+        "target_mean_cosine": 0.8980387449264526
+      },
+      "cvae_samples": {
+        "n": 2416,
+        "raw_within_cosine": 0.926934540271759,
+        "raw_across_cosine": 0.7062521576881409,
+        "raw_identity_margin": 0.22068238258361816,
+        "centered_within_cosine": 0.7572419047355652,
+        "centered_across_cosine": 0.008036495186388493,
+        "centered_identity_margin": 0.7492054095491767,
+        "per_dim_std": 0.02813921496272087,
+        "norm_mean": 3.253024101257324,
+        "centered_norm_mean": 1.770547866821289,
+        "mse": 0.011397577822208405,
+        "target_cosine": 0.8570286631584167,
+        "target_cosine_timbre": 0.8862846493721008,
+        "target_cosine_prosody": 0.8447268605232239,
+        "target_mean_cosine": 0.8980388641357422
+      }
+    }
+  }
+}

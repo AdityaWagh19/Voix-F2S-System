@@ -1,96 +1,75 @@
-# VOIX research status
+# VOIX Research Status
 
-**As of 2026-12-01.** This page is a short index, not the authoritative record.
-The scope of record is [`docs/SCOPE.md`](../docs/SCOPE.md). The consolidated
-methods, evidence tables, gates, rejected options, and limitations are in
-[`docs/MASTER.md`](../docs/MASTER.md). Per-track `FINDINGS.md` files remain
-authoritative for their own experiments.
+**As of 2026-12-01.** This page is a short index of current evidence, not the
+authoritative scope. The scope of record is [`docs/SCOPE.md`](../docs/SCOPE.md);
+the canonical model path and contracts are in
+[`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 
 ## Current scope
 
-- **Identity:** the canonical frozen path passes its V2 gate. CFVN R@1 is
-  `0.0932` against `0.0085` chance; shuffled and constant controls are at
-  chance. The adapter output/target cosine is `0.8736`, slightly below the
-  `0.8980` target-mean baseline. The demo's face-specific neutral identity is
-  still unresolved: with disjoint calibration, max held-out ECAPA is `0.9486`
-  canonical, `0.7914` Candidate A, and `0.6415` Candidate B (pairwise structure
-  objective), all above the `0.4379` gate; Candidate B also misses three audio
-  floors. The Phase 1 encoder screen is **NO-GO**: no input cleared the
-  pre-registered linear gate. The next step is paired face/voice data, not
-  another objective on the same `e_s`. Report:
-  `results/audit/face_encoder_ceiling/report.json`.
-- **Character sketch (demo-only):** `results/demo/voice_character_v2/` adds a
-  bounded, deterministic pitch offset from frozen CFVN `e_f_voice`. Five faces,
-  WER `0.000`, noise floor min `-63.7 dBFS`, SNR min `41.1 dB`; evaluation-only
-  ECAPA mean `0.300`, max `0.645`. It is a heuristic sketch, not learned
-  identity, not impersonation, and not human-validated. See `docs/DEMO.md`.
-- **Current demo:** the character demo is the current face-derived surface. The
-  older v1/v2/v3 expression demos were retired to `legacy/`.
+- **Face→voice identity.** The canonical frozen path passes its V2 structural
+  gate. CFVN test R@1 is `0.0932` against `0.0085` chance, with R@5 `0.2627`
+  and R@10 `0.4068`. The adapter output/target cosine is `0.8736`, slightly
+  below the `0.8980` target-mean baseline. The link is measurable but weak.
+- **Candidate generation.** The CVAE decoder produces a within-face cosine of
+  `0.2678` against an across-face cosine of `0.0449` (face margin `0.2229`).
+  Diversity is a distributional property in speaker-embedding space, not a
+  guarantee that every pair sounds distinct.
+- **Character sketch (demo-only).** The five-face demo at
+  `results/demo/voice_character_v2/` adds a bounded, deterministic pitch offset
+  from frozen CFVN `e_f_voice`. All five clips have WER `0.000`; the minimum
+  noise floor is `-63.7 dBFS` and the minimum SNR proxy is `41.1 dB`.
+  Evaluation-only ECAPA over the ten cross-face pairs is mean `0.300`, max
+  `0.645`. It is a heuristic sketch, not learned identity, not impersonation,
+  and not human-validated. See [`docs/DEMO.md`](../docs/DEMO.md).
+- **Style calibration.** The demo applies a gender-matched mean translation
+  from face-derived styles to the real-style bank at alpha `1.00`, followed by
+  a p95 norm cap. The cap triggered for one of the five committed faces. It is
+  a robustness heuristic, not a perceptual guarantee.
 
-## Retired expression research
+## Canonical evidence
 
-- **Emotion:** E1 (speaker-balanced class-mean, prosody-only, serving scale
-  `0.28`) passed `6/6` pre-registered direction checks on held-out CREMA-D
-  actors. E2 (learned residual) is negative at `4/6` (sad fails) and was
-  rejected. The v3 external panel scored generated emotion at chance (`0.250`).
-  C1 reference-prosody was not promoted: timbre was preserved, but the minimum
-  ECAPA-to-neutral was `0.773` (guard `0.90`), the sad direction was absent, and
-  the two evaluators disagreed (`0.500` vs `0.250`). No human identification
-  study exists.
-- **Accent:** A0 real-speech classifier was confirmatory-eligible on its own
-  data (test macro-F1 `0.5630`), but the TTS accent track is not supported. A2
-  and A2c G2P were rejected; A2c produced zero classifier gain (`0/6`). A3
-  selected scale `0.30` by a pre-declared rule, but the gain was one clip
-  (`7/30` vs `6/30`) with zero Indian/Canadian recall. The v3 external panel
-  scored generated accent at chance (`0.250`) and never predicted Indian or
-  Australian. An evaluation-only CommonAccent diagnostic then found full
-  collapse to voice identity: nearest-centroid accuracy `0.250`, target-vs-best
-  margin `-0.129`, and one classifier label per voice. See
-  `legacy/results/evaluation/accent_collapse_v1/FINDINGS.md`.
-- **Expression artifacts:** archived under `legacy/`. The explicit
-  accent/emotion model modules and pipeline parameters remain in the main tree
-  only as a dormant, no-default surface; they are not current capabilities.
+| File | Contents |
+|---|---|
+| `results/ci_gate_v2.json` | Identity/gate result for the canonical stack |
+| `results/canonical_hashes.json` | SHA-256 pins for canonical checkpoints |
+| `results/audit/voice_character/calibration.json` | Character-layer calibration |
+| `results/audit/style_calibration/calibration.json` | Gender-matched style translation |
+| `results/audit/style_calibration/real_style_bank.json` | Real-style bank and norm caps |
+| `results/audit/style_calibration/style_calibration_audit.json` | Style-calibration audit |
+| `results/audit/face_voice_diversity/face_voice_diversity.json` | Face→style diversity report |
+| `results/demo/voice_character_v2/report.json` | Committed five-face demo report |
 
 ## Not claimed
 
-- No human MOS, CMOS, emotion-identification, accent-identification, or
-  voice-triad study exists.
-- No emotion or accent condition is a validated perceptual control, a
-  confirmatory result, or a deployment result.
+- No human MOS, CMOS, identification, or perceptual study exists for the
+  current character layer.
+- The character layer is not a learned face-to-voice identity match, not
+  impersonation, and not evidence that a generated voice belongs to the person
+  in the image.
+- Candidate diversity is measured in embedding space, not guaranteed in
+  perceptual space.
 - Recognition models are evaluation-only and never control synthesis.
-- The accent residual is a class contrast confounded with speaker identity;
-  GLOBE has no within-speaker cross-accent pairs.
-- The three-voice expression demo did not establish speaker generalization; its
-  identity distinctness check failed.
+- The adapter output/target cosine is below the target-mean baseline; it is not
+  an identity-accuracy result.
 - VoxCeleb2 remains research/non-commercial; no rights to faces, voices, or
   derived biometric features are granted.
 
 ## Blocked
 
-- Confirmatory emotion work would need MSP-Podcast or another licensed corpus
-  with at least 2 h and 30 speakers per class; the institutional agreement is
-  not executed. This track is retired from current scope.
-- A human accent study would be needed to distinguish a weak control from an
-  insensitive evaluator; the pre-registered protocol is archived and not
-  executed.
 - Cross-face identity distinctness is unresolved; the five-face character
-  prototype has one male pair at ECAPA `0.645`.
-- The 4 GB GPU serializes TTS, SSL, and evaluator runs.
-- The recorded environment does not match `requirements.txt` exactly
-  (`styletts2 0.1.6` declares `huggingface-hub<0.20`; hub `0.36.2` is
-  installed), and the local TensorFlow install is broken. See
-  `docs/MASTER.md` §9 for the torch/einops workaround.
+  prototype has one male pair at evaluation-only ECAPA `0.645`.
+- The 4.29 GB GPU serializes TTS and evaluator runs and can OOM on cold start or
+  multi-voice requests; CPU fallback exists but is slower.
+- Public or commercial use is blocked pending license review and consent for
+  every face used.
+- A stronger face→voice link needs new paired face/voice data and a new
+  pre-registration; another objective on the same `e_s` is not sufficient.
 
 ## Artifacts
 
-- Character demo: `results/demo/voice_character/`,
-  `results/demo/voice_character_v2/`
+- Character demo: `results/demo/voice_character_v2/`
 - Character calibration: `results/audit/voice_character/calibration.json`
-- Canonical identity report: `results/ci_gate_v2.json`
-- Identity ceiling: `results/audit/face_encoder_ceiling/report.json`
-- Archived expression demos and panels: `legacy/results/demo/research*`,
-  `legacy/results/evaluation/panel_v2/`,
-  `legacy/results/evaluation/panel_v3/`
-- Archived expression findings: `legacy/results/emotion/`,
-  `legacy/results/accent/`
-- Deferred accent study protocol: `legacy/docs/ACCENT_STUDY.md`
+- Style calibration: `results/audit/style_calibration/`
+- Canonical identity gate: `results/ci_gate_v2.json`
+- Canonical checkpoint hashes: `results/canonical_hashes.json`

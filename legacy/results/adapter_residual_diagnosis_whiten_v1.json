@@ -1,0 +1,732 @@
+{
+  "schema_version": "voix.adapter_residual_diagnosis.v1",
+  "artifacts": {
+    "features": "D:\\voix\\data\\processed\\voxceleb2_v2\\features_v2.h5",
+    "index": "D:\\voix\\data\\processed\\voxceleb2_v2\\index.csv",
+    "scaler": "D:\\voix\\data\\processed\\voxceleb2_v2\\face_scaler_v2.pt",
+    "cfvn": "D:\\voix\\results\\checkpoints\\cfvn_v2_best.pt",
+    "cvae": "D:\\voix\\checkpoints\\cvae_cfvn_face192_latent128_diversity.pt",
+    "adapter": "checkpoints\\experiments\\style_adapter_residual_whiten_v1.pt",
+    "style_targets": "D:\\voix\\data\\processed\\style_targets_voxceleb2_5clip.pt"
+  },
+  "adapter_epoch": 14,
+  "cvae_epoch": 51,
+  "style_targets": {
+    "style_target_speakers": 6111.0,
+    "style_target_clips": 35892.0,
+    "style_target_missing_speakers": 0.0,
+    "style_target_across_cosine": 0.8128116130828857,
+    "style_target_centered_cosine": 0.0013315810356289148,
+    "style_target_mean_norm": 2.7196850776672363,
+    "style_target_centered_norm_mean": 1.3040822744369507,
+    "style_target_per_dim_std": 0.07572036981582642,
+    "style_target_norm_mean": 3.019930839538574,
+    "style_target_mean_clips": 4.839797087219767,
+    "style_target_clips_per_speaker": 5.0
+  },
+  "target_center_norm": 2.7230327129364014,
+  "target_centered_norm": 1.3137972354888916,
+  "samples_per_face": 4,
+  "ridge_lambdas": [
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "splits": {
+    "train": {
+      "clips": 31749,
+      "speakers": 31749,
+      "adapter_prior_mean": {
+        "n": 31749,
+        "target_cosine": 0.8748071789741516,
+        "target_cosine_timbre": 0.8923768997192383,
+        "target_cosine_prosody": 0.8680119514465332,
+        "residual_cosine": 0.5462066531181335,
+        "residual_cosine_timbre": 0.48354944586753845,
+        "residual_cosine_prosody": 0.5677059292793274,
+        "residual_mse": 0.01057501882314682,
+        "pred_residual_norm": 1.906792163848877,
+        "target_residual_norm": 1.3137972354888916,
+        "residual_norm_ratio": 1.451359510421753,
+        "identity_metrics_skipped": "split too large for a full pairwise matrix"
+      },
+      "adapter_cvae_samples": {
+        "n": 126996,
+        "target_cosine": 0.8717180490493774,
+        "target_cosine_timbre": 0.893879234790802,
+        "target_cosine_prosody": 0.8629050850868225,
+        "residual_cosine": 0.5043320655822754,
+        "residual_cosine_timbre": 0.42480114102363586,
+        "residual_cosine_prosody": 0.5303345918655396,
+        "residual_mse": 0.010471954010426998,
+        "pred_residual_norm": 1.7994946241378784,
+        "target_residual_norm": 1.3137972354888916,
+        "residual_norm_ratio": 1.3696898221969604,
+        "identity_metrics_skipped": "split too large for a full pairwise matrix"
+      }
+    },
+    "val": {
+      "clips": 3539,
+      "speakers": 3539,
+      "adapter_prior_mean": {
+        "n": 3539,
+        "target_cosine": 0.8450077772140503,
+        "target_cosine_timbre": 0.871751070022583,
+        "target_cosine_prosody": 0.8341516256332397,
+        "residual_cosine": 0.4049851596355438,
+        "residual_cosine_timbre": 0.329425185918808,
+        "residual_cosine_prosody": 0.43019556999206543,
+        "residual_mse": 0.012840090319514275,
+        "pred_residual_norm": 1.8613375425338745,
+        "target_residual_norm": 1.3039010763168335,
+        "residual_norm_ratio": 1.4275144338607788,
+        "raw_within_cosine": 0.9006295800209045,
+        "raw_across_cosine": 0.6870194673538208,
+        "raw_identity_margin": 0.21361011266708374,
+        "centered_within_cosine": 0.6881110668182373,
+        "centered_across_cosine": 0.0046852282248437405,
+        "centered_identity_margin": 0.6834258385933936,
+        "per_dim_std": 0.029993196949362755
+      },
+      "adapter_cvae_samples": {
+        "n": 14156,
+        "target_cosine": 0.8486986756324768,
+        "target_cosine_timbre": 0.878730833530426,
+        "target_cosine_prosody": 0.8362588286399841,
+        "residual_cosine": 0.39327722787857056,
+        "residual_cosine_timbre": 0.3108961284160614,
+        "residual_cosine_prosody": 0.41992026567459106,
+        "residual_mse": 0.012156259268522263,
+        "pred_residual_norm": 1.7640812397003174,
+        "target_residual_norm": 1.303901195526123,
+        "residual_norm_ratio": 1.3529255390167236,
+        "identity_metrics_skipped": "split too large for a full pairwise matrix"
+      }
+    },
+    "test": {
+      "clips": 604,
+      "speakers": 604,
+      "adapter_prior_mean": {
+        "n": 604,
+        "target_cosine": 0.8534377217292786,
+        "target_cosine_timbre": 0.8776727914810181,
+        "target_cosine_prosody": 0.8435534834861755,
+        "residual_cosine": 0.44036298990249634,
+        "residual_cosine_timbre": 0.36979207396507263,
+        "residual_cosine_prosody": 0.46424633264541626,
+        "residual_mse": 0.01213840488344431,
+        "pred_residual_norm": 1.8666828870773315,
+        "target_residual_norm": 1.2903950214385986,
+        "residual_norm_ratio": 1.4465980529785156,
+        "raw_within_cosine": 0.9291164875030518,
+        "raw_across_cosine": 0.6958747506141663,
+        "raw_identity_margin": 0.2332417368888855,
+        "centered_within_cosine": 0.772427499294281,
+        "centered_across_cosine": 0.03063097596168518,
+        "centered_identity_margin": 0.7417965233325958,
+        "per_dim_std": 0.02901908941566944
+      },
+      "adapter_cvae_samples": {
+        "n": 2416,
+        "target_cosine": 0.8580411076545715,
+        "target_cosine_timbre": 0.8872792720794678,
+        "target_cosine_prosody": 0.8457281589508057,
+        "residual_cosine": 0.4338003993034363,
+        "residual_cosine_timbre": 0.35979750752449036,
+        "residual_cosine_prosody": 0.45767784118652344,
+        "residual_mse": 0.01132061704993248,
+        "pred_residual_norm": 1.7693222761154175,
+        "target_residual_norm": 1.2903950214385986,
+        "residual_norm_ratio": 1.3711477518081665,
+        "raw_within_cosine": 0.9289305806159973,
+        "raw_across_cosine": 0.7059493660926819,
+        "raw_identity_margin": 0.22298121452331543,
+        "centered_within_cosine": 0.7617104053497314,
+        "centered_across_cosine": 0.008528206497430801,
+        "centered_identity_margin": 0.7531821988523006,
+        "per_dim_std": 0.02814454585313797
+      }
+    }
+  },
+  "ridge_from_cvae_prior_mean": {
+    "selected_by": "val_residual_cosine",
+    "best": {
+      "lambda": 10.0,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.9180505275726318,
+          "target_cosine_timbre": 0.9425147175788879,
+          "target_cosine_prosody": 0.9071077108383179,
+          "residual_cosine": 0.4073895215988159,
+          "residual_cosine_timbre": 0.32665586471557617,
+          "residual_cosine_prosody": 0.42891374230384827,
+          "residual_mse": 0.005839108489453793,
+          "pred_residual_norm": 0.6880137324333191,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 0.5276579260826111
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.9179126620292664,
+          "target_cosine_timbre": 0.9426330924034119,
+          "target_cosine_prosody": 0.9069070219993591,
+          "residual_cosine": 0.4329538345336914,
+          "residual_cosine_timbre": 0.3543468415737152,
+          "residual_cosine_prosody": 0.4542117118835449,
+          "residual_mse": 0.005528166890144348,
+          "pred_residual_norm": 0.6882355809211731,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 0.5333526134490967
+        }
+      },
+      "val_residual_cosine": 0.4073895215988159
+    },
+    "rows": [
+      {
+        "lambda": 0.01,
+        "splits": {
+          "val": {
+            "n": 3539,
+            "target_cosine": 0.9167852997779846,
+            "target_cosine_timbre": 0.9416301250457764,
+            "target_cosine_prosody": 0.9056767225265503,
+            "residual_cosine": 0.4010235071182251,
+            "residual_cosine_timbre": 0.31876125931739807,
+            "residual_cosine_prosody": 0.4230652153491974,
+            "residual_mse": 0.005925825331360102,
+            "pred_residual_norm": 0.7113312482833862,
+            "target_residual_norm": 1.3039010763168335,
+            "residual_norm_ratio": 0.5455408096313477
+          },
+          "test": {
+            "n": 604,
+            "target_cosine": 0.9172506928443909,
+            "target_cosine_timbre": 0.9418817162513733,
+            "target_cosine_prosody": 0.9063276052474976,
+            "residual_cosine": 0.4307502210140228,
+            "residual_cosine_timbre": 0.3451961278915405,
+            "residual_cosine_prosody": 0.4535773694515228,
+            "residual_mse": 0.005577707663178444,
+            "pred_residual_norm": 0.709900975227356,
+            "target_residual_norm": 1.2903950214385986,
+            "residual_norm_ratio": 0.5501423478126526
+          }
+        },
+        "val_residual_cosine": 0.4010235071182251
+      },
+      {
+        "lambda": 0.1,
+        "splits": {
+          "val": {
+            "n": 3539,
+            "target_cosine": 0.9169358015060425,
+            "target_cosine_timbre": 0.9417415261268616,
+            "target_cosine_prosody": 0.9058432579040527,
+            "residual_cosine": 0.40172290802001953,
+            "residual_cosine_timbre": 0.31971660256385803,
+            "residual_cosine_prosody": 0.4237026274204254,
+            "residual_mse": 0.0059156580828130245,
+            "pred_residual_norm": 0.7089292407035828,
+            "target_residual_norm": 1.3039010763168335,
+            "residual_norm_ratio": 0.5436986684799194
+          },
+          "test": {
+            "n": 604,
+            "target_cosine": 0.9174090027809143,
+            "target_cosine_timbre": 0.9420630931854248,
+            "target_cosine_prosody": 0.9064608216285706,
+            "residual_cosine": 0.4314936399459839,
+            "residual_cosine_timbre": 0.34732744097709656,
+            "residual_cosine_prosody": 0.45396947860717773,
+            "residual_mse": 0.005566630512475967,
+            "pred_residual_norm": 0.7073141932487488,
+            "target_residual_norm": 1.2903950214385986,
+            "residual_norm_ratio": 0.5481377243995667
+          }
+        },
+        "val_residual_cosine": 0.40172290802001953
+      },
+      {
+        "lambda": 1.0,
+        "splits": {
+          "val": {
+            "n": 3539,
+            "target_cosine": 0.917312741279602,
+            "target_cosine_timbre": 0.942005455493927,
+            "target_cosine_prosody": 0.9062700867652893,
+            "residual_cosine": 0.40371277928352356,
+            "residual_cosine_timbre": 0.3219660520553589,
+            "residual_cosine_prosody": 0.4255770742893219,
+            "residual_mse": 0.005890016909688711,
+            "pred_residual_norm": 0.7034398913383484,
+            "target_residual_norm": 1.3039010763168335,
+            "residual_norm_ratio": 0.539488673210144
+          },
+          "test": {
+            "n": 604,
+            "target_cosine": 0.9176114201545715,
+            "target_cosine_timbre": 0.9423286318778992,
+            "target_cosine_prosody": 0.906611979007721,
+            "residual_cosine": 0.43217846751213074,
+            "residual_cosine_timbre": 0.35046690702438354,
+            "residual_cosine_prosody": 0.4541146457195282,
+            "residual_mse": 0.005551484413444996,
+            "pred_residual_norm": 0.701725959777832,
+            "target_residual_norm": 1.2903950214385986,
+            "residual_norm_ratio": 0.5438070893287659
+          }
+        },
+        "val_residual_cosine": 0.40371277928352356
+      },
+      {
+        "lambda": 10.0,
+        "splits": {
+          "val": {
+            "n": 3539,
+            "target_cosine": 0.9180505275726318,
+            "target_cosine_timbre": 0.9425147175788879,
+            "target_cosine_prosody": 0.9071077108383179,
+            "residual_cosine": 0.4073895215988159,
+            "residual_cosine_timbre": 0.32665586471557617,
+            "residual_cosine_prosody": 0.42891374230384827,
+            "residual_mse": 0.005839108489453793,
+            "pred_residual_norm": 0.6880137324333191,
+            "target_residual_norm": 1.3039010763168335,
+            "residual_norm_ratio": 0.5276579260826111
+          },
+          "test": {
+            "n": 604,
+            "target_cosine": 0.9179126620292664,
+            "target_cosine_timbre": 0.9426330924034119,
+            "target_cosine_prosody": 0.9069070219993591,
+            "residual_cosine": 0.4329538345336914,
+            "residual_cosine_timbre": 0.3543468415737152,
+            "residual_cosine_prosody": 0.4542117118835449,
+            "residual_mse": 0.005528166890144348,
+            "pred_residual_norm": 0.6882355809211731,
+            "target_residual_norm": 1.2903950214385986,
+            "residual_norm_ratio": 0.5333526134490967
+          }
+        },
+        "val_residual_cosine": 0.4073895215988159
+      }
+    ]
+  },
+  "ridge_from_cfvn": {
+    "selected_by": "val_residual_cosine",
+    "best": {
+      "lambda": 10.0,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.9191439151763916,
+          "target_cosine_timbre": 0.9434406161308289,
+          "target_cosine_prosody": 0.9082634449005127,
+          "residual_cosine": 0.4125724732875824,
+          "residual_cosine_timbre": 0.33585575222969055,
+          "residual_cosine_prosody": 0.43278589844703674,
+          "residual_mse": 0.0057675656862556934,
+          "pred_residual_norm": 0.6366049647331238,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 0.48823103308677673
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.9180542230606079,
+          "target_cosine_timbre": 0.9421287775039673,
+          "target_cosine_prosody": 0.9075158834457397,
+          "residual_cosine": 0.4255330562591553,
+          "residual_cosine_timbre": 0.3413871228694916,
+          "residual_cosine_prosody": 0.44914108514785767,
+          "residual_mse": 0.005513158161193132,
+          "pred_residual_norm": 0.646767795085907,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 0.5012168884277344
+        }
+      },
+      "val_residual_cosine": 0.4125724732875824
+    },
+    "rows": [
+      {
+        "lambda": 0.01,
+        "splits": {
+          "val": {
+            "n": 3539,
+            "target_cosine": 0.918245792388916,
+            "target_cosine_timbre": 0.9428046345710754,
+            "target_cosine_prosody": 0.9072445631027222,
+            "residual_cosine": 0.406393826007843,
+            "residual_cosine_timbre": 0.3281065821647644,
+            "residual_cosine_prosody": 0.4270554780960083,
+            "residual_mse": 0.0058292970061302185,
+            "pred_residual_norm": 0.6605279445648193,
+            "target_residual_norm": 1.3039010763168335,
+            "residual_norm_ratio": 0.506578266620636
+          },
+          "test": {
+            "n": 604,
+            "target_cosine": 0.9172581434249878,
+            "target_cosine_timbre": 0.9416974782943726,
+            "target_cosine_prosody": 0.9065258502960205,
+            "residual_cosine": 0.4206494390964508,
+            "residual_cosine_timbre": 0.337093710899353,
+            "residual_cosine_prosody": 0.444272518157959,
+            "residual_mse": 0.0055756112560629845,
+            "pred_residual_norm": 0.6742866039276123,
+            "target_residual_norm": 1.2903950214385986,
+            "residual_norm_ratio": 0.5225427746772766
+          }
+        },
+        "val_residual_cosine": 0.406393826007843
+      },
+      {
+        "lambda": 0.1,
+        "splits": {
+          "val": {
+            "n": 3539,
+            "target_cosine": 0.9182640314102173,
+            "target_cosine_timbre": 0.9428172707557678,
+            "target_cosine_prosody": 0.9072654247283936,
+            "residual_cosine": 0.40652039647102356,
+            "residual_cosine_timbre": 0.32825565338134766,
+            "residual_cosine_prosody": 0.4271746575832367,
+            "residual_mse": 0.005828048102557659,
+            "pred_residual_norm": 0.6601555347442627,
+            "target_residual_norm": 1.3039010763168335,
+            "residual_norm_ratio": 0.5062926411628723
+          },
+          "test": {
+            "n": 604,
+            "target_cosine": 0.917272686958313,
+            "target_cosine_timbre": 0.9417047500610352,
+            "target_cosine_prosody": 0.90654456615448,
+            "residual_cosine": 0.42073002457618713,
+            "residual_cosine_timbre": 0.3371579051017761,
+            "residual_cosine_prosody": 0.4443560838699341,
+            "residual_mse": 0.005574486684054136,
+            "pred_residual_norm": 0.6738340854644775,
+            "target_residual_norm": 1.2903950214385986,
+            "residual_norm_ratio": 0.522192120552063
+          }
+        },
+        "val_residual_cosine": 0.40652039647102356
+      },
+      {
+        "lambda": 1.0,
+        "splits": {
+          "val": {
+            "n": 3539,
+            "target_cosine": 0.9184224009513855,
+            "target_cosine_timbre": 0.9429280757904053,
+            "target_cosine_prosody": 0.9074458479881287,
+            "residual_cosine": 0.40761733055114746,
+            "residual_cosine_timbre": 0.32956641912460327,
+            "residual_cosine_prosody": 0.428204208612442,
+            "residual_mse": 0.0058171916753053665,
+            "pred_residual_norm": 0.6567699909210205,
+            "target_residual_norm": 1.3039010763168335,
+            "residual_norm_ratio": 0.5036962032318115
+          },
+          "test": {
+            "n": 604,
+            "target_cosine": 0.9174017310142517,
+            "target_cosine_timbre": 0.9417696595191956,
+            "target_cosine_prosody": 0.9067085981369019,
+            "residual_cosine": 0.4214555323123932,
+            "residual_cosine_timbre": 0.3377401530742645,
+            "residual_cosine_prosody": 0.4451027810573578,
+            "residual_mse": 0.005564501974731684,
+            "pred_residual_norm": 0.6697574853897095,
+            "target_residual_norm": 1.2903950214385986,
+            "residual_norm_ratio": 0.519032895565033
+          }
+        },
+        "val_residual_cosine": 0.40761733055114746
+      },
+      {
+        "lambda": 10.0,
+        "splits": {
+          "val": {
+            "n": 3539,
+            "target_cosine": 0.9191439151763916,
+            "target_cosine_timbre": 0.9434406161308289,
+            "target_cosine_prosody": 0.9082634449005127,
+            "residual_cosine": 0.4125724732875824,
+            "residual_cosine_timbre": 0.33585575222969055,
+            "residual_cosine_prosody": 0.43278589844703674,
+            "residual_mse": 0.0057675656862556934,
+            "pred_residual_norm": 0.6366049647331238,
+            "target_residual_norm": 1.3039010763168335,
+            "residual_norm_ratio": 0.48823103308677673
+          },
+          "test": {
+            "n": 604,
+            "target_cosine": 0.9180542230606079,
+            "target_cosine_timbre": 0.9421287775039673,
+            "target_cosine_prosody": 0.9075158834457397,
+            "residual_cosine": 0.4255330562591553,
+            "residual_cosine_timbre": 0.3413871228694916,
+            "residual_cosine_prosody": 0.44914108514785767,
+            "residual_mse": 0.005513158161193132,
+            "pred_residual_norm": 0.646767795085907,
+            "target_residual_norm": 1.2903950214385986,
+            "residual_norm_ratio": 0.5012168884277344
+          }
+        },
+        "val_residual_cosine": 0.4125724732875824
+      }
+    ]
+  },
+  "adapter_residual_scale_sweep": [
+    {
+      "scale": 0.0,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.9012511968612671,
+          "target_cosine_timbre": 0.9363802671432495,
+          "target_cosine_prosody": 0.8847888112068176,
+          "residual_cosine": 0.0,
+          "residual_cosine_timbre": 0.0,
+          "residual_cosine_prosody": 0.0,
+          "residual_mse": 0.006951381452381611,
+          "pred_residual_norm": 0.0,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 0.0
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.8980387449264526,
+          "target_cosine_timbre": 0.9339863061904907,
+          "target_cosine_prosody": 0.8816176652908325,
+          "residual_cosine": 0.0,
+          "residual_cosine_timbre": 0.0,
+          "residual_cosine_prosody": 0.0,
+          "residual_mse": 0.0067228348925709724,
+          "pred_residual_norm": 0.0,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 0.0
+        }
+      }
+    },
+    {
+      "scale": 0.25,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.9158127903938293,
+          "target_cosine_timbre": 0.9429842829704285,
+          "target_cosine_prosody": 0.9035311937332153,
+          "residual_cosine": 0.4049851596355438,
+          "residual_cosine_timbre": 0.329425185918808,
+          "residual_cosine_prosody": 0.43019556999206543,
+          "residual_mse": 0.00599196832627058,
+          "pred_residual_norm": 0.3284492790699005,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 0.251897394657135
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.9148847460746765,
+          "target_cosine_timbre": 0.9424867033958435,
+          "target_cosine_prosody": 0.902705729007721,
+          "residual_cosine": 0.44036293029785156,
+          "residual_cosine_timbre": 0.36979207396507263,
+          "residual_cosine_prosody": 0.46424633264541626,
+          "residual_mse": 0.005673473700881004,
+          "pred_residual_norm": 0.3284493088722229,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 0.25453391671180725
+        }
+      }
+    },
+    {
+      "scale": 0.5,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.9175910949707031,
+          "target_cosine_timbre": 0.9408401250839233,
+          "target_cosine_prosody": 0.9073739647865295,
+          "residual_cosine": 0.4049851596355438,
+          "residual_cosine_timbre": 0.329425185918808,
+          "residual_cosine_prosody": 0.43019556999206543,
+          "residual_mse": 0.005875358823686838,
+          "pred_residual_norm": 0.656898558139801,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 0.50379478931427
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.9188915491104126,
+          "target_cosine_timbre": 0.9422025084495544,
+          "target_cosine_prosody": 0.9088112711906433,
+          "residual_cosine": 0.44036298990249634,
+          "residual_cosine_timbre": 0.36979207396507263,
+          "residual_cosine_prosody": 0.46424633264541626,
+          "residual_mse": 0.005466916132718325,
+          "pred_residual_norm": 0.6568986177444458,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 0.5090678334236145
+        }
+      }
+    },
+    {
+      "scale": 0.75,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.9079380035400391,
+          "target_cosine_timbre": 0.9305359125137329,
+          "target_cosine_prosody": 0.8981728553771973,
+          "residual_cosine": 0.4049851596355438,
+          "residual_cosine_timbre": 0.329425185918808,
+          "residual_cosine_prosody": 0.43019556999206543,
+          "residual_mse": 0.0066015529446303844,
+          "pred_residual_norm": 0.9853477478027344,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 0.7556921243667603
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.9113781452178955,
+          "target_cosine_timbre": 0.9335909485816956,
+          "target_cosine_prosody": 0.9018397331237793,
+          "residual_cosine": 0.44036298990249634,
+          "residual_cosine_timbre": 0.36979207396507263,
+          "residual_cosine_prosody": 0.46424633264541626,
+          "residual_mse": 0.006103162188082933,
+          "pred_residual_norm": 0.9853478074073792,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 0.7636016607284546
+        }
+      }
+    },
+    {
+      "scale": 1.0,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.889138400554657,
+          "target_cosine_timbre": 0.9131540060043335,
+          "target_cosine_prosody": 0.8789351582527161,
+          "residual_cosine": 0.4049851596355438,
+          "residual_cosine_timbre": 0.329425185918808,
+          "residual_cosine_prosody": 0.43019556999206543,
+          "residual_mse": 0.008170551620423794,
+          "pred_residual_norm": 1.313797116279602,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 1.00758957862854
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.8946114778518677,
+          "target_cosine_timbre": 0.9176538586616516,
+          "target_cosine_prosody": 0.8848204016685486,
+          "residual_cosine": 0.44036298990249634,
+          "residual_cosine_timbre": 0.36979207396507263,
+          "residual_cosine_prosody": 0.46424633264541626,
+          "residual_mse": 0.007582212798297405,
+          "pred_residual_norm": 1.3137972354888916,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 1.018135666847229
+        }
+      }
+    },
+    {
+      "scale": 1.25,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.8638395071029663,
+          "target_cosine_timbre": 0.8901108503341675,
+          "target_cosine_prosody": 0.8529594540596008,
+          "residual_cosine": 0.4049851596355438,
+          "residual_cosine_timbre": 0.329425185918808,
+          "residual_cosine_prosody": 0.43019556999206543,
+          "residual_mse": 0.01058235578238964,
+          "pred_residual_norm": 1.6422466039657593,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 1.2594871520996094
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.8712209463119507,
+          "target_cosine_timbre": 0.8957784175872803,
+          "target_cosine_prosody": 0.8610296249389648,
+          "residual_cosine": 0.44036293029785156,
+          "residual_cosine_timbre": 0.36979207396507263,
+          "residual_cosine_prosody": 0.46424633264541626,
+          "residual_mse": 0.009904068894684315,
+          "pred_residual_norm": 1.642246127128601,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 1.2726693153381348
+        }
+      }
+    },
+    {
+      "scale": 1.5,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.8345566391944885,
+          "target_cosine_timbre": 0.8629591464996338,
+          "target_cosine_prosody": 0.8231900930404663,
+          "residual_cosine": 0.40498507022857666,
+          "residual_cosine_timbre": 0.329425185918808,
+          "residual_cosine_prosody": 0.43019556999206543,
+          "residual_mse": 0.013836963102221489,
+          "pred_residual_norm": 1.9706954956054688,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 1.5113842487335205
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.8437018990516663,
+          "target_cosine_timbre": 0.8695268630981445,
+          "target_cosine_prosody": 0.8333615660667419,
+          "residual_cosine": 0.44036298990249634,
+          "residual_cosine_timbre": 0.36979207396507263,
+          "residual_cosine_prosody": 0.46424633264541626,
+          "residual_mse": 0.013068728148937225,
+          "pred_residual_norm": 1.9706956148147583,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 1.5272033214569092
+        }
+      }
+    },
+    {
+      "scale": 2.0,
+      "splits": {
+        "val": {
+          "n": 3539,
+          "target_cosine": 0.7718362212181091,
+          "target_cosine_timbre": 0.8021365404129028,
+          "target_cosine_prosody": 0.760695219039917,
+          "residual_cosine": 0.4049851596355438,
+          "residual_cosine_timbre": 0.3294251263141632,
+          "residual_cosine_prosody": 0.43019556999206543,
+          "residual_mse": 0.02287459187209606,
+          "pred_residual_norm": 2.627594232559204,
+          "target_residual_norm": 1.3039010763168335,
+          "residual_norm_ratio": 2.01517915725708
+        },
+        "test": {
+          "n": 604,
+          "target_cosine": 0.7840123176574707,
+          "target_cosine_timbre": 0.8098417520523071,
+          "target_cosine_prosody": 0.7746267318725586,
+          "residual_cosine": 0.44036298990249634,
+          "residual_cosine_timbre": 0.36979204416275024,
+          "residual_cosine_prosody": 0.46424633264541626,
+          "residual_mse": 0.021926460787653923,
+          "pred_residual_norm": 2.627594232559204,
+          "target_residual_norm": 1.2903950214385986,
+          "residual_norm_ratio": 2.036271095275879
+        }
+      }
+    }
+  ]
+}

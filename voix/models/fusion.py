@@ -10,7 +10,7 @@ Input streams:
     -------
     Total: 560-D -> Linear(560, 560) -> LayerNorm -> GELU -> 560-D output
 
-Design decisions (from Phase 2 plan, Section 3):
+Design decisions:
   - Simple learned linear projection, not transformer cross-attention.
     Justified by fixed 560-D input size and GTX 1650 compute budget.
   - LayerNorm after projection stabilises training when sub-embeddings

@@ -11,7 +11,7 @@
 # recorded per artifact because the repository's MIT code license does not
 # relicense third-party weights or dataset-derived residuals.
 schema_version: 1
-description: "Serving and evaluation artifacts for the VOIX V2/V3 research stack"
+description: "Serving and evaluation artifacts for the canonical VOIX face-to-voice stack"
 
 artifacts:
   - id: cfvn_v2
@@ -22,7 +22,7 @@ artifacts:
     size_bytes: 2971901
     sha256: "0253bbbf96def21ca9a3a9df3a4466c1e1538ef36986d9eb9fe86bfabd7b2f6b"
     license: "Research-only; VoxCeleb2-derived"
-    source: "Trained in-repo; see docs/MASTER.md"
+    source: "Trained in-repo; see docs/ARCHITECTURE.md"
     notes: "Canonical frozen face-to-voice identity model."
 
   - id: cvae_diversity
@@ -33,7 +33,7 @@ artifacts:
     size_bytes: 5766056
     sha256: "bb7ad29b7b5cebb2141073892b9d5736d2e996c0bd3e81acc4c671c1ea66656b"
     license: "Research-only; VoxCeleb2-derived"
-    source: "Trained in-repo; see docs/MASTER.md"
+    source: "Trained in-repo; see docs/ARCHITECTURE.md"
     notes: "Canonical face-to-latent diversity model."
 
   - id: style_adapter
@@ -44,7 +44,7 @@ artifacts:
     size_bytes: 735522
     sha256: "97750ee84e50f9878e3d98de6b2e3dc0ca6829f448f2a5e4a31185adafc0a69c"
     license: "Research-only; VoxCeleb2-derived"
-    source: "Trained in-repo; see docs/MASTER.md"
+    source: "Trained in-repo; see docs/ARCHITECTURE.md"
     notes: "Maps CVAE latents to the frozen StyleTTS2 style space."
 
   - id: face_scaler_v2
@@ -123,28 +123,6 @@ artifacts:
     license: "InsightFace model terms; non-commercial research"
     source: "https://github.com/deepinsight/insightface/releases/download/v0.7/buffalo_l.zip"
     notes: "512-D ArcFace R50 identity embedding model."
-
-  - id: emotion_residual_e1
-    name: "E1 emotion residual"
-    path: "checkpoints/emotion_residuals/class_mean.pt"
-    role: "emotion control"
-    required: false
-    size_bytes: 16226
-    sha256: "6bb4f17ff4bfaf4a9fe4b69514ba3b2e83f4dfe4c8a80f8706c9172cf4bb4408"
-    license: "Research-only; MSP-Podcast-derived (institutional terms)"
-    source: "E1 class-mean residual; see docs/MASTER.md"
-    notes: "Exploratory prosody-only emotion control; external panel is at chance."
-
-  - id: accent_residual_a3
-    name: "A3 accent residual"
-    path: "checkpoints/accent_residuals/class_mean.pt"
-    role: "accent control"
-    required: false
-    size_bytes: 10789
-    sha256: "4781e800d756242ce82a0058291fbcaf7ba5a46e55aeaaef95a332ed2838de32"
-    license: "Research-only; GLOBE-derived"
-    source: "A3 class-contrast residual; see docs/MASTER.md"
-    notes: "Exploratory accent control; external panel is at chance."
 
   - id: ecapa_evaluation
     name: "ECAPA-TDNN (evaluation only)"

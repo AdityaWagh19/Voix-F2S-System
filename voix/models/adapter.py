@@ -1,4 +1,4 @@
-"""Style Projection Adapter for VOIX (Phase 4 - Dual-Head v2).
+"""Style Projection Adapter for VOIX (Dual-Head v2).
 
 Bridges the 192-D ECAPA-TDNN speaker embedding space produced by the CVAE
 into the 256-D style conditioning vector space expected by StyleTTS 2.

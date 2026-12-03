@@ -49,8 +49,12 @@ class FakeService:
 
     def get_capabilities(self):
         return {
-            "accents": ["us", "england", "indian_english", "australian"],
-            "emotions": ["neutral", "happy", "sad", "angry"],
+            "identity_path": "CFVN -> CVAE -> StyleAdapter -> StyleTTS2",
+            "candidate_count": "1-10",
+            "temperature": "0.0-3.0; 0 selects one deterministic candidate",
+            "selection_modes": "independent, diverse",
+            "watermarking": "AudioSeal, opt-in",
+            "backends": "neural, formant fallback",
         }
 
 
@@ -88,12 +92,13 @@ def test_help_lists_operational_commands(capsys):
         assert command in output
 
 
-def test_capabilities_json_reports_four_accents_and_emotions(capsys):
+def test_capabilities_json_reports_current_scope(capsys):
     code = handle_capabilities(FakeService(), as_json=True)
     assert code == 0
     payload = json.loads(capsys.readouterr().out)
-    assert payload["accents"] == ["us", "england", "indian_english", "australian"]
-    assert payload["emotions"] == ["neutral", "happy", "sad", "angry"]
+    assert payload["identity_path"] == "CFVN -> CVAE -> StyleAdapter -> StyleTTS2"
+    assert payload["selection_modes"] == "independent, diverse"
+    assert payload["watermarking"] == "AudioSeal, opt-in"
 
 
 def test_preflight_json_is_machine_readable(capsys):
@@ -105,10 +110,6 @@ def test_preflight_json_is_machine_readable(capsys):
             "face.jpg",
             "-o",
             "out.wav",
-            "--accent",
-            "england",
-            "--emotion",
-            "happy",
             "--json",
         ]
     )
@@ -118,8 +119,6 @@ def test_preflight_json_is_machine_readable(capsys):
     assert payload["ok"] is True
     assert payload["errors"] == []
     request = service.preflight_calls[0]
-    assert request.accent == "england"
-    assert request.emotion == "happy"
     assert request.watermark is False
 
 
@@ -169,9 +168,6 @@ def test_output_rejects_existing_file_where_directory_expected(tmp_path):
         ["synth", "-f", "face.jpg", "-v", "11"],
         ["synth", "-f", "face.jpg", "--temp", "0"],
         ["synth", "-f", "face.jpg", "--temp", "3.5"],
-        ["synth", "-f", "face.jpg", "--accent", "klingon"],
-        ["synth", "-f", "face.jpg", "--emotion", "elated"],
-        ["synth", "-f", "face.jpg", "--emotion-intensity", "1.5"],
     ],
 )
 def test_out_of_range_arguments_are_rejected(argv):
@@ -202,7 +198,17 @@ def test_device_flag_works_before_or_after_subcommand():
 
 def test_synth_forwards_watermark_and_device(capsys):
     args = build_parser().parse_args(
-        ["synth", "-f", "face.jpg", "--watermark", "--device", "cpu", "--json"]
+        [
+            "synth",
+            "-f",
+            "face.jpg",
+            "--watermark",
+            "--selection",
+            "diverse",
+            "--device",
+            "cpu",
+            "--json",
+        ]
     )
     service = FakeService(response=_success_response())
     code = handle_synth(args, service)
@@ -211,6 +217,16 @@ def test_synth_forwards_watermark_and_device(capsys):
     assert payload["execution_device"] == "cpu"
     assert len(service.synth_calls) == 1
     assert service.synth_calls[0].watermark is True
+    assert service.synth_calls[0].selection == "diverse"
+
+
+def test_synth_defaults_to_independent_selection(capsys):
+    args = build_parser().parse_args(["synth", "-f", "face.jpg", "--json"])
+    service = FakeService(response=_success_response())
+    code = handle_synth(args, service)
+    assert code == 0
+    json.loads(capsys.readouterr().out)
+    assert service.synth_calls[0].selection == "independent"
 
 
 def test_synth_defaults_to_no_watermark(capsys):

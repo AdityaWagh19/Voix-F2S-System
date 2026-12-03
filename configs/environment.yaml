@@ -15,7 +15,6 @@ paths:
   features_h5: "data/processed/voxceleb2_v2/features_v2.h5"
   training_index_csv: "data/processed/voxceleb2_v2/index.csv"
   feature_scaler: "data/processed/voxceleb2_v2/face_scaler_v2.pt"
-  style_pairs: "data/processed/style_pairs.pt"
   cvae_checkpoint: "checkpoints/cvae_cfvn_face192_latent128_diversity.pt"
   adapter_checkpoint: "checkpoints/style_adapter_cfvn_best.pt"
   cfvn_checkpoint: "results/checkpoints/cfvn_v2_best.pt"

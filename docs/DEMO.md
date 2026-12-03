@@ -8,8 +8,6 @@ This document describes the face-derived voice-character surface at
 unchanged. The character layer is a small, bounded, demo-only sketch applied on
 top of it.
 
----
-
 ## 1. What the demo does
 
 Input:
@@ -62,8 +60,6 @@ For within-face variation, run `--temperature 1.0 --candidates 2`. Temperature
 2.0 is more diverse but produced an unintelligible candidate in the prototype;
 it is not the default.
 
----
-
 ## 2. What this is not
 
 - **Not a learned face-to-voice identity match.** The character layer is a
@@ -71,18 +67,15 @@ it is not the default.
   sounds, and it is not an impersonation claim.
 - **Not a claim that the voice belongs to the person in the image.** The output
   is synthetic.
-- **Not human-validated.** There is no MOS, CMOS, identification, or
-  naturalness study for this layer. WER and ECAPA are automated proxies.
-- **Not emotion or accent.** The former four-emotion and four-accent controls
-  were retired from the current scope after the negative accent diagnostic and
-  the at-chance emotion panel. Their code and results are archived under
-  `legacy/`. No emotion or accent is inferred from the face.
+- **Not human-validated.** There is no MOS, CMOS, identification, or perceptual
+  study for this layer. WER and ECAPA are automated proxies.
+- **Not a demographic control.** The layer uses only the frozen CFVN identity
+  embedding and a pitch offset. It does not infer or expose a demographic
+  attribute.
 - **Not a production system.** The canonical models are research-only and
-  VoxCeleb2/InsightFace-derived. See §8.
+  VoxCeleb2/InsightFace-derived. See §9.
 - **Not a replacement for the canonical serving path.** The character layer is
   demo-only; serving remains `CFVN -> CVAE -> StyleAdapter -> StyleTTS2`.
-
----
 
 ## 3. Quick start
 
@@ -98,8 +91,8 @@ python scripts/demo/run_character_demo.py `
 
 If `--output-dir` is omitted, the launcher writes to
 `results/demo/voice_character_run/`. It will not overwrite a non-empty directory
-unless you pass `--overwrite`; the committed prototype at
-`results/demo/voice_character/` is left alone by default.
+unless you pass `--overwrite`; the committed five-face prototype at
+`results/demo/voice_character_v2/` is left alone by default.
 
 It forwards every other flag to the demo. Add `--evaluate` to compute
 evaluation-only Whisper WER and ECAPA after all audio has been written:
@@ -140,7 +133,9 @@ On the local GTX 1650, the first synthesis includes model loading and took about
 `94 s` in the measured run; later clips took about `1 s` each. Timings vary by
 hardware and are not a quality claim.
 
----
+The repository's local test fixtures live under `data/test_subjects/` and are
+ignored by git. They are not cleared for public use. Supply your own face images
+with consent for any public demo.
 
 ## 4. Inputs and outputs
 
@@ -175,8 +170,6 @@ scale, pitch bound, style calibration hash, style-bank hash, per-gender norm
 caps, face hashes, audio hashes, style hashes, and the style-guard decision for
 each candidate.
 
----
-
 ## 5. Character calibration
 
 Artifact: `results/audit/voice_character/calibration.json`  
@@ -202,23 +195,27 @@ Measured fit values:
 | Speaker split-half PC1 cosine | 0.956 |
 | Validation p90 absolute residual | 0.268738 |
 | Pitch bound | 1.75 semitones |
+| Train rows / speakers | 31,749 / 5,392 |
+| Validation rows / speakers | 3,539 / 601 |
 
 The projection is a weak direction by design. It is a bounded sketch, not a
 high-confidence identity decoder. The split-half cosines show that the
 direction is stable across data halves; they do not show that the offset is
 perceptually correct.
 
-Deterministic offsets for the demo faces:
+Deterministic offsets for the five committed demo faces:
 
-| Face | Gender | Age | Pitch offset |
-|---|---|---:|---:|
-| `C2_12` Lupita Nyong'o | female | 26.4 | +0.11 st |
-| `C1_02` Timothee Chalamet | male | 24.7 | +1.12 st |
-| `C2_09` Jackie Chan | male | 39.0 | -1.30 st |
-| `C1_04` George Clooney | male | 41.5 | -0.29 st |
-| `C2_08` Priyanka Chopra | female | 26.8 | +0.50 st |
+| Face | Pitch offset |
+|---|---:|
+| `C2_12` | +0.11 st |
+| `C1_02` | +1.12 st |
+| `C2_09` | -1.30 st |
+| `C1_04` | -0.29 st |
+| `C2_08` | +0.50 st |
 
----
+The gender and age estimates used by the residual fit are internal covariates
+of the face representation. They are not exposed as character controls, and
+the demo does not infer or expose ethnicity or culture from a face.
 
 ## 6. Style norm guard
 
@@ -235,13 +232,11 @@ gender:
 
 If the calibrated style is above the cap, the demo rescales it to the cap. This
 changes magnitude only, not direction. The guard is deterministic, uses no
-recognizer, and is a no-op for all three v3 demo faces. In the five-face run it
-triggered only for `C2_08` (`3.893 -> 3.718`).
+recognizer, and is a no-op for four of the five committed faces. In the five-face
+run it triggered only for `C2_08` (`3.893 -> 3.718`).
 
 The guard is a robustness heuristic, not a perceptual guarantee. A style inside
 the norm range can still sound poor; listen to the output.
-
----
 
 ## 7. Measured prototype results
 
@@ -257,14 +252,9 @@ computed **after** all audio was written.
 | `C1_04` | -0.29 st | 0.000 | -63.7 dBFS | 45.4 dB | no |
 | `C2_08` | +0.50 st | 0.000 | -59.2 dBFS | 41.1 dB | yes |
 
-Evaluation-only ECAPA over the five clips: mean `0.300`, min `0.145`, max
-`0.645`. The maximum is the male pair `C2_09` / `C1_04`; the three v3 demo faces
-have a maximum of `0.3945`. This is a small, single-seed prototype, not an
-identity-distinctness guarantee.
-
-The three v3 demo-face audio hashes are identical with and without the style
-guard, because the guard does not trigger for them. This is a useful no-op
-check.
+Evaluation-only ECAPA over the ten cross-face pairs: mean `0.300`, min `0.145`,
+max `0.645`. The maximum is the male pair `C2_09` / `C1_04`. This is a small,
+single-seed prototype, not an identity-distinctness guarantee.
 
 Earlier prototype configurations:
 
@@ -277,8 +267,6 @@ Earlier prototype configurations:
 The temperature-2.0 failure is why the default is deterministic. It is not
 hidden or averaged away.
 
----
-
 ## 8. Evaluation-only boundary
 
 Whisper WER and ECAPA are computed only after every audio file has been
@@ -288,12 +276,27 @@ candidate. The demo does not use a recognizer as a controller.
 WER is an intelligibility proxy, not MOS. ECAPA cosine is a speaker-embedding
 proxy, not human identity accuracy. Neither is a perceptual result.
 
-There is no human MOS, CMOS, identification, or naturalness study for this
+There is no human MOS, CMOS, identification, or perceptual study for this
 layer. Do not describe the proxy numbers as perceptual validation.
 
----
+## 9. Privacy, licensing, and consent
 
-## 9. Failure modes and limits
+- The canonical models are research-only and VoxCeleb2/InsightFace-derived.
+  The repository's MIT code license does not relicense third-party weights or
+  dataset-derived features.
+- StyleTTS2 and its checkpoints have their own terms. Review them before any
+  public or commercial use.
+- The local face images in `data/test_subjects/` are test fixtures. They must
+  not be used to imply endorsement, and they are not cleared for a public or
+  commercial demo.
+- For any public demo, use non-celebrity faces or faces with explicit consent,
+  and complete a license review. Do not upload or process faces without
+  permission.
+- Label outputs as synthetic. Do not present a generated voice as the real
+  person's voice.
+- The demo is face-only; it does not clone a voice from an audio sample.
+
+## 10. Failure modes and limits
 
 - **No detectable face.** Face extraction raises an error. Use a clear,
   front-facing, single-face image.
@@ -301,7 +304,7 @@ layer. Do not describe the proxy numbers as perceptual validation.
   explicitly handled. Crop to one face.
 - **Pose, rotation, lighting, blur, JPEG compression.** The face embedding is
   not perfectly invariant. Earlier augmentation checks shifted the character by
-  up to about `0.5-0.7` semitones in the worst rotation/age-estimate cases.
+  up to about `0.5–0.7` semitones in the worst rotation/age-estimate cases.
 - **Out-of-distribution styles.** The norm guard reduces, but does not
   eliminate, the risk of unstable synthesis. Listen to every output before
   presenting it.
@@ -315,29 +318,6 @@ layer. Do not describe the proxy numbers as perceptual validation.
   face. Use `--temperature > 0` for multiple candidates.
 - **No identity guarantee.** Two different faces can still produce similar
   voices; the five-face prototype has one male pair at ECAPA `0.645`.
-- **Celebrity test fixtures.** The repository faces are test fixtures, not
-  endorsements or consented demo subjects. See §10.
-
----
-
-## 10. Privacy, licensing, and consent
-
-- The canonical models are research-only and VoxCeleb2/InsightFace-derived.
-  The repository's MIT code license does not relicense third-party weights or
-  dataset-derived residuals.
-- StyleTTS2 and its checkpoints have their own terms. Review them before any
-  public or commercial use.
-- The face images in `data/test_subjects/` are celebrity test fixtures. They
-  must not be used to imply endorsement, and they are not cleared for a public
-  or commercial demo.
-- For any public demo, use non-celebrity faces or faces with explicit consent,
-  and complete a license review. Do not upload or process faces without
-  permission.
-- Label outputs as synthetic. Do not present a generated voice as the real
-  person's voice.
-- The demo is face-only; it does not clone a voice from an audio sample.
-
----
 
 ## 11. Calibrated vs raw path
 
@@ -353,8 +333,6 @@ layer. Do not describe the proxy numbers as perceptual validation.
 Do not wire the character layer into serving until it passes the project's
 gates and has human validation.
 
----
-
 ## 12. Reproduce the evidence
 
 Fit the character calibration:
@@ -363,43 +341,40 @@ Fit the character calibration:
 python scripts/audit/fit_voice_character.py
 ```
 
-Generate the three-face deterministic demo:
-
-```powershell
-python scripts/demo/run_character_demo.py --evaluate
-```
-
-Generate the five-face prototype:
+Generate a demo for your own faces:
 
 ```powershell
 python scripts/demo/run_character_demo.py `
-  --faces data\test_subjects\C2_12_black_female_Lupita_Nyongo.jpg `
-          data\test_subjects\C1_02_young_male_Timothee_Chalamet.jpg `
-          data\test_subjects\C2_09_east_asian_male_Jackie_Chan.jpg `
-          data\test_subjects\C1_04_adult_male_George_Clooney.jpg `
-          data\test_subjects\C2_08_south_asian_female_Priyanka_Chopra.jpg `
+  --faces path\to\face-a.jpg path\to\face-b.jpg `
   --evaluate `
+  --output-dir results\demo\my_character_run
+```
+
+Regenerate the committed five-face prototype with the same five local fixture
+images and settings. The fixture files are not committed; supply the images you
+are cleared to use:
+
+```powershell
+python scripts/demo/run_character_demo.py `
+  --faces path\to\fixture-01.jpg path\to\fixture-02.jpg `
+          path\to\fixture-03.jpg path\to\fixture-04.jpg `
+          path\to\fixture-05.jpg `
+  --evaluate --overwrite `
   --output-dir results\demo\voice_character_v2
 ```
+
+Face IDs in the report are short labels (`C2_12`, `C1_02`, ...); they do not
+carry a name or a demographic claim.
+
+The five-face report is at `results/demo/voice_character_v2/report.json`. The
+launcher's default live output is `results/demo/voice_character_run/`, so a bare
+launcher run does not overwrite the committed report.
 
 Run the focused tests:
 
 ```powershell
 python -m pytest tests/test_voice_character.py tests/test_character_demo_launcher.py -q
 ```
-
-The five-face report is at `results/demo/voice_character_v2/report.json`. The
-committed three-face prototype is at `results/demo/voice_character/`; the
-launcher's default live output is `results/demo/voice_character_run/`, so a bare
-launcher run does not overwrite the committed report.
-
-An end-to-end launcher smoke run on the three default faces verified `10/10`
-required artifacts, wrote the report and three clips, and passed the post-run
-hash check. Its audio hashes are identical to the committed three-face run, and
-its evaluation-only WER is `0.000` with ECAPA mean `0.292`. This is a
-reproducibility check on one machine, not a new quality result.
-
----
 
 ## 13. Claim summary
 
@@ -413,5 +388,4 @@ reproducibility check on one machine, not a new quality result.
 | Learned identity match | **No** |
 | Impersonation or real-person voice | **No** |
 | Production or commercial readiness | **No** |
-| Emotion/accent inference from face | **No** |
-| Emotion/accent controls as current features | **No** — retired to `legacy/` |
+| Face-inferred demographic control | **No** |

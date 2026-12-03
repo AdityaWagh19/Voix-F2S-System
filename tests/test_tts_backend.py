@@ -1,4 +1,4 @@
-"""Unit test suite for StyleTTS 2 Acoustic Synthesis Backend (Phase 4).
+"""Unit test suite for StyleTTS 2 Acoustic Synthesis Backend.
 
 These tests exercise the explicitly-requested offline fallback. Neural tests are
 marked ``neural`` and only run when ``VOIX_RUN_NEURAL_TESTS=1`` is set, so a

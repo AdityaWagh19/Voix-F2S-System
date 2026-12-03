@@ -6,17 +6,25 @@ CFVN fails instead of printing numbers nobody asserts on.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from voix.inference.pipeline import VoixPipeline
 from voix.utils.paths import project_path
 
-FACES = [
-    "C1_01_young_female_Zendaya.jpg",
-    "C1_02_young_male_Timothee_Chalamet.jpg",
-    "C2_11_black_male_Barack_Obama.jpg",
-]
+FACE_IDS = ["C1_01", "C1_02", "C2_11"]
+
+
+def _resolve_face(face_id: str) -> Path:
+    """Resolve a face ID to a local fixture, preferring an exact filename."""
+    root = project_path("data", "test_subjects")
+    exact = root / f"{face_id}.jpg"
+    if exact.is_file():
+        return exact
+    matches = sorted(root.glob(f"{face_id}_*.jpg")) if root.is_dir() else []
+    return matches[0] if matches else exact
 
 TEXT = (
     "The human voice reflects both physical anatomy and lived culture, "
@@ -33,8 +41,8 @@ def test_distinct_faces_produce_distinct_speaker_embeddings(v2_artifacts):
     )
 
     embeddings = {}
-    for face_name in FACES:
-        face_path = project_path("data", "test_subjects", face_name)
+    for face_id in FACE_IDS:
+        face_path = _resolve_face(face_id)
         if not face_path.exists():
             pytest.skip(f"face fixture missing: {face_path}")
         results = pipeline.generate(
@@ -44,7 +52,7 @@ def test_distinct_faces_produce_distinct_speaker_embeddings(v2_artifacts):
             temperature=1.0,
             watermark=False,
         )
-        embeddings[face_name] = results[0]["speaker_embedding"].numpy().flatten()
+        embeddings[face_id] = results[0]["speaker_embedding"].numpy().flatten()
 
     names = list(embeddings)
     for i in range(len(names)):

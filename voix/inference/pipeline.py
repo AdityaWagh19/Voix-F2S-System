@@ -2,9 +2,9 @@
 
 Connects the full generative stack with dynamic cross-platform hardware auto-configuration:
     Face Image / Embedding (560-D)
-        -> CVAE / Contrastive Mapper (192-D speaker embeddings, K samples)
-        -> StyleAdapter (128-D StyleTTS 2 style space)
-        -> Optional accent/emotion style residuals + phonemizer
+        -> CFVN (192-D face-derived voice identity)
+        -> CVAE (K candidate speaker embeddings)
+        -> StyleAdapter (256-D StyleTTS 2 style space)
         -> StyleTTS 2 Neural Vocoder (24 kHz speech synthesis, CUDA / MPS / CPU adaptive)
         -> AudioSeal Neural Watermarking (provenance embedding)
         -> Auditory Speech Waveforms (Voice 1, Voice 2, ..., Voice K)
@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import logging
 import os
-from contextlib import nullcontext
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Union
 
@@ -23,24 +22,8 @@ import soundfile as sf
 import torch
 import torch.nn.functional as F
 
-from voix.models.accent_control import (
-    AccentTransformer,
-    list_available_accents,
-    normalize_accent,
-)
-from voix.models.accent_residual import apply_accent_residual
 from voix.models.adapter import StyleAdapter
 from voix.models.cvae import CVAE
-from voix.models.emotion_control import (
-    EmotionModulator,
-    list_available_emotions,
-    normalize_emotion,
-)
-from voix.models.emotion_residual import (
-    apply_style_residual,
-    load_artifact,
-    residual_from_artifact,
-)
 from voix.models.contrastive_net import ContrastiveFaceVoiceNet
 from voix.models.tts_backend import StyleTTS2Backend
 from voix.models.watermarking import AudioSealWatermarker
@@ -52,20 +35,11 @@ from voix.data.feature_contract import (
     canonicalize,
     load_face_scaler,
 )
-from voix.utils.audio import limit_true_peak
 from voix.utils.hardware import HardwareProfile, free_memory
 from voix.utils.paths import project_path
 from voix.utils.provenance import checkpoint_provenance
 
 logger = logging.getLogger("voix.pipeline")
-
-# Serving-side application strengths.  These are the scales at which the
-# residuals were validated, not the larger exploratory demo scales:
-# * E1 emotion class-mean prosody residual: 0.28.
-# * A3 accent class-contrast residual: 0.3 with a 0.25 timbre weight.
-EMOTION_RESIDUAL_SCALE = 0.28
-ACCENT_RESIDUAL_SCALE = 0.3
-ACCENT_TIMBRE_WEIGHT = 0.25
 
 
 def _notify(
@@ -159,8 +133,6 @@ class VoixPipeline:
         self._facemesh = None
         self._demog = None
         self._fusion = None
-        self._emotion_residual_payload: Optional[Dict[str, Any]] = None
-        self._accent_residual_payload: Optional[Dict[str, Any]] = None
 
         # 2. Load the canonical FaceFeatureV2 scaler (speaker-disjoint train split)
         self.scaler = load_face_scaler(self.scaler_path)
@@ -292,37 +264,6 @@ class VoixPipeline:
             )
         return self.watermarker
 
-    def _emotion_residual(self, emotion: str) -> Optional[torch.Tensor]:
-        """Return the validated E1 prosody residual for an emotion, if available."""
-        path = project_path("checkpoints", "emotion_residuals", "class_mean.pt")
-        if not os.path.exists(path):
-            return None
-        if self._emotion_residual_payload is None:
-            self._emotion_residual_payload = load_artifact(path)
-        try:
-            return residual_from_artifact(
-                self._emotion_residual_payload, emotion, variant="prosody_only"
-            )
-        except KeyError:
-            return None
-
-    def _accent_residual(self, accent: str) -> Optional[torch.Tensor]:
-        """Return the A3 class-contrast residual for an accent, if available."""
-        path = project_path("checkpoints", "accent_residuals", "class_mean.pt")
-        if not os.path.exists(path):
-            return None
-        if self._accent_residual_payload is None:
-            payload = torch.load(path, map_location="cpu", weights_only=False)
-            if not isinstance(payload, dict) or not isinstance(
-                payload.get("residuals"), dict
-            ):
-                raise ValueError(f"invalid accent residual artifact: {path}")
-            self._accent_residual_payload = payload
-        raw = self._accent_residual_payload["residuals"].get(accent)
-        if raw is None:
-            return None
-        return torch.as_tensor(raw).float().reshape(-1)
-
     def _ensure_feature_builder(self) -> FaceFeatureBuilder:
         """Lazily construct the canonical FaceFeatureV2 builder."""
         if self._feature_builder is None:
@@ -432,10 +373,6 @@ class VoixPipeline:
         watermark: Optional[bool] = None,
         gender: Optional[int] = None,
         age: Optional[float] = None,
-        accent: Optional[str] = None,
-        accent_strength: float = 1.0,
-        emotion: Optional[str] = None,
-        emotion_intensity: float = 1.0,
         speaker_embedding: Optional[torch.Tensor] = None,
         seed: Optional[int] = None,
         face_input_is_normalized: bool = False,
@@ -453,13 +390,6 @@ class VoixPipeline:
             num_voices: Number of diverse voice candidates to generate (K).
             temperature: Sampling diversity temperature.
             watermark: Explicit flag to enable/disable AudioSeal watermarking.
-            accent: One of ``us``, ``england``, ``indian_english``,
-                ``australian`` (legacy aliases are accepted).
-            accent_strength: Accent intensity in [0, 1].  Applied to the
-                conservative G2P rule set and the A3 style residual.
-            emotion: ``neutral``, ``happy``, ``sad``, or ``angry``.
-            emotion_intensity: Emotion intensity in [0, 1].  Scales the E1
-                prosody residual and the bounded duration/energy shaping.
             selection: Optional candidate-selection strategy.  ``"diverse"``
                 samples a larger pool and returns one central mode plus the
                 most dissimilar alternatives; ``None`` keeps the historical
@@ -476,11 +406,6 @@ class VoixPipeline:
             watermark = self.enable_watermarking
 
         _notify(progress_callback, "Preparing face representation...")
-
-        accent_id = normalize_accent(accent) if accent else None
-        emotion_id = normalize_emotion(emotion)
-        accent_strength = float(np.clip(accent_strength, 0.0, 1.0))
-        emotion_intensity = float(np.clip(emotion_intensity, 0.0, 1.0))
 
         # Det gender/age defaults (set when face features are extracted)
         _det_gender = None
@@ -594,22 +519,7 @@ class VoixPipeline:
             self._fusion = None
             free_memory(self.device)
 
-        # 2. Text preprocessing: accent prosody, emotion, and duration/energy shaping.
-        text_accented = text
-        accent_mods = {"duration_mult": 1.0, "pitch_mult": 1.0, "prosody_mult": 1.0}
-        if accent_id:
-            text_accented, accent_mods = AccentTransformer.transform(
-                text=text,
-                accent=accent_id,
-                strength=accent_strength,
-            )
-
-        synth_text = text_accented
-        emotion_mods = EmotionModulator.get_acoustic_modifiers(
-            emotion=emotion_id,
-            intensity=emotion_intensity,
-        )
-        # 3. For each candidate voice, project style and synthesize speech
+        # 2. For each candidate voice, project style and synthesize speech
         _inf = self._inf_cfg
         # null/absent -> the detected hardware profile decides; a fixed YAML
         # value previously overrode the CPU and budget-GPU profiles.
@@ -630,99 +540,24 @@ class VoixPipeline:
             # Dual-Head Style Adapter projection (192-D -> 256-D [timbre | prosody])
             s_hat_k = self.adapter(e_s_raw_k.unsqueeze(0))
 
-            # Apply the A3 class-contrast accent residual.  Accent identity is
-            # carried mostly by prosody, so the timbre half is down-weighted to
-            # protect the face-derived speaker identity.
-            if accent_id:
-                accent_residual = self._accent_residual(accent_id)
-                if accent_residual is not None:
-                    s_hat_k = apply_accent_residual(
-                        s_hat_k,
-                        accent_residual,
-                        scale=ACCENT_RESIDUAL_SCALE * accent_strength,
-                        timbre_weight=ACCENT_TIMBRE_WEIGHT,
-                    )
-
-            # Apply the E1 prosody-only emotion residual.  Emotion intensity
-            # scales the validated 0.28 residual; neutral is an exact no-op.
-            if emotion_id and emotion_id != "neutral":
-                emotion_residual = self._emotion_residual(emotion_id)
-                if emotion_residual is not None:
-                    s_hat_k = apply_style_residual(
-                        s_hat_k,
-                        emotion_residual,
-                        intensity=emotion_intensity,
-                        scale=EMOTION_RESIDUAL_SCALE,
-                    )
-
             _gender = gender if gender is not None else 1
             _age = float(age) if age is not None else 30.0
 
-            # Anchor-free: no reference-file blending is exposed or reported.
-            base_dur = _inf.get("duration_scale", 1.0)
-            final_duration = (
-                base_dur
-                * accent_mods["duration_mult"]
-                * emotion_mods["duration_scale"]
-            )
-            base_beta = _inf.get("beta", 0.22)
-            final_beta = float(
-                np.clip(
-                    base_beta
-                    * accent_mods["prosody_mult"]
-                    * emotion_mods["beta_mult"],
-                    0.10,
-                    0.90,
-                )
-            )
+            final_duration = _inf.get("duration_scale", 1.0)
+            final_beta = float(np.clip(_inf.get("beta", 0.22), 0.10, 0.90))
             eff_alpha = _inf.get("alpha", 0.18)
 
-            # Emotion/accent pitch multipliers are realised as a real
-            # post-synthesis pitch shift.  Pitch *variance* is controlled by
-            # StyleTTS2's beta (prosody transfer), not a fake output parameter.
-            eff_f0_scale = float(emotion_mods.get("pitch_factor", 1.0)) * float(
-                accent_mods.get("pitch_mult", 1.0)
+            waveform = self.tts.synthesize(
+                text=text,
+                style=s_hat_k,
+                gender=_gender,
+                age=_age,
+                beta=final_beta,
+                alpha=eff_alpha,
+                duration_scale=final_duration,
+                diffusion_steps=diffusion_steps,
             )
 
-            # Accent phonemization is applied only on the neural backend.  The
-            # fallback backend has no phoneme stage and would silently ignore it.
-            phonemizer_ctx = nullcontext()
-            if accent_id and self.tts.backend_name == "neural":
-                from voix.models.accent_g2p import use_accent_phonemizer
-
-                phonemizer_ctx = use_accent_phonemizer(
-                    self.tts,
-                    accent_id,
-                    strength=accent_strength,
-                )
-
-            with phonemizer_ctx:
-                waveform = self.tts.synthesize(
-                    text=synth_text,
-                    style=s_hat_k,
-                    gender=_gender,
-                    age=_age,
-                    beta=final_beta,
-                    alpha=eff_alpha,
-                    duration_scale=final_duration,
-                    diffusion_steps=diffusion_steps,
-                    f0_scale=eff_f0_scale,
-                )
-
-            # Emotion energy is a real post-synthesis gain, applied after the
-            # backend's LUFS normalization so it is not normalized away.  Use a
-            # true-peak limiter instead of a hard clamp: clamping would distort
-            # loud emotions and add harmonics that look like noise.
-            energy_scale = float(emotion_mods.get("energy_scale", 1.0))
-            if abs(energy_scale - 1.0) > 1e-4:
-                wav_np = waveform.detach().cpu().numpy().squeeze() * energy_scale
-                waveform = (
-                    torch.from_numpy(limit_true_peak(wav_np))
-                    .unsqueeze(0)
-                    .to(waveform.device)
-                )
-
-            # Emotion is steered natively in style/prosody space (no post-hoc DSP filtering)
             _notify(
                 progress_callback,
                 f"Candidate {k + 1}/{num_voices} synthesized.",
@@ -786,10 +621,6 @@ class VoixPipeline:
         num_voices: int = 3,
         temperature: float = 1.0,
         watermark: Optional[bool] = None,
-        accent: Optional[str] = None,
-        accent_strength: float = 1.0,
-        emotion: Optional[str] = None,
-        emotion_intensity: float = 1.0,
     ) -> List[Dict[str, Any]]:
         """Synthesize candidate voices directly from a demographic preset ID."""
         preset = self.get_demographic_preset(preset_id)
@@ -801,10 +632,6 @@ class VoixPipeline:
             watermark=watermark,
             gender=preset.gender,
             age=preset.age,
-            accent=accent,
-            accent_strength=accent_strength,
-            emotion=emotion,
-            emotion_intensity=emotion_intensity,
         )
 
     def save_audio(
@@ -828,11 +655,3 @@ class VoixPipeline:
             sf.write(path, wav, sr)
             saved_paths.append(path)
         return saved_paths
-
-    def list_accents(self) -> List[Dict[str, Any]]:
-        """Return list of available regional accents and dialects."""
-        return list_available_accents()
-
-    def list_emotions(self) -> List[Dict[str, Any]]:
-        """Return list of available emotional tone profiles."""
-        return list_available_emotions()

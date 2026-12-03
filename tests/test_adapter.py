@@ -1,4 +1,4 @@
-"""Unit test suite for VOIX Style Projection Adapter (Phase 4)."""
+"""Unit test suite for VOIX Style Projection Adapter."""
 
 import pytest
 import torch

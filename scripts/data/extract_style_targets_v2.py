@@ -1,6 +1,6 @@
 """Extract per-speaker StyleTTS2 style targets from VoxCeleb2 audio.
 
-The legacy ``data/processed/style_pairs.pt`` artifact has only 497 rows and no
+The earlier ``style_pairs.pt`` artifact has only 497 rows and no
 speaker labels.  Matching those rows to the 6,111 V2 speakers by ECAPA cosine
 is noisy: even an oracle linear map from the raw voice embedding to the matched
 target collapses to ~0.92 across-speaker cosine.  The adapter therefore learns

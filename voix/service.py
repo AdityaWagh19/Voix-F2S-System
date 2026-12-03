@@ -127,11 +127,8 @@ class SynthesisRequest:
     seed: Optional[int] = None
     gender: Optional[int] = None  # 0=female, 1=male, None=auto-detect
     age: Optional[float] = None
-    accent: Optional[str] = None
-    accent_strength: float = 1.0
-    emotion: Optional[str] = None
-    emotion_intensity: float = 1.0
-    watermark: bool = True
+    selection: str = "independent"
+    watermark: bool = False
 
     def validate(self) -> None:
         """Validate request invariants before passing to neural models."""
@@ -150,22 +147,21 @@ class SynthesisRequest:
             raise ValueError("Synthesis text prompt cannot be empty.")
         if self.num_voices < 1 or self.num_voices > 10:
             raise ValueError(f"num_voices must be between 1 and 10, got {self.num_voices}")
-        if self.temperature <= 0.0 or self.temperature > 3.0:
-            raise ValueError(f"temperature must be between 0.1 and 3.0, got {self.temperature}")
-        from voix.models.accent_control import normalize_accent
-        from voix.models.emotion_control import normalize_emotion
-
-        if self.accent:
-            normalize_accent(self.accent)
-        normalize_emotion(self.emotion)
-        if not 0.0 <= float(self.accent_strength) <= 1.0:
-            raise ValueError("accent_strength must be between 0.0 and 1.0")
-        if not 0.0 <= float(self.emotion_intensity) <= 1.0:
-            raise ValueError("emotion_intensity must be between 0.0 and 1.0")
+        if self.temperature < 0.0 or self.temperature > 3.0:
+            raise ValueError(f"temperature must be between 0.0 and 3.0, got {self.temperature}")
+        if self.temperature <= 0.001 and self.num_voices != 1:
+            raise ValueError(
+                "deterministic temperature (0) requires exactly one candidate voice"
+            )
         if self.gender is not None and int(self.gender) not in (0, 1):
             raise ValueError(f"gender must be 0 (female) or 1 (male), got {self.gender}")
         if self.age is not None and not 0.0 <= float(self.age) <= 120.0:
             raise ValueError(f"age must be between 0 and 120, got {self.age}")
+        if self.selection not in ("independent", "diverse"):
+            raise ValueError(
+                "selection must be 'independent' or 'diverse', "
+                f"got {self.selection!r}"
+            )
         validate_output_destination(self.output_path, self.num_voices)
 
 
@@ -484,10 +480,9 @@ class VoixService:
             temperature=request.temperature,
             gender=request.gender,
             age=request.age,
-            accent=request.accent,
-            accent_strength=request.accent_strength,
-            emotion=request.emotion,
-            emotion_intensity=request.emotion_intensity,
+            selection=(
+                None if request.selection == "independent" else request.selection
+            ),
             watermark=request.watermark,
             progress_callback=progress_callback,
         )
@@ -588,19 +583,14 @@ class VoixService:
         return responses
 
     def get_capabilities(self) -> Dict[str, Any]:
-        """Query available system capabilities (accents and emotions)."""
-        from voix.models.accent_control import list_available_accents
-        from voix.models.emotion_control import list_available_emotions
-
+        """Return the supported surface of the current face-to-voice scope."""
         return {
-            "accents": [
-                a["accent_id"] if isinstance(a, dict) else a
-                for a in list_available_accents()
-            ],
-            "emotions": [
-                e["emotion_id"] if isinstance(e, dict) else e
-                for e in list_available_emotions()
-            ],
+            "identity_path": "CFVN -> CVAE -> StyleAdapter -> StyleTTS2",
+            "candidate_count": "1-10",
+            "temperature": "0.0-3.0; 0 selects one deterministic candidate",
+            "selection_modes": "independent, diverse",
+            "watermarking": "AudioSeal, opt-in",
+            "backends": "neural, formant fallback",
         }
 
     def get_diagnostics(self) -> Dict[str, Any]:

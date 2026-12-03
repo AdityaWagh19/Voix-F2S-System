@@ -1,4 +1,4 @@
-"""Tests for the Phase 4 CI gate and negative controls.
+"""Tests for the CI gate and negative controls.
 
 A deliberately collapsed or missing-artifact report must fail.  A healthy
 synthetic report must pass.  The controls are also exercised directly so a

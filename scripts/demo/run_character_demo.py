@@ -25,7 +25,7 @@ from typing import Any, Mapping, Optional, Sequence
 ROOT = Path(__file__).resolve().parents[2]
 DEMO = ROOT / "scripts" / "demo" / "generate_character_demo.py"
 # A live default that does not overwrite the committed prototype report at
-# results/demo/voice_character/.  Pass --output-dir to choose another location.
+# results/demo/voice_character_v2/.  Pass --output-dir to choose another location.
 DEFAULT_OUTPUT = ROOT / "results" / "demo" / "voice_character_run"
 
 

@@ -1,0 +1,118 @@
+{
+  "schema_version": "voix.adapter_face_style_screen.v1",
+  "adapter": "checkpoints\\experiments\\style_adapter_residual_v1.pt",
+  "adapter_epoch": 12,
+  "adapter_training": {
+    "adapter_input": "cvae",
+    "val_input": "cvae_prior_mean",
+    "residual_objective": true,
+    "selection": "residual",
+    "center_output_bias": true,
+    "freeze_output_bias": true,
+    "lambda_div": 1.0,
+    "lambda_norm": 1.0,
+    "lambda_mean": 0.0,
+    "val_residual_cosine": 0.41539035526565593
+  },
+  "faces": 19,
+  "target_center_norm": 2.722667932510376,
+  "style_cosine": {
+    "raw": {
+      "n": 171,
+      "mean": 0.7371777296066284,
+      "median": 0.6329231858253479,
+      "p90": 0.9626098871231079,
+      "p95": 0.981034517288208,
+      "max": 0.9965522885322571,
+      "min": 0.44895100593566895
+    },
+    "centered": {
+      "n": 171,
+      "mean": -0.028613826259970665,
+      "median": -0.2942672371864319,
+      "p90": 0.8502561450004578,
+      "p95": 0.9153777360916138,
+      "max": 0.9855417013168335,
+      "min": -0.939933717250824
+    },
+    "upstream_e_s": {
+      "n": 171,
+      "mean": 0.144321471452713,
+      "median": 0.11033418029546738,
+      "p90": 0.3892875015735626,
+      "p95": 0.4993080496788025,
+      "max": 0.8033435344696045,
+      "min": -0.18249109387397766
+    }
+  },
+  "real_same_gender_reference": {
+    "female": {
+      "raw": {
+        "n": 2162160,
+        "mean": 0.8459724187850952,
+        "median": 0.8572168350219727,
+        "p90": 0.9107121825218201,
+        "p95": 0.9214046001434326,
+        "max": 0.9756700992584229,
+        "min": 0.1744365096092224
+      },
+      "centered": {
+        "n": 2162160,
+        "mean": 0.2515866458415985,
+        "median": 0.27589866518974304,
+        "p90": 0.5546053647994995,
+        "p95": 0.6158746480941772,
+        "max": 0.9249334931373596,
+        "min": -0.7452183365821838
+      }
+    },
+    "male": {
+      "raw": {
+        "n": 5483016,
+        "mean": 0.8481228947639465,
+        "median": 0.8604105114936829,
+        "p90": 0.9134126901626587,
+        "p95": 0.9240183234214783,
+        "max": 0.9796348214149475,
+        "min": 0.24517831206321716
+      },
+      "centered": {
+        "n": 5483016,
+        "mean": 0.13036735355854034,
+        "median": 0.1439063549041748,
+        "p90": 0.4636468291282654,
+        "p95": 0.5372371077537537,
+        "max": 0.9189127087593079,
+        "min": -0.8050007224082947
+      }
+    }
+  },
+  "focused_pairs": [
+    {
+      "a": "C2_12",
+      "b": "C1_02",
+      "style_raw_cosine": 0.5776879191398621,
+      "style_centered_cosine": -0.794802725315094,
+      "upstream_e_s_cosine": 0.027009055018424988
+    },
+    {
+      "a": "C2_12",
+      "b": "C2_09",
+      "style_raw_cosine": 0.5675694346427917,
+      "style_centered_cosine": -0.804562509059906,
+      "upstream_e_s_cosine": 0.0409301295876503
+    },
+    {
+      "a": "C1_02",
+      "b": "C2_09",
+      "style_raw_cosine": 0.9235106110572815,
+      "style_centered_cosine": 0.6793312430381775,
+      "upstream_e_s_cosine": -0.06560409814119339
+    }
+  ],
+  "limitations": [
+    "Style-space screen only; it does not measure synthesized voice identity.",
+    "Real references use per-speaker style targets, not the three demo faces.",
+    "Passing this screen does not replace the ECAPA neutral-pair gate."
+  ]
+}

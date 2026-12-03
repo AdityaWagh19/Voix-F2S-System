@@ -1,8 +1,9 @@
 # Validated serving/evaluation constraints for the audited VOIX workstation.
 #
 # Platform: Windows 11, Python 3.12.1, NVIDIA CUDA 12.1, 4.29 GB VRAM.
-# The direct pins below match the environment that produced the P0 smoke test
-# (CPU synthesis, 24 kHz PCM16, 2.92 s audio) and the v3 audit artifacts.
+# The direct pins below match the environment that produced the serving smoke
+# test (CPU synthesis, 24 kHz PCM16, 2.92 s audio) and the current audit
+# artifacts.
 #
 # This is a constraints file, not a fully hash-locked graph.  Install the
 # matching PyTorch wheels first:
@@ -53,7 +54,6 @@ requests==2.34.2
 # --- Evaluation ---------------------------------------------------------
 speechbrain==1.1.1
 scikit-learn==1.3.2
-funasr==1.0.27
 pyarrow==21.0.0
 imageio-ffmpeg==0.6.0
 

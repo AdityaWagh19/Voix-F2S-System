@@ -1,0 +1,436 @@
+{
+  "schema_version": "voix.voice_character_demo.v1",
+  "created_at": "2026-11-28 13:44:55 UTC",
+  "level": "exploratory_demo",
+  "design": {
+    "faces": 3,
+    "candidates_per_face": 2,
+    "temperature": 2.0,
+    "seed": 42,
+    "text": "The human voice carries identity, emotion, and the rhythm of lived experience.",
+    "alpha": 0.18,
+    "beta": 0.22,
+    "diffusion_steps": 10,
+    "loudness_lufs_target": -23.0,
+    "prosody_bias_strength": 0.0,
+    "output_dir": "D:\\voix\\results\\demo\\voice_character_v1",
+    "character_calibration": {
+      "path": "D:\\voix\\results\\audit\\voice_character\\calibration.json",
+      "sha256": "c63d34b34a18ac2ed5df1bc5c10581367bbd5b6c4ed3ea9fe9ea2c6ffc651599",
+      "schema_version": "voix.voice_character.v1",
+      "method": "residualized_cfvn_identity_projection",
+      "projection_sha256": "ddef449a0ade70d6df5e2e648deab5cfc38038b67c09a8fbf3899c7d19c479c9",
+      "residual_scale": 0.26873772873691815,
+      "pitch_bound_semitones": 1.75,
+      "claims": {
+        "learned_identity": false,
+        "human_validated": false,
+        "heuristic_character_sketch": true
+      }
+    },
+    "style_calibration": {
+      "path": "D:\\voix\\results\\audit\\style_calibration\\calibration.json",
+      "sha256": "2676efbe1792c4e5a1b885b1b55eb5364a3871e4b097617305d9102d6a803aca",
+      "alpha": 1.0
+    },
+    "pipeline": {
+      "project_root": "D:\\voix",
+      "runtime": {
+        "python": "3.12.1",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "device": "cuda:0",
+        "backend": "neural",
+        "schema_version": "FaceFeatureV2",
+        "torch": "2.4.1+cu121",
+        "cuda_available": true,
+        "cuda_version": "12.1",
+        "gpu": "NVIDIA GeForce GTX 1650"
+      },
+      "artifacts": {
+        "face_scaler": {
+          "role": "face_scaler",
+          "path": "D:\\voix\\data\\processed\\voxceleb2_v2\\face_scaler_v2.pt",
+          "exists": true,
+          "bytes": 6146,
+          "sha256": "2656d9b3cf2886c721acdd07a2289538be28c3ed65a033ffa3462671e85d9e87"
+        },
+        "cfvn": {
+          "role": "cfvn",
+          "path": "D:\\voix\\results\\checkpoints\\cfvn_v2_best.pt",
+          "exists": true,
+          "bytes": 2971901,
+          "sha256": "0253bbbf96def21ca9a3a9df3a4466c1e1538ef36986d9eb9fe86bfabd7b2f6b"
+        },
+        "cvae": {
+          "role": "cvae",
+          "path": "D:\\voix\\checkpoints\\cvae_cfvn_face192_latent128_diversity.pt",
+          "exists": true,
+          "bytes": 5766056,
+          "sha256": "bb7ad29b7b5cebb2141073892b9d5736d2e996c0bd3e81acc4c671c1ea66656b"
+        },
+        "style_adapter": {
+          "role": "style_adapter",
+          "path": "D:\\voix\\checkpoints\\style_adapter_cfvn_best.pt",
+          "exists": true,
+          "bytes": 735522,
+          "sha256": "97750ee84e50f9878e3d98de6b2e3dc0ca6829f448f2a5e4a31185adafc0a69c"
+        }
+      }
+    }
+  },
+  "faces": [
+    {
+      "id": "C2_12",
+      "path": "D:\\voix\\data\\test_subjects\\C2_12_black_female_Lupita_Nyongo.jpg",
+      "file_name": "C2_12_black_female_Lupita_Nyongo.jpg",
+      "sha256": "a4fb9c93d235fd472463efef8589728231b53a1501d360277bd6fbe5d2198e2b",
+      "gender": 0,
+      "gender_label": "female",
+      "age": 26.449463209573878,
+      "character": {
+        "pitch_semitones": 0.11336683927444138,
+        "pitch_scale": 1.0065698125765916,
+        "raw_projection": 0.01746569193626553,
+        "residual": 0.017433526956247072,
+        "z": 0.06487189959588328,
+        "gender": 0,
+        "age": 26.449463209573878,
+        "calibration_sha256": "c63d34b34a18ac2ed5df1bc5c10581367bbd5b6c4ed3ea9fe9ea2c6ffc651599"
+      },
+      "e_f_voice_sha256": "6dd113bcae0d0fe59b37be6a7c76e6f62c147c827839e23eb66cbf58af1b51b8",
+      "candidates": [
+        {
+          "index": 1,
+          "file_name": "C2_12__candidate1.wav",
+          "wav_path": "D:\\voix\\results\\demo\\voice_character_v1\\audio\\C2_12__candidate1.wav",
+          "audio_sha256": "b3abb430158fcc3f794e1a71edd11ee82db1185a49aa553e4a99584b655b6599",
+          "duration_sec": 6.347916666666666,
+          "f0_scale": 1.0065698125765916,
+          "style_sha256": "4c52ef4f9416aef8371d3741b4bc4c6c74f6501394789ec741683c4fb4324ce4",
+          "calibrated_style_sha256": "4e4934c58cde3232b22299890210a77e68791680f422adb47ef893246503cfbe",
+          "speaker_embedding_sha256": "53302a0776fa6ec113c02fa5f790aecae2156f6b61ed8fcaee17019d16c85b50",
+          "metrics": {
+            "duration_s": 6.347916666666666,
+            "f0_median_hz": 202.3238880603845,
+            "f0_std_st": 0.9072291042878358,
+            "f0_range_st": 2.699999999999998,
+            "f0_voiced_ratio": 0.714765100671141,
+            "noise_floor_dbfs": -60.37752653138975,
+            "speech_level_dbfs": -17.995081293094447,
+            "snr_proxy_db": 42.382445238295304,
+            "lufs": -22.999995565638844,
+            "true_peak_dbtp": -5.9653813537298355,
+            "clipped_samples": 0
+          },
+          "timing_s": 9.043781500000023,
+          "wer": 0.0
+        },
+        {
+          "index": 2,
+          "file_name": "C2_12__candidate2.wav",
+          "wav_path": "D:\\voix\\results\\demo\\voice_character_v1\\audio\\C2_12__candidate2.wav",
+          "audio_sha256": "dcd17588c3cafca632629ed95a40b250d48f7e6debec9b70878cf157bc442b9f",
+          "duration_sec": 6.222916666666666,
+          "f0_scale": 1.0065698125765916,
+          "style_sha256": "f6d1b893e21f8e8e1e7527023db0f8c727285983b7cd26be14adcbc3f5b5e90c",
+          "calibrated_style_sha256": "f27c1a127c2016385129609ff1844c06bdd168267fbb6384e725f009cb94d8ce",
+          "speaker_embedding_sha256": "a89640f21811e788b67becd2540c04b69618031e3094a52f58e11fc75676f702",
+          "metrics": {
+            "duration_s": 6.222916666666666,
+            "f0_median_hz": 179.21192838239048,
+            "f0_std_st": 2.086067010192544,
+            "f0_range_st": 5.769999999999998,
+            "f0_voiced_ratio": 0.571917808219178,
+            "noise_floor_dbfs": -61.59115059903682,
+            "speech_level_dbfs": -18.51806489846013,
+            "snr_proxy_db": 43.0730857005767,
+            "lufs": -23.000005385760975,
+            "true_peak_dbtp": -2.4979465368241858,
+            "clipped_samples": 0
+          },
+          "timing_s": 2.414620300000024,
+          "wer": 0.0
+        }
+      ],
+      "timing_s": 21.490103299999987
+    },
+    {
+      "id": "C1_02",
+      "path": "D:\\voix\\data\\test_subjects\\C1_02_young_male_Timothee_Chalamet.jpg",
+      "file_name": "C1_02_young_male_Timothee_Chalamet.jpg",
+      "sha256": "f0e9e3110439130e6ce1cf785e0845b7093bd8e7daf258839c0148d979864726",
+      "gender": 1,
+      "gender_label": "male",
+      "age": 24.65334858665119,
+      "character": {
+        "pitch_semitones": 1.115729922826509,
+        "pitch_scale": 1.0665691419361611,
+        "raw_projection": 0.27606472128098797,
+        "residual": 0.20264215680883188,
+        "z": 0.7540517580514688,
+        "gender": 1,
+        "age": 24.65334858665119,
+        "calibration_sha256": "c63d34b34a18ac2ed5df1bc5c10581367bbd5b6c4ed3ea9fe9ea2c6ffc651599"
+      },
+      "e_f_voice_sha256": "a74ee736051a4afdaa6d2d09f26fc9d702de67f261b1bf6e165c7713f15898ea",
+      "candidates": [
+        {
+          "index": 1,
+          "file_name": "C1_02__candidate1.wav",
+          "wav_path": "D:\\voix\\results\\demo\\voice_character_v1\\audio\\C1_02__candidate1.wav",
+          "audio_sha256": "2064a7eb78ff2718244661fef8ff03a3a4ed8d86f78ca7f890eaccd5f2d6435d",
+          "duration_sec": 6.822916666666667,
+          "f0_scale": 1.0665691419361611,
+          "style_sha256": "a88102dc072750d560c73989782331e9748a0781f8ffb7ef0a9084dabb23f991",
+          "calibrated_style_sha256": "49a5da8a5b95570dc7203ec7834852b272a664cd29caf6ed93cf4e85a1db6bf4",
+          "speaker_embedding_sha256": "81568e48c67801fa279b6658c2a064de9d96897609e8a21268613de66e542f5b",
+          "metrics": {
+            "duration_s": 6.822916666666667,
+            "f0_median_hz": 135.034994616819,
+            "f0_std_st": 1.7072922716472556,
+            "f0_range_st": 5.8050000000000015,
+            "f0_voiced_ratio": 0.6875,
+            "noise_floor_dbfs": -63.01305586267778,
+            "speech_level_dbfs": -18.57872024576261,
+            "snr_proxy_db": 44.43433561691517,
+            "lufs": -22.999997044632433,
+            "true_peak_dbtp": -4.081963158161696,
+            "clipped_samples": 0
+          },
+          "timing_s": 2.511335900000063,
+          "wer": 0.0
+        },
+        {
+          "index": 2,
+          "file_name": "C1_02__candidate2.wav",
+          "wav_path": "D:\\voix\\results\\demo\\voice_character_v1\\audio\\C1_02__candidate2.wav",
+          "audio_sha256": "a05ba96c9bf1ea1ad36db4c31aebbed8b232dd4f2e9ec404d1714c015d45dde8",
+          "duration_sec": 6.272916666666666,
+          "f0_scale": 1.0665691419361611,
+          "style_sha256": "e77f46ebfac2580c3ca797fc52beb96c9782659df2db17aec91941efadf516df",
+          "calibrated_style_sha256": "eb19bb397803be6a1b4e6daee67860dc9556afaa60970ede5c24123ff20849cf",
+          "speaker_embedding_sha256": "4ea53cd9dfb04ddedef06fe472ad2373998319125a15b7d94a9e0e906908e44a",
+          "metrics": {
+            "duration_s": 6.272916666666666,
+            "f0_median_hz": 163.39154532410998,
+            "f0_std_st": 4.753325203724449,
+            "f0_range_st": 8.690000000000001,
+            "f0_voiced_ratio": 0.6033898305084746,
+            "noise_floor_dbfs": -55.59236817172742,
+            "speech_level_dbfs": -18.511992480227804,
+            "snr_proxy_db": 37.08037569149962,
+            "lufs": -22.999998222822107,
+            "true_peak_dbtp": -6.902040613672641,
+            "clipped_samples": 0
+          },
+          "timing_s": 2.619844700000044,
+          "wer": 0.16666666666666666
+        }
+      ],
+      "timing_s": 5.85278859999994
+    },
+    {
+      "id": "C2_09",
+      "path": "D:\\voix\\data\\test_subjects\\C2_09_east_asian_male_Jackie_Chan.jpg",
+      "file_name": "C2_09_east_asian_male_Jackie_Chan.jpg",
+      "sha256": "cdd385cda5133da2f98ff4882b03e59f2943596017e64ad9a60b247c81b90804",
+      "gender": 1,
+      "gender_label": "male",
+      "age": 38.99515916983364,
+      "character": {
+        "pitch_semitones": -1.2968184282957957,
+        "pitch_scale": 0.9278296129648571,
+        "raw_projection": -0.26095562717142196,
+        "residual": -0.2560479763419329,
+        "z": -0.9527801605876934,
+        "gender": 1,
+        "age": 38.99515916983364,
+        "calibration_sha256": "c63d34b34a18ac2ed5df1bc5c10581367bbd5b6c4ed3ea9fe9ea2c6ffc651599"
+      },
+      "e_f_voice_sha256": "af3e717a89df239007dd488a267181fc5b4fb0b0861e4426209e0e027c92ea00",
+      "candidates": [
+        {
+          "index": 1,
+          "file_name": "C2_09__candidate1.wav",
+          "wav_path": "D:\\voix\\results\\demo\\voice_character_v1\\audio\\C2_09__candidate1.wav",
+          "audio_sha256": "0cc3d3d94282f9596d1fbc8025660901b48cd161297828bce9149013acc01094",
+          "duration_sec": 6.997916666666667,
+          "f0_scale": 0.9278296129648571,
+          "style_sha256": "d6085d1dc5f46a4f833bb44cd306ce40a94555d2216a1e328cdabf56d62a55c4",
+          "calibrated_style_sha256": "97ccd7af00549a8ba8acf8bf78da00cc8c7f234c9fd424a448d614308654fcd0",
+          "speaker_embedding_sha256": "138e4d1a0a889c62a9cd0beacf1dd49975a1b7b016eb7a0a80d8afaca2f5780d",
+          "metrics": {
+            "duration_s": 6.997916666666667,
+            "f0_median_hz": 122.40535433046553,
+            "f0_std_st": 1.9315999876777528,
+            "f0_range_st": 6.404999999999999,
+            "f0_voiced_ratio": 0.668693009118541,
+            "noise_floor_dbfs": -63.106432703853336,
+            "speech_level_dbfs": -17.938175948454074,
+            "snr_proxy_db": 45.16825675539926,
+            "lufs": -22.99999990546891,
+            "true_peak_dbtp": -4.811431932515165,
+            "clipped_samples": 0
+          },
+          "timing_s": 3.232861899999989,
+          "wer": 0.0
+        },
+        {
+          "index": 2,
+          "file_name": "C2_09__candidate2.wav",
+          "wav_path": "D:\\voix\\results\\demo\\voice_character_v1\\audio\\C2_09__candidate2.wav",
+          "audio_sha256": "2721bc56ac4bfead80ebbb9f32604e395dd878693d6cb751bf2fb39d861637d5",
+          "duration_sec": 6.497916666666667,
+          "f0_scale": 0.9278296129648571,
+          "style_sha256": "79060628d081269ccd54b0a4a94f315b27181a73a3eeee11b50176b05b2528f2",
+          "calibrated_style_sha256": "c9287149ba32d7e1ebbec6b14d2f829504f8d6b769dcdc4c6ea3701d29cae818",
+          "speaker_embedding_sha256": "440eefb3654fb89e98d34f5891b853389bd3543bb15360291a5c7d3214c29edf",
+          "metrics": {
+            "duration_s": 6.497916666666667,
+            "f0_median_hz": 148.1097552286564,
+            "f0_std_st": 2.677792435356417,
+            "f0_range_st": 7.700000000000001,
+            "f0_voiced_ratio": 0.5934426229508196,
+            "noise_floor_dbfs": -57.3845607993386,
+            "speech_level_dbfs": -17.564438267124295,
+            "snr_proxy_db": 39.820122532214306,
+            "lufs": -22.99999741724014,
+            "true_peak_dbtp": -6.939678230690825,
+            "clipped_samples": 0
+          },
+          "timing_s": 3.168941600000039,
+          "wer": 0.0
+        }
+      ],
+      "timing_s": 7.063669199999936
+    }
+  ],
+  "evaluation": {
+    "ecapa": {
+      "evaluation_only": true,
+      "note": "ECAPA is computed after synthesis and is not used to select, rank, or filter audio.",
+      "pairwise": [
+        {
+          "a": "C2_12__candidate1.wav",
+          "b": "C2_12__candidate2.wav",
+          "cosine": 0.5725442171096802
+        },
+        {
+          "a": "C2_12__candidate1.wav",
+          "b": "C1_02__candidate1.wav",
+          "cosine": 0.325340211391449
+        },
+        {
+          "a": "C2_12__candidate1.wav",
+          "b": "C1_02__candidate2.wav",
+          "cosine": 0.3223516047000885
+        },
+        {
+          "a": "C2_12__candidate1.wav",
+          "b": "C2_09__candidate1.wav",
+          "cosine": 0.21978649497032166
+        },
+        {
+          "a": "C2_12__candidate1.wav",
+          "b": "C2_09__candidate2.wav",
+          "cosine": 0.062369994819164276
+        },
+        {
+          "a": "C2_12__candidate2.wav",
+          "b": "C1_02__candidate1.wav",
+          "cosine": 0.44536149501800537
+        },
+        {
+          "a": "C2_12__candidate2.wav",
+          "b": "C1_02__candidate2.wav",
+          "cosine": 0.48178738355636597
+        },
+        {
+          "a": "C2_12__candidate2.wav",
+          "b": "C2_09__candidate1.wav",
+          "cosine": 0.22244754433631897
+        },
+        {
+          "a": "C2_12__candidate2.wav",
+          "b": "C2_09__candidate2.wav",
+          "cosine": 0.12917183339595795
+        },
+        {
+          "a": "C1_02__candidate1.wav",
+          "b": "C1_02__candidate2.wav",
+          "cosine": 0.6005805134773254
+        },
+        {
+          "a": "C1_02__candidate1.wav",
+          "b": "C2_09__candidate1.wav",
+          "cosine": 0.40281012654304504
+        },
+        {
+          "a": "C1_02__candidate1.wav",
+          "b": "C2_09__candidate2.wav",
+          "cosine": 0.29818469285964966
+        },
+        {
+          "a": "C1_02__candidate2.wav",
+          "b": "C2_09__candidate1.wav",
+          "cosine": 0.2934649586677551
+        },
+        {
+          "a": "C1_02__candidate2.wav",
+          "b": "C2_09__candidate2.wav",
+          "cosine": 0.41816723346710205
+        },
+        {
+          "a": "C2_09__candidate1.wav",
+          "b": "C2_09__candidate2.wav",
+          "cosine": 0.6497333645820618
+        }
+      ],
+      "summary": {
+        "n": 15,
+        "mean": 0.3629401112596194,
+        "min": 0.062369994819164276,
+        "max": 0.6497333645820618
+      }
+    },
+    "wer": {
+      "evaluation_only": true,
+      "note": "Whisper WER is an intelligibility proxy, not MOS or identity accuracy.",
+      "model": "whisper-base",
+      "overall": 0.027777777777777776,
+      "per_sample": [
+        0.0,
+        0.0,
+        0.0,
+        0.16666666666666666,
+        0.0,
+        0.0
+      ],
+      "transcripts": [
+        "The human voice carries identity, emotion and the rhythm of lived experience.",
+        "The human voice carries identity, emotion and the rhythm of lived experience.",
+        "The human voice carries identity, emotion, and the rhythm of lived experience.",
+        "The human voice carries identity, emotion and rhythm of love experience.",
+        "The human voice carries identity, emotion and the rhythm of lived experience.",
+        "The human voice carries identity, emotion and the rhythm of lived experience."
+      ]
+    }
+  },
+  "claims": {
+    "face_conditioned": true,
+    "bounded_pitch_sketch": true,
+    "learned_identity_match": false,
+    "human_validated": false,
+    "mos_or_cmos": false
+  },
+  "limitations": [
+    "The character layer is a heuristic sketch, not a learned identity mapping.",
+    "Pitch is the only character control; pace was dropped after a WER regression.",
+    "No human MOS/CMOS or identification study has validated the output.",
+    "The canonical models are research-only and VoxCeleb2/InsightFace-derived.",
+    "Public demo use requires non-celebrity or consented faces and license review."
+  ],
+  "artifacts": {
+    "audio_files": 6
+  }
+}

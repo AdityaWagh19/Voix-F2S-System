@@ -22,7 +22,7 @@ CSV + spectrogram PNGs and every row carries its input SHA-256.
 Usage:
     python scripts/audit/audit_audio_quality.py \
         --audio-dir results/demo/voice_character_v2/audio \
-        --output-dir results/audit/baseline_audio
+        --output-dir results/audit/audio_quality
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from voix.evaluation.naturalness import extract_naturalness_metrics  # noqa: E402
+from voix.evaluation.audio_proxies import extract_audio_proxies  # noqa: E402
 from voix.utils.audio import true_peak_dbfs  # noqa: E402
 
 FRAME_SECONDS = 0.025
@@ -224,7 +224,7 @@ def measure_clip(path: Path, display_name: Optional[str] = None) -> Dict[str, An
         }
     )
 
-    naturalness = extract_naturalness_metrics(wav, sample_rate=sample_rate)
+    naturalness = extract_audio_proxies(wav, sample_rate=sample_rate)
     metrics.update({f"nat_{key}": value for key, value in naturalness.items()})
     metrics["long_term_spectrum_dbfs"] = _long_term_spectrum(
         power, frequencies, speech_frames
@@ -360,12 +360,12 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument(
         "--audio-dir",
         type=Path,
-        default=ROOT / "results" / "demo" / "research" / "audio",
+        default=ROOT / "results" / "demo" / "voice_character_v2" / "audio",
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=ROOT / "results" / "audit" / "baseline_audio",
+        default=ROOT / "results" / "audit" / "audio_quality",
     )
     parser.add_argument(
         "--label",

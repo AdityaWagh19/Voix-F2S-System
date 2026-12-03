@@ -1,4 +1,4 @@
-"""CVAE loss functions for VOIX Phase 3.
+"""CVAE loss functions for VOIX.
 
 Implements:
   - CosineReconstructionLoss  : 1 - cosine_similarity(e_s_hat, e_s)

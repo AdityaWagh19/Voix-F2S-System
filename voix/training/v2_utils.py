@@ -138,7 +138,7 @@ def load_style_targets(path: Path | str) -> dict:
 
     The artifact stores one 256-D ``[timbre | prosody]`` vector per speaker,
     extracted from that speaker's own VoxCeleb2 audio by the frozen StyleTTS2
-    style and predictor encoders.  Unlike the legacy ``style_pairs.pt``
+    style and predictor encoders.  Unlike the earlier ``style_pairs.pt``
     artifact, the targets are aligned with the voice that produced them and
     carry speaker labels, so the train/val/test split can be enforced.
     """

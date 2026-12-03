@@ -1,12 +1,12 @@
 # VOIX Setup and Operations
 
-This guide covers the P0 demo environment: an isolated Python install, exact
+This guide covers the demo environment: an isolated Python install, exact
 artifact validation, model-cache prefetch, offline use, and the CLI safety
 behaviour around CUDA out-of-memory.
 
 VOIX remains a research/demo system. A passing setup check does **not** mean the
-generated identity, accent, or emotion is accurate. See
-[`docs/MASTER.md`](MASTER.md) and the limitations at the end of this page.
+generated identity or character sketch is accurate. See [`SCOPE.md`](SCOPE.md)
+for the scope of record and the non-claims.
 
 ---
 
@@ -149,8 +149,6 @@ copy is never treated as valid. Optional artifacts can be skipped with
 | FaceFeatureV2 scaler | Face features | Yes |
 | MediaPipe FaceLandmarker | Face features | Yes |
 | All five `buffalo_l` ONNX files | Face features | Yes |
-| E1 emotion residual | Emotion control | No |
-| A3 accent residual | Accent control | No |
 | ECAPA-TDNN | Evaluation only | No |
 
 The ArcFace pack is checked as five separate files because InsightFace
@@ -159,8 +157,8 @@ Checking only `w600k_r50.onnx` allowed a broken offline checkout to pass
 preflight.
 
 Artifact licenses are recorded per entry. The repository's MIT code license
-does not relicense VoxCeleb2-derived weights, InsightFace models, MSP-Podcast
-residuals, or GLOBE-derived residuals. See the limitations below.
+does not relicense VoxCeleb2-derived weights, InsightFace models, StyleTTS2
+weights, or AudioSeal weights. See the limitations below.
 
 ---
 
@@ -213,18 +211,14 @@ python -m voix synth -f face.jpg -t "Hello." -o output.wav
 python -m voix synth -f face.jpg -t "Hello." -o output.wav --watermark
 ```
 
-The default prompt is short. `-v/--voices` is bounded to 1–10, temperature to
-0.1–3.0, and accent/emotion values are validated by argparse before any model
-loads. Progress goes to stderr so `--json` keeps stdout machine-readable.
+The CLI bounds `-v/--voices` to 1–10 and temperature to 0.1–3.0. Progress goes
+to stderr so `--json` keeps stdout machine-readable.
 
 Output rules are validated **before** synthesis:
 
 - one candidate may target `out.wav` or a directory;
 - multiple candidates require a directory;
 - an existing file where a directory is expected is rejected.
-
-Accent and emotion flags exist, but the v3 external panel is at chance for both.
-They are research controls, not demo-worthy perceptual controls.
 
 ---
 
@@ -272,7 +266,8 @@ Leave it unset for the first online run.
 The ViT age estimator (`nateraw/vit-age-classifier`) is a Hugging Face download.
 Its failure is caught and InsightFace's gender/age output is used instead, but
 an offline first run can still pause while the Hub reports the cache miss. The
-age path is optional; it is not part of identity synthesis.
+age path is an internal feature for the face representation; it is not a
+user-facing control.
 
 ---
 
@@ -284,7 +279,7 @@ python -m voix capabilities --json
 python -m voix info --json
 ```
 
-`info` now reports the manifest-backed checkpoint list, both model caches, the
+`info` reports the manifest-backed checkpoint list, both model caches, the
 resolved device, and the requested device. `--json` is suitable for support
 logs; do not include private face images or generated audio in a public report.
 
@@ -296,7 +291,7 @@ logs; do not include private face images or generated audio in a public report.
 # Fast contracts
 python -m pytest tests/test_cli.py tests/test_artifacts.py -q
 
-# Full suite (artifact-dependent tests skip when the V2 files are absent)
+# Full suite (artifact-dependent tests skip when the required files are absent)
 python -m pytest -q
 
 # Release-style artifact gate
@@ -323,23 +318,20 @@ an accuracy or perceptual-quality guarantee.
 | CUDA OOM during multi-voice or watermarking | 4.29 GB VRAM budget | Retry with `-v 1`, omit `--watermark`, or use `--device cpu`; automatic fallback should already report the reason. |
 | `nltk` LookupError for `punkt` | Tokenizer data not cached | Run `prefetch_models.py --only nltk`. |
 | `voix synth ... --device cpu` rejected | Very old CLI invocation | Current CLI accepts `--device` globally or on the subcommand; verify with `python -m voix synth --help`. |
-| Windows console Unicode errors | Legacy code page | The CLI reconfigures stdout/stderr to UTF-8; alternatively set `PYTHONIOENCODING=utf-8`. |
+| Windows console Unicode errors | Windows console code page | The CLI reconfigures stdout/stderr to UTF-8; alternatively set `PYTHONIOENCODING=utf-8`. |
 
 ---
 
 ## 11. What this setup does not establish
 
-- The archived v3 external panel scored generated emotion and accent at chance
-  (`3/12 = 0.250`, condition-invariant). No MOS, CMOS, emotion-identification,
-  or accent-identification study exists. Emotion and accent are retired from
-  the current scope; see [`SCOPE.md`](SCOPE.md).
-- The v3 identity distinctness gate fails: the maximum neutral between-voice
-  ECAPA cosine is 0.5696 versus 0.4379 for real same-gender speakers.
-- CFVN face-to-voice retrieval is weak: R@1 0.0932 against 0.0085 chance.
-- The identity adapter is selected on validation but remains below the
-  target-mean baseline on the test split, and its face-specific residual is
-  weak.
+- CFVN face-to-voice retrieval is weak: R@1 `0.0932` against `0.0085` chance on
+  the held-out V2 test split.
+- The adapter output/target cosine is `0.8736`, slightly below the `0.8980`
+  target-mean baseline.
+- Cross-face identity distinctness is unresolved; the five-face character
+  prototype has one male pair at evaluation-only ECAPA `0.645`.
+- There is no human MOS, CMOS, identification, or perceptual study for the
+  current character layer.
 - Evaluation recognizers are evaluation-only and are never part of synthesis.
-- VoxCeleb2, InsightFace, MSP-Podcast, GLOBE, and the pretrained TTS/watermark
-  weights carry their own terms. Do not present generated audio as a real
-  person's voice or use it for impersonation.
+- VoxCeleb2, InsightFace, StyleTTS2, and AudioSeal carry their own terms. Do not
+  present generated audio as a real person's voice or use it for impersonation.

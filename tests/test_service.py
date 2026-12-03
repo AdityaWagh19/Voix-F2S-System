@@ -19,6 +19,38 @@ def test_unknown_face_input_is_rejected():
         req.validate()
 
 
+def test_request_defaults_to_no_watermark():
+    req = SynthesisRequest(face_image="young_female_resonant", text="Hello")
+    assert req.watermark is False
+
+
+def test_deterministic_temperature_requires_one_candidate():
+    req = SynthesisRequest(
+        face_image="young_female_resonant",
+        text="Hello",
+        temperature=0.0,
+        num_voices=1,
+    )
+    req.validate()
+
+    req.num_voices = 2
+    with pytest.raises(ValueError, match="exactly one candidate"):
+        req.validate()
+
+
+def test_selection_mode_is_validated():
+    req = SynthesisRequest(
+        face_image="young_female_resonant",
+        text="Hello",
+        selection="diverse",
+    )
+    req.validate()
+
+    req.selection = "random"
+    with pytest.raises(ValueError, match="selection must be"):
+        req.validate()
+
+
 def test_save_all_single_wav(tmp_path):
     response = SynthesisResponse(
         request_id="x",

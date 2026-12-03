@@ -1,4 +1,4 @@
-"""Unit test suite for VOIX CVAE Architecture (Phase 3)."""
+"""Unit test suite for VOIX CVAE Architecture."""
 
 import pytest
 import torch

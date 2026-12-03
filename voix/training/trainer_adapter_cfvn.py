@@ -13,7 +13,7 @@ Style targets come from a ``StyleTargetV2`` artifact: one 256-D
 ``[timbre | prosody]`` vector per speaker, extracted from that speaker's own
 VoxCeleb2 audio by the frozen StyleTTS2 encoders.  Because the targets carry
 speaker labels and follow the manifest splits, both sides of the adapter are
-speaker-disjoint.  The legacy 497-row ``style_pairs.pt`` artifact is still
+speaker-disjoint.  The earlier 497-row ``style_pairs.pt`` artifact is still
 loadable for reproducing old runs, but it has no speaker labels and its
 nearest-neighbour matching is too noisy to train on.
 
@@ -77,7 +77,6 @@ DEFAULT_CVAE = ROOT / "checkpoints" / "cvae_cfvn_face192_latent128_diversity.pt"
 DEFAULT_STYLE_TARGETS = (
     ROOT / "data" / "processed" / "style_targets_voxceleb2_5clip.pt"
 )
-DEFAULT_STYLE_PAIRS = ROOT / "data" / "processed" / "style_pairs.pt"
 DEFAULT_SAVE = ROOT / "checkpoints" / "style_adapter_cfvn_best.pt"
 
 
@@ -88,16 +87,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--features", type=Path, default=DEFAULT_FEATURES_V2)
     parser.add_argument("--index", type=Path, default=DEFAULT_INDEX_V2)
     parser.add_argument("--scaler", type=Path, default=DEFAULT_SCALER_V2)
-    parser.add_argument(
-        "--allow-external-scaler",
-        action="store_true",
-        help=(
-            "Skip the same-corpus n_train/n_train_speakers scaler checks. "
-            "Schema, face key, dimension, and finite values are still "
-            "validated. Only for the pre-registered Phase 3 transfer of the "
-            "frozen VoxCeleb2 scaler to a different corpus."
-        ),
-    )
     parser.add_argument(
         "--init-adapter",
         type=Path,
@@ -141,7 +130,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help=(
-            "Legacy 497-row style_pairs.pt artifact. Its rows are unlabeled "
+            "Earlier 497-row style_pairs.pt artifact. Its rows are unlabeled "
             "and only weakly matched to V2 speakers; kept to reproduce old runs."
         ),
     )
@@ -720,8 +709,8 @@ def verify_canonical_adapter(
 ) -> Dict[str, str]:
     """Verify an initialization checkpoint against the artifact manifest.
 
-    Phase 3 fine-tunes from the canonical StyleAdapter.  The source is treated
-    as read-only: a hash mismatch is a hard error, not a warning.
+    Adapter fine-tuning starts from the canonical StyleAdapter.  The source is
+    treated as read-only: a hash mismatch is a hard error, not a warning.
     """
     return verify_manifest_artifact(
         path,
@@ -808,30 +797,14 @@ def main() -> None:
         ),
         dataset,
         face_key=args.face_key,
-        allow_external=args.allow_external_scaler,
     )
-    if args.allow_external_scaler:
-        scaler_verification = verify_manifest_artifact(
-            args.scaler,
-            "face_scaler_v2",
-            label="--scaler",
-        )
-        print(
-            "WARNING: --allow-external-scaler skips the same-corpus scaler "
-            "count checks; the frozen scaler is being applied to a different "
-            "corpus by pre-registered design."
-        )
-    else:
-        scaler_verification = {
-            "path": str(args.scaler),
-            "sha256": sha256_file(args.scaler),
-            "manifest_path": "",
-            "artifact_id": "face_scaler_v2",
-        }
-    scaler_mode = (
-        "external_frozen" if args.allow_external_scaler else "same_corpus"
-    )
-    print(f"Face scaler mode: {scaler_mode} ({scaler_verification['sha256']})")
+    scaler_verification = {
+        "path": str(args.scaler),
+        "sha256": sha256_file(args.scaler),
+        "manifest_path": "",
+        "artifact_id": "face_scaler_v2",
+    }
+    print(f"Face scaler: {scaler_verification['sha256']}")
     summary = split_summary(dataset)
     print(f"Split summary: {json.dumps(summary)}")
     if "train" not in summary or "val" not in summary:
@@ -1184,8 +1157,6 @@ def main() -> None:
                     "whiten_shrink": float(args.whiten_shrink),
                     "init_adapter": init_info,
                     "code_commit": current_git_commit(),
-                    "allow_external_scaler": bool(args.allow_external_scaler),
-                    "scaler_mode": scaler_mode,
                     "scaler_sha256": scaler_verification["sha256"],
                     "scaler_verification": scaler_verification,
                     "train_selection_split_hash": split_hash,
@@ -1210,7 +1181,7 @@ def main() -> None:
                         "speaker's own VoxCeleb2 audio; both sides follow the "
                         "manifest speaker-disjoint split"
                         if style_targets_speaker_disjoint
-                        else "legacy style_pairs.pt has no speaker labels; "
+                        else "earlier style_pairs.pt has no speaker labels; "
                         "face/voice splits are speaker-disjoint but "
                         "style-target provenance is not"
                     ),
@@ -1267,8 +1238,6 @@ def main() -> None:
                 "style_targets_speaker_disjoint": style_targets_speaker_disjoint,
                 "init_adapter": init_info,
                 "code_commit": current_git_commit(),
-                "allow_external_scaler": bool(args.allow_external_scaler),
-                "scaler_mode": scaler_mode,
                 "scaler_sha256": scaler_verification["sha256"],
                 "scaler_verification": scaler_verification,
                 "train_selection_split_hash": split_hash,

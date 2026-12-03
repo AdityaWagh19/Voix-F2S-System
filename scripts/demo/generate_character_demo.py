@@ -62,12 +62,22 @@ DEFAULT_STYLE_BANK = (
     ROOT / "results" / "audit" / "style_calibration" / "real_style_bank.json"
 )
 DEFAULT_OUTPUT = ROOT / "results" / "demo" / "voice_character"
-DEFAULT_FACES = [
-    ROOT / "data" / "test_subjects" / "C2_12_black_female_Lupita_Nyongo.jpg",
-    ROOT / "data" / "test_subjects" / "C1_02_young_male_Timothee_Chalamet.jpg",
-    ROOT / "data" / "test_subjects" / "C2_09_east_asian_male_Jackie_Chan.jpg",
-]
+DEFAULT_FACE_IDS = ("C2_12", "C1_02", "C2_09")
 DEMO_SCHEMA = "voix.voice_character_demo.v1"
+
+
+def _resolve_face_path(face_id: str) -> Path:
+    """Resolve a face ID to a local fixture, preferring an exact filename."""
+    root = ROOT / "data" / "test_subjects"
+    exact = root / f"{face_id}.jpg"
+    if exact.is_file():
+        return exact
+    matches = sorted(root.glob(f"{face_id}_*.jpg")) if root.is_dir() else []
+    return matches[0] if matches else exact
+
+
+def _default_faces() -> List[Path]:
+    return [_resolve_face_path(face_id) for face_id in DEFAULT_FACE_IDS]
 
 
 def _set_seed(seed: int) -> None:
@@ -446,7 +456,7 @@ def _write_readme(path: Path, report: Mapping[str, Any]) -> None:
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--faces", nargs="+", type=Path, default=list(DEFAULT_FACES))
+    parser.add_argument("--faces", nargs="+", type=Path, default=_default_faces())
     parser.add_argument("--text", default=DEFAULT_TEXT)
     parser.add_argument(
         "--candidates",

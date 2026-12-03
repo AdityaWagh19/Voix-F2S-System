@@ -1,9 +1,7 @@
-"""Unit tests for VOIX Evaluation Suite and Style-Space Modulation.
+"""Unit tests for the VOIX evaluation metrics and CFVN helpers.
 
 Tests:
   - Evaluation metrics: prosody_statistics, speaker_similarity, face_voice_consistency, evaluate_synthesis
-  - Accent style deltas: get_accent_style_delta, apply_accent_style_delta
-  - Emotion style deltas: get_emotion_style_delta, apply_emotion_style_delta
 """
 
 from __future__ import annotations
@@ -19,16 +17,6 @@ from voix.evaluation.metrics import (
     speaker_similarity,
     face_voice_consistency,
     evaluate_synthesis,
-)
-from voix.models.accent_control import (
-    AccentType,
-    get_accent_style_delta,
-    apply_accent_style_delta,
-)
-from voix.models.emotion_control import (
-    EmotionType,
-    get_emotion_style_delta,
-    apply_emotion_style_delta,
 )
 
 
@@ -78,46 +66,6 @@ class TestEvaluationMetrics:
         assert "prosody" in report
         assert "speaker_similarity" in report
         assert report["speaker_similarity"] >= 0.85
-
-
-class TestStyleSpaceModulation:
-    """Test suite for style-space accent and emotion delta transformations."""
-
-    def test_accent_style_delta_application(self):
-        ref_s = torch.ones(1, 256)
-        delta = get_accent_style_delta("british_rp")
-        if delta is not None:
-            assert delta.shape == (256,)
-            s_mod = apply_accent_style_delta(ref_s, "british_rp", strength=0.5)
-            assert s_mod.shape == (1, 256)
-            assert torch.allclose(s_mod[:, :128], ref_s[:, :128])
-            assert not torch.allclose(s_mod[:, 128:], ref_s[:, 128:])
-
-    def test_accent_zero_strength_identity(self):
-        ref_s = torch.randn(1, 256)
-        s_mod = apply_accent_style_delta(ref_s, "british_rp", strength=0.0)
-        assert torch.allclose(s_mod, ref_s)
-
-    def test_accent_general_american_identity(self):
-        ref_s = torch.randn(1, 256)
-        s_mod = apply_accent_style_delta(ref_s, "general_american", strength=0.8)
-        assert torch.allclose(s_mod, ref_s)
-
-    def test_emotion_style_delta_application(self):
-        ref_s = torch.ones(1, 256)
-        delta = get_emotion_style_delta("happy")
-        assert delta is not None
-        assert delta.shape == (256,)
-
-        s_mod = apply_emotion_style_delta(ref_s, "happy", intensity=0.6)
-        assert s_mod.shape == (1, 256)
-        assert torch.allclose(s_mod[:, :128], ref_s[:, :128])
-        assert not torch.allclose(s_mod[:, 128:], ref_s[:, 128:])
-
-    def test_emotion_neutral_identity(self):
-        ref_s = torch.randn(1, 256)
-        s_mod = apply_emotion_style_delta(ref_s, "neutral", intensity=0.7)
-        assert torch.allclose(s_mod, ref_s)
 
 
 class TestCfvnFaceScalerSelection:

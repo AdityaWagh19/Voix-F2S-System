@@ -1,7 +1,7 @@
 """Shared pytest fixtures.
 
 Learned-artifact tests are skipped, not silently downgraded to a fallback,
-when the retrained V2 stack is unavailable.  This is the Phase 4 contract:
+when the retrained V2 stack is unavailable.  This is the serving contract:
 a missing checkpoint must be visible as a skip, never as a green test that
 exercised random weights or a harmonic stand-in.
 """

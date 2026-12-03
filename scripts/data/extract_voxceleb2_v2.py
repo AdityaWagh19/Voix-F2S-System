@@ -906,8 +906,8 @@ def parse_args() -> argparse.Namespace:
         default=MIN_AUDIO_SEC,
         help=(
             "Reject clips whose extracted audio is shorter than this. The "
-            "default is the VoxCeleb2 floor; short-utterance corpora such as "
-            "CREMA-D use a lower documented value."
+            "default is the VoxCeleb2 floor; short-utterance corpora use a "
+            "lower documented value."
         ),
     )
     p.add_argument("--batch-size", type=int, default=200)
