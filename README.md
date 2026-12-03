@@ -4,10 +4,10 @@
 
 # VOIX — Face-to-Voice Synthesis
 
-VOIX is a research/demo system that generates synthetic speech from a face
-image. It maps the face to a set of candidate voice representations and renders
-them with a neural text-to-speech backend. It is not an identity verification or
-impersonation product.
+VOIX is a research/demo system that turns a face image into synthetic speech. It
+learns a face-derived voice representation, samples a distribution of candidate
+voices, and renders them with a neural text-to-speech backend. It is not an
+identity verification or impersonation product.
 
 **Status:** the canonical path is operational end-to-end and passes its
 structural gate. Identity fidelity and cross-face distinctness remain the main
@@ -15,6 +15,15 @@ open research questions. See [`docs/SCOPE.md`](docs/SCOPE.md).
 
 **Use:** research and demo only. Licensing and consent constraints are in
 [Limits and licensing](#limits-and-licensing).
+
+## Vision
+
+VOIX tests a cross-modal representation-learning hypothesis: facial appearance
+carries cues that constrain voice identity, but a face does not determine a
+unique voice. The system learns a face-derived voice embedding and samples a
+distribution of plausible speaker embeddings for each face. The goal is a
+measurable face-conditioned voice generator for research and character demos,
+not recovery of a specific person's voice.
 
 ## Current scope
 
@@ -25,13 +34,13 @@ open research questions. See [`docs/SCOPE.md`](docs/SCOPE.md).
 | Demo-only face-derived character sketch | Demo layer | Deterministic, bounded |
 | Evaluation-only proxies and gates | Measurement | Post-hoc; never controls synthesis |
 
-No face-derived demographic attribute is inferred or exposed as a control.
+No ethnicity or cultural attribute is inferred from the face.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A["Face image"] --> B["FaceFeatureV2<br/>ArcFace + FaceMesh<br/>560-D"]
+    A["Face image"] --> B["FaceFeatureV2<br/>560-D (512 + 32 + 16)"]
     B --> C["CFVN<br/>560 → 192"]
     C --> D["e_f_voice<br/>192-D"]
     D --> E["CVAE<br/>192 → 128 → 192"]
@@ -43,11 +52,28 @@ flowchart LR
     H --> J["WAV / service response"]
 ```
 
-Five components are frozen for serving: FaceFeatureV2, CFVN, CVAE,
-StyleAdapter, and StyleTTS2. The CVAE prior is the only per-request sampling
-stage. The demo layer adds style calibration and a deterministic pitch offset
-derived from `e_f_voice`; it does not change the canonical checkpoints. AudioSeal
-watermarking is opt-in. Full shapes and artifact paths are in
+### Model stack
+
+`FaceFeatureV2` is the 560-D concatenation of three face-derived streams. The
+table lists the serving and evaluation stack and why each component is used.
+
+| Component | Description | Why used |
+|---|---|---|
+| ArcFace (`buffalo_l`) | Pretrained 512-D face-recognition embedding from the aligned face crop. | Primary appearance-based identity signal. |
+| MediaPipe FaceMesh | 468 3-D landmarks reduced to 32 normalized craniofacial distance and angle ratios. | Adds facial-shape cues complementary to ArcFace identity. |
+| Demographic prior | 16-D soft distributions over age bin, sex, vocal-age group, and build proxy. | Supplies coarse age/sex context correlated with voice; kept soft, not a hard control. |
+| CFVN | 560 → 192 cross-modal network mapping a face vector to `e_f_voice`. | Learns the face-conditioned voice identity representation consumed by the CVAE. |
+| CVAE | Conditional VAE with 192-D speaker input/output and a 128-D latent bottleneck. | Models the one-to-many face→voice mapping and samples candidate `e_s`. |
+| StyleAdapter | 192 → 256 dual-head MLP: shared trunk, separate timbre and prosody heads. | Projects each candidate into StyleTTS2 style space without retraining the TTS. |
+| StyleTTS2 | 24 kHz neural TTS conditioned on text and a 256-D style vector. | Renders the final waveform from text and the sampled voice style. |
+| AudioSeal | Optional neural watermark embedded in generated audio. | Provides provenance marking when enabled; off by default. |
+| ECAPA / Whisper | Frozen speaker-embedding and ASR models. | ECAPA defines the 192-D training target and measures identity; Whisper supplies WER. Neither runs during rendering. |
+
+`FaceFeatureV2` is formed by per-stream L2 normalization, a fixed seed-42 fusion
+projection, and speaker-disjoint z-scoring. The CVAE is the only per-request
+sampling stage; all serving components are frozen. The demo layer adds style
+calibration and a deterministic pitch offset from `e_f_voice`; AudioSeal is
+opt-in. Full shapes and artifact paths are in
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Quick start
