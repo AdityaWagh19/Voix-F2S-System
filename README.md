@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/voix_banner.jpg" alt="VOIX: face-to-voice synthesis" width="640">
+  <img src="docs/voix_banner.jpg" alt="VOIX: probabilistic face-conditioned voice generation" width="640">
 </p>
 
-# VOIX — Face-to-Voice Synthesis
+# VOIX: Probabilistic Face-Conditioned Voice Generation
 
 VOIX is a research/demo system that turns a face image into synthetic speech. It
 learns a face-derived voice representation, samples a distribution of candidate
