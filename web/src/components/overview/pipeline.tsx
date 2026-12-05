@@ -18,56 +18,56 @@ const steps = [
   {
     icon: ScanFace,
     title: "Read the face",
-    body: "The system measures facial geometry and appearance. It does not try to recognize who the person is.",
-    tag: "Face geometry",
+    body: "Measure facial geometry and appearance. No identity recognition.",
+    tag: "468 landmarks",
   },
   {
     icon: AudioWaveform,
     title: "Estimate a voice profile",
-    body: "A model maps those measurements to a general voice-identity profile.",
-    tag: "Voice profile",
+    body: "Map those measurements to a general voice-identity embedding.",
+    tag: "192-D profile",
   },
   {
     icon: Shuffle,
-    title: "Create a few candidates",
-    body: "A sampler generates a small set of related but distinct voice profiles.",
-    tag: "Candidate sampler",
+    title: "Sample candidates",
+    body: "Draw a small set of related but distinct voice profiles.",
+    tag: "CVAE sampler",
   },
   {
     icon: Volume2,
     title: "Generate speech",
-    body: "A neural text-to-speech model turns each profile and your text into audio.",
-    tag: "Speech synthesis",
+    body: "Render each profile and your text as 24 kHz audio.",
+    tag: "StyleTTS2",
   },
 ];
 
 export function Pipeline() {
   return (
-    <section id="how-it-works" className="container-page py-16 lg:py-24">
+    <section id="how-it-works" className="container-page py-14 lg:py-20">
       <SectionIntro
-        index="02"
+        index="01"
         label="How it works"
         title={
           <>
-            From a face to a few
-            <br className="hidden sm:block" /> synthetic voices.
+            From one face to a small
+            <br className="hidden sm:block" /> range of voices.
           </>
         }
         description={
           <p className="lead text-iron">
-            Four steps, all running on frozen models. The only creative step is
-            sampling a small range of voice candidates.
+            Four frozen models. One sampling step. No identity lookup at any
+            stage.
           </p>
         }
       />
 
-      <div className="mt-12 grid gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-10 grid gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, index) => {
           const Icon = step.icon;
           return (
             <article
               key={step.title}
-              className="group bg-canvas-cream p-6 transition-colors duration-200 ease-editorial hover:bg-white"
+              className="group bg-canvas-cream p-5 transition-colors duration-200 ease-editorial hover:bg-white sm:p-6"
             >
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-medium tabular text-graphite">
@@ -79,13 +79,13 @@ export function Pipeline() {
                 />
               </div>
 
-              <h3 className="mt-8 text-subheading font-medium tracking-[-0.02em]">
+              <h3 className="mt-7 text-subheading font-medium tracking-[-0.02em]">
                 {step.title}
               </h3>
               <p className="mt-3 text-body-sm leading-relaxed text-graphite">
                 {step.body}
               </p>
-              <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.06em] text-ink">
+              <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.06em] text-ink">
                 {step.tag}
               </p>
             </article>
@@ -109,7 +109,11 @@ export function Pipeline() {
         </a>
       </div>
 
-      <Accordion type="single" collapsible className="mt-8 border-t border-hairline">
+      <Accordion
+        type="single"
+        collapsible
+        className="mt-6 border-t border-hairline"
+      >
         <AccordionItem value="technical">
           <AccordionTrigger className="text-body-sm font-medium">
             Technical details for researchers

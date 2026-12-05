@@ -48,7 +48,7 @@ export function SiteHeader() {
       </div>
 
       <div className="container-page flex h-16 items-center justify-between gap-6">
-        <BrandMark />
+        <BrandMark priority />
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
           {links.map((link) => {

@@ -34,6 +34,12 @@ const retrieval = [
 
 const chanceWidth = 1.7;
 
+const notShown = [
+  "Human listening quality — no MOS or CMOS",
+  "Perceptual identity or impersonation",
+  "Production readiness",
+];
+
 const metrics = [
   ["R@1", "0.0932"],
   ["R@5", "0.2627"],
@@ -48,22 +54,22 @@ const metrics = [
 
 export function Evidence() {
   return (
-    <section className="container-page py-16 lg:py-24">
+    <section className="container-page py-14 lg:py-20">
       <SectionIntro
-        index="03"
+        index="02"
         label="What we found"
         title="The signal is real. It is also modest."
         description={
           <p className="lead text-iron">
-            In a speaker-disjoint test, VOIX matched faces to voices far better
-            than chance — but still missed most of the time.
+            In a speaker-disjoint test, VOIX ranked the right voice far above
+            chance — but still missed most of the time.
           </p>
         }
       />
 
-      <div className="mt-12 grid gap-px border border-hairline bg-hairline sm:grid-cols-3">
+      <div className="mt-10 grid gap-px border border-hairline bg-hairline sm:grid-cols-3">
         {retrieval.map((item) => (
-          <article key={item.label} className="bg-white p-6 sm:p-8">
+          <article key={item.label} className="bg-white p-6 sm:p-7">
             <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-graphite">
               {item.label}
             </p>
@@ -95,8 +101,8 @@ export function Evidence() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="border border-hairline bg-linen p-6 sm:p-8">
+      <div className="mt-4 grid gap-8 border border-hairline bg-linen p-6 sm:p-8 lg:grid-cols-[1.15fr_0.85fr]">
+        <div>
           <p className="eyebrow">How to read this</p>
           <h3 className="mt-4 text-heading-sm font-medium tracking-[-0.02em]">
             A retrieval test, not an identity test.
@@ -106,23 +112,19 @@ export function Evidence() {
             result means the right voice came first. It does not mean a generated
             voice belongs to the person in the image.
           </p>
-          <p className="mt-5 text-[12px] leading-relaxed text-graphite">
+          <p className="mt-4 text-[12px] leading-relaxed text-graphite">
             Chance top-1 is 0.85%, about 1 in 118. The violet marker shows
             chance.
           </p>
         </div>
 
-        <div className="border border-hairline bg-white p-6 sm:p-8">
+        <div className="border-t border-hairline pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           <p className="eyebrow">What this does not show</p>
-          <ul className="mt-4">
-            {[
-              "Human listening quality — no MOS or CMOS",
-              "Perceptual identity or impersonation",
-              "Production readiness",
-            ].map((item) => (
+          <ul className="mt-3">
+            {notShown.map((item) => (
               <li
                 key={item}
-                className="flex gap-3 border-b border-hairline py-3 first:pt-0 last:border-0 last:pb-0"
+                className="flex gap-3 border-b border-hairline py-2.5 first:pt-0 last:border-0 last:pb-0"
               >
                 <span
                   className="mt-2 size-1 shrink-0 bg-electric-violet"

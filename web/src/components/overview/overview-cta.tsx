@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, KeyRound, ShieldCheck, TimerReset } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -11,13 +11,31 @@ const facts = [
   ["Weights", "Research-only"],
 ];
 
+const guardrails = [
+  {
+    icon: ShieldCheck,
+    label: "Consent",
+    value: "Required for every face",
+  },
+  {
+    icon: KeyRound,
+    label: "API key",
+    value: "Server-side only",
+  },
+  {
+    icon: TimerReset,
+    label: "Uploads",
+    value: "Deleted after the attempt",
+  },
+];
+
 export function OverviewCta() {
   return (
-    <section className="container-page pb-24 pt-8 lg:pb-32">
+    <section className="container-page pb-24 pt-4 lg:pb-32">
       <div className="border border-hairline bg-linen p-6 sm:p-8 lg:p-12">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
-            <p className="eyebrow">05 / Try it</p>
+            <p className="eyebrow">03 / Try it</p>
             <h2 className="display-lg mt-5 max-w-[680px]">
               Try the demo.
               <br />
@@ -64,6 +82,28 @@ export function OverviewCta() {
               ))}
             </dl>
           </div>
+        </div>
+
+        <div className="mt-10 grid gap-px border border-hairline bg-hairline sm:grid-cols-3">
+          {guardrails.map((guardrail) => {
+            const Icon = guardrail.icon;
+            return (
+              <div
+                key={guardrail.label}
+                className="flex items-center gap-3 bg-white p-4"
+              >
+                <span className="flex size-8 shrink-0 items-center justify-center border border-hairline text-ink">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-graphite">
+                    {guardrail.label}
+                  </p>
+                  <p className="mt-1 text-body-sm text-ink">{guardrail.value}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

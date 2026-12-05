@@ -7,7 +7,7 @@ import { CandidateFan } from "./candidate-fan";
 export function Hero() {
   return (
     <section className="container-page pb-12 pt-16 lg:pb-16 lg:pt-24">
-      <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr] lg:items-end">
+      <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
         <div>
           <p
             className="eyebrow reveal-up"
@@ -16,13 +16,12 @@ export function Hero() {
             Face → voice / research demo
           </p>
           <h1
-            className="display-xl reveal-up mt-6 max-w-[840px]"
+            className="display-xl reveal-up mt-6 max-w-[820px]"
             style={{ animationDelay: "120ms" }}
           >
-            A face suggests a voice.
+            A face is a hint.
             <br />
-            Not <span className="text-electric-violet">the person&apos;s</span>{" "}
-            voice.
+            The voice is <span className="text-electric-violet">generated</span>.
           </h1>
         </div>
 
@@ -31,9 +30,10 @@ export function Hero() {
           style={{ animationDelay: "200ms" }}
         >
           <p className="lead text-iron">
-            VOIX turns one face image into a small range of synthetic voices.
-            It is a research demo, not an identity match or an impersonation
-            tool.
+            VOIX learns a limited statistical link between faces and voices,
+            then generates a small range of new voices that fit the pattern.
+            Every result is synthetic — not a recording, not an identity match,
+            and not an impersonation.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild>
@@ -53,12 +53,6 @@ export function Hero() {
           <p className="mt-6 text-[12px] leading-relaxed text-graphite">
             1 face · up to 10 synthetic voices · 24 kHz audio
           </p>
-          <a
-            href="#how-it-works"
-            className="mt-2 inline-flex text-[12px] font-medium text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
-          >
-            See how it works
-          </a>
         </div>
       </div>
 

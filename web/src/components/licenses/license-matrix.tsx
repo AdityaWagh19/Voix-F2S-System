@@ -16,7 +16,7 @@ type LicenseRow = {
 
 const groups: Array<{ title: string; rows: LicenseRow[] }> = [
   {
-    title: "Research stack",
+    title: "Core research stack",
     rows: [
       {
         name: "VOIX application code",
@@ -38,7 +38,7 @@ const groups: Array<{ title: string; rows: LicenseRow[] }> = [
         name: "VoxCeleb2",
         license: "Restricted",
         tone: "restricted",
-        note: "Not redistributed. VGG publishes metadata under CC BY-SA 4.0, but that does not grant rights to the underlying videos, faces, or voices.",
+        note: "Not redistributed. VGG's CC BY-SA 4.0 metadata license does not grant rights to the underlying videos, faces, or voices.",
         source: "Dataset terms",
         href: "https://www.robots.ox.ac.uk/~vgg/data/voxceleb/vox2.html",
       },
@@ -51,6 +51,19 @@ const groups: Array<{ title: string; rows: LicenseRow[] }> = [
         href: "https://github.com/deepinsight/insightface",
       },
       {
+        name: "StyleTTS2",
+        license: "Mixed terms",
+        tone: "restricted",
+        note: "The code is MIT. Pretrained models require listeners to be told the speech is synthesized unless the voice is licensed or the speaker grants permission.",
+        source: "StyleTTS2",
+        href: "https://github.com/yl4579/StyleTTS2",
+      },
+    ],
+  },
+  {
+    title: "Supporting models",
+    rows: [
+      {
         name: "MediaPipe FaceLandmarker",
         license: "Apache-2.0",
         tone: "open",
@@ -59,18 +72,10 @@ const groups: Array<{ title: string; rows: LicenseRow[] }> = [
         href: "https://github.com/google-ai-edge/mediapipe",
       },
       {
-        name: "StyleTTS2",
-        license: "Mixed terms",
-        tone: "restricted",
-        note: "The code is MIT. The pretrained models require listeners to be told the speech is synthesized unless the voice is licensed or the speaker grants permission.",
-        source: "StyleTTS2",
-        href: "https://github.com/yl4579/StyleTTS2",
-      },
-      {
         name: "AudioSeal",
         license: "MIT",
         tone: "open",
-        note: "Code and model weights are MIT. Watermarking is optional and reported per candidate.",
+        note: "Code and weights are MIT. Watermarking is optional and reported per candidate.",
         source: "AudioSeal",
         href: "https://github.com/facebookresearch/audioseal",
       },
@@ -81,43 +86,6 @@ const groups: Array<{ title: string; rows: LicenseRow[] }> = [
         note: "Evaluation-only speaker recognizer. It never selects, ranks, or conditions synthesis.",
         source: "SpeechBrain",
         href: "https://github.com/speechbrain/speechbrain",
-      },
-    ],
-  },
-  {
-    title: "Web stack",
-    rows: [
-      {
-        name: "Next.js, React, Tailwind CSS, TanStack Query, Motion, Radix UI",
-        license: "MIT",
-        tone: "open",
-        note: "Web runtime, styling, data fetching, animation, and accessible primitives.",
-        source: "package.json",
-        href: "https://github.com/AdityaWagh19/Voix-F2S-System/blob/main/web/package.json",
-      },
-      {
-        name: "Lucide",
-        license: "ISC",
-        tone: "open",
-        note: "The single icon set used across the interface.",
-        source: "Lucide",
-        href: "https://lucide.dev",
-      },
-      {
-        name: "three.js and React Three Fiber",
-        license: "MIT",
-        tone: "open",
-        note: "The interactive voice-field illustration in the Overview hero.",
-        source: "three.js",
-        href: "https://threejs.org",
-      },
-      {
-        name: "Inter",
-        license: "OFL-1.1",
-        tone: "open",
-        note: "The interface typeface, served locally through next/font.",
-        source: "Inter",
-        href: "https://rsms.me/inter/",
       },
     ],
   },
@@ -136,20 +104,20 @@ function LicenseBadge({ row }: { row: LicenseRow }) {
 
 export function LicenseMatrix() {
   return (
-    <section className="container-page py-16 lg:py-24">
+    <section className="container-page py-14 lg:py-20">
       <SectionIntro
-        index="02"
+        index="01"
         label="License matrix"
         title="Every layer has its own terms."
         description={
           <p className="lead text-iron">
-            The code is open. The trained weights, face-derived features, and
-            upstream models are not automatically covered by that permission.
+            The code is open. The weights, face-derived features, and upstream
+            models are not automatically covered by that permission.
           </p>
         }
       />
 
-      <div className="mt-12 border border-hairline bg-white">
+      <div className="mt-10 border border-hairline bg-white">
         <div className="hidden grid-cols-[1.05fr_0.38fr_1fr] gap-6 border-b border-hairline bg-linen px-5 py-3 md:grid">
           <span className="eyebrow">Component</span>
           <span className="eyebrow">License</span>
@@ -206,7 +174,7 @@ export function LicenseMatrix() {
           </span>
         </div>
         <p className="text-[12px] text-graphite">
-          Aligned with the scope of record, 2026-12-01.
+          Routine web dependencies are permissively licensed and omitted.
         </p>
       </div>
     </section>

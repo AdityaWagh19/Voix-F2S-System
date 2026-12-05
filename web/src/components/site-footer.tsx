@@ -33,11 +33,11 @@ export function SiteFooter() {
       <div className="container-page py-16">
         <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>
-            <BrandMark />
+            <BrandMark variant="stacked" />
             <p className="mt-5 max-w-sm text-body-sm leading-relaxed text-graphite">
-              Face-conditioned voice research. One face suggests a range of
-              synthetic voices — not an identity match, not impersonation, and
-              not a production system.
+              Face-conditioned voice research. A face is a hint; the voice is
+              generated. Not an identity match, not impersonation, and not a
+              production system.
             </p>
           </div>
 

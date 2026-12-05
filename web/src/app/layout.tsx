@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "VOIX — Face-conditioned voice research",
     description:
-      "One face suggests a range of synthetic voices. A research demo, not an identity match.",
+      "A face is a hint. VOIX generates a small range of synthetic voices. A research demo, not an identity match.",
     type: "website",
   },
 };
