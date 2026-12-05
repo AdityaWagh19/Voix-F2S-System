@@ -9,11 +9,14 @@ editorial cream/ink/violet system.
 | Page | Route | State |
 |---|---|---|
 | Overview | `/` | Complete |
-| Playground | `/playground` | In progress — live API wiring pending |
-| Licenses | `/licenses` | In progress — full matrix pending |
+| Playground | `/playground` | Complete — live workbench through the BFF |
+| Licenses | `/licenses` | Complete |
 
-The Playground is intentionally not mocked. It will call the real asynchronous
-job API through the same-origin BFF; audio exists only after synthesis finishes.
+The Playground is intentionally not mocked. It calls the real asynchronous job
+API through the same-origin BFF, validates uploads in the browser, requires
+consent, polls job progress, and plays only the audio the API actually returns.
+When the API is unavailable, the page shows an offline state instead of
+simulated output.
 
 ## Run locally
 

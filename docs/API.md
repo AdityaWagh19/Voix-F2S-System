@@ -295,10 +295,13 @@ starting at 1.
 - `?download=1` switches to `attachment`
 - requires the API key
 
-The frontend should fetch the WAV with the authorization header and create a
-blob URL for the `<audio>` element.  A bare `<audio src="...">` cannot attach a
-bearer token.  Never build a filesystem path from `index`; the server looks up
-the job's stored candidate path.
+A same-origin BFF can proxy the WAV with the bearer token and return a URL that
+a plain `<audio>` element or download link can use without credentials in the
+browser; the web app in [`web/`](../web/) does this.  If the browser calls the
+API directly instead, fetch the WAV with the authorization header and create a
+blob URL.  A bare `<audio src="...">` cannot attach a bearer token across
+origins.  Never build a filesystem path from `index`; the server looks up the
+job's stored candidate path.
 
 ### Delete
 
