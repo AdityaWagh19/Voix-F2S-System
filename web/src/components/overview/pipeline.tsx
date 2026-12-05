@@ -1,50 +1,62 @@
-import { ArrowUpRight, AudioLines, Fingerprint, ScanFace, Volume2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  AudioWaveform,
+  ScanFace,
+  Shuffle,
+  Volume2,
+} from "lucide-react";
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { SectionIntro } from "@/components/editorial";
 
 const steps = [
   {
     icon: ScanFace,
-    title: "Face features",
-    body: "MediaPipe landmarks and ArcFace geometry are fused into a 560-D face representation.",
-    tag: "FaceFeatureV2",
+    title: "Read the face",
+    body: "The system measures facial geometry and appearance. It does not try to recognize who the person is.",
+    tag: "Face geometry",
   },
   {
-    icon: Fingerprint,
-    title: "Voice identity",
-    body: "A frozen CFVN projects the face vector into a 192-D voice-identity representation.",
-    tag: "CFVN · 560 → 192",
+    icon: AudioWaveform,
+    title: "Estimate a voice profile",
+    body: "A model maps those measurements to a general voice-identity profile.",
+    tag: "Voice profile",
   },
   {
-    icon: AudioLines,
-    title: "Candidate sampling",
-    body: "A conditional VAE samples one or more speaker embeddings around that identity.",
-    tag: "CVAE · 192 → 128 → 192",
+    icon: Shuffle,
+    title: "Create a few candidates",
+    body: "A sampler generates a small set of related but distinct voice profiles.",
+    tag: "Candidate sampler",
   },
   {
     icon: Volume2,
-    title: "Neural synthesis",
-    body: "The style adapter conditions StyleTTS2, which renders 24 kHz mono audio from text.",
-    tag: "StyleTTS2 · 24 kHz",
+    title: "Generate speech",
+    body: "A neural text-to-speech model turns each profile and your text into audio.",
+    tag: "Speech synthesis",
   },
 ];
 
 export function Pipeline() {
   return (
-    <section className="container-page py-16 lg:py-24">
+    <section id="how-it-works" className="container-page py-16 lg:py-24">
       <SectionIntro
         index="02"
-        label="Canonical path"
+        label="How it works"
         title={
           <>
-            Four frozen stages.
-            <br className="hidden sm:block" /> One sampled voice.
+            From a face to a few
+            <br className="hidden sm:block" /> synthetic voices.
           </>
         }
         description={
-          <p className="serif-note text-iron">
-            The serving path is the same one exercised by the live API smoke
-            test. The CVAE is the only per-request sampling stage.
+          <p className="lead text-iron">
+            Four steps, all running on frozen models. The only creative step is
+            sampling a small range of voice candidates.
           </p>
         }
       />
@@ -58,23 +70,22 @@ export function Pipeline() {
               className="group bg-canvas-cream p-6 transition-colors duration-200 ease-editorial hover:bg-white"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] tracking-[1.2px] text-graphite">
+                <span className="text-[11px] font-medium tabular text-graphite">
                   0{index + 1}
                 </span>
                 <Icon
                   className="size-4 text-graphite transition-colors group-hover:text-ink"
-                  strokeWidth={1.5}
                   aria-hidden="true"
                 />
               </div>
 
-              <h3 className="mt-8 text-subheading font-light tracking-[-0.02em]">
+              <h3 className="mt-8 text-subheading font-medium tracking-[-0.02em]">
                 {step.title}
               </h3>
               <p className="mt-3 text-body-sm leading-relaxed text-graphite">
                 {step.body}
               </p>
-              <p className="mt-6 font-mono text-[10px] uppercase leading-relaxed tracking-[1.1px] text-ink">
+              <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.06em] text-ink">
                 {step.tag}
               </p>
             </article>
@@ -82,10 +93,10 @@ export function Pipeline() {
         })}
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[1.1px] text-graphite">
-          Serving checkpoints frozen · CVAE is the only per-request sampling
-          stage
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[12px] leading-relaxed text-graphite">
+          Serving checkpoints stay frozen. Only the candidate sampler varies per
+          request.
         </p>
         <a
           href="https://github.com/AdityaWagh19/Voix-F2S-System/blob/main/docs/ARCHITECTURE.md"
@@ -97,6 +108,28 @@ export function Pipeline() {
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
       </div>
+
+      <Accordion type="single" collapsible className="mt-8 border-t border-hairline">
+        <AccordionItem value="technical">
+          <AccordionTrigger className="text-body-sm font-medium">
+            Technical details for researchers
+          </AccordionTrigger>
+          <AccordionContent>
+            <p>
+              FaceFeatureV2 fuses MediaPipe FaceMesh landmarks, ArcFace geometry,
+              and a soft demographic prior into a 560-D face representation.
+              CFVN maps that vector to a 192-D voice-identity embedding. The
+              CVAE samples a 128-D latent and decodes it into candidate speaker
+              embeddings. A frozen style adapter conditions StyleTTS2, which
+              renders 24 kHz mono audio.
+            </p>
+            <p className="mt-3">
+              The CVAE is the only per-request sampling stage. All serving
+              checkpoints are frozen.
+            </p>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </section>
   );
 }

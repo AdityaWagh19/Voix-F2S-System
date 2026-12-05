@@ -5,27 +5,27 @@ import { SectionIntro } from "@/components/editorial";
 const items = [
   {
     icon: KeyRound,
-    title: "Server-held key",
-    body: "The browser calls a same-origin BFF. The API key stays in the Next.js server environment and never enters client JavaScript.",
-    tag: "Same-origin proxy",
+    title: "Your key stays server-side",
+    body: "The browser talks to a same-origin proxy. The API key never reaches client JavaScript.",
+    tag: "Server-side",
   },
   {
     icon: ShieldCheck,
-    title: "Consent is a gate",
-    body: "Every job requires an explicit consent flag. Only the consent version is stored; the face image is not kept as history.",
+    title: "Consent is required",
+    body: "Every job needs an explicit consent confirmation. Only the consent version is stored, not the face image as history.",
     tag: "Required",
   },
   {
     icon: TimerReset,
-    title: "Uploads are transient",
-    body: "Faces are re-encoded, metadata-stripped, and deleted after the synthesis attempt. Jobs expire after one hour by default.",
-    tag: "1 hour TTL",
+    title: "Uploads are temporary",
+    body: "Faces are re-encoded, stripped of metadata, and deleted after the synthesis attempt. Jobs expire after one hour by default.",
+    tag: "1 hour",
   },
   {
     icon: AudioLines,
     title: "Fallbacks are labeled",
-    body: "Formant fallback is never presented as a neural voice demo. Watermarking is optional, explicit, and reported per candidate.",
-    tag: "Honest output",
+    body: "If the neural path falls back to a formant voice, the result says so. Watermarking is optional and reported per candidate.",
+    tag: "Labeled",
   },
 ];
 
@@ -34,13 +34,13 @@ export function Safeguards() {
     <section className="container-page py-16 lg:py-24">
       <SectionIntro
         index="04"
-        label="Boundaries"
-        title="Built to be hard to misuse."
+        label="Safety"
+        title="Designed to be hard to misuse."
         description={
-          <p className="serif-note text-iron">
-            The demo is intentionally narrow: one face, one text prompt, a small
-            candidate set. The safeguards are part of the product surface, not
-            an afterthought.
+          <p className="lead text-iron">
+            The demo is deliberately narrow: one face, one text prompt, a small
+            candidate set. The guardrails are part of the product, not an
+            afterthought.
           </p>
         }
       />
@@ -51,15 +51,15 @@ export function Safeguards() {
           return (
             <article key={item.title} className="bg-white p-6">
               <span className="flex size-10 items-center justify-center border border-hairline text-ink">
-                <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                <Icon className="size-4" aria-hidden="true" />
               </span>
-              <h3 className="mt-6 text-subheading font-light tracking-[-0.02em]">
+              <h3 className="mt-6 text-subheading font-medium tracking-[-0.02em]">
                 {item.title}
               </h3>
               <p className="mt-3 text-body-sm leading-relaxed text-graphite">
                 {item.body}
               </p>
-              <p className="mt-6 font-mono text-[10px] uppercase tracking-[1.1px] text-graphite">
+              <p className="mt-6 text-[11px] font-medium uppercase tracking-[0.06em] text-graphite">
                 {item.tag}
               </p>
             </article>

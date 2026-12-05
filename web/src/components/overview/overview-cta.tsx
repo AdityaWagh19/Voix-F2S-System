@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 const facts = [
   ["Input", "1 face image"],
-  ["Output", "1–10 candidates"],
+  ["Output", "1–10 synthetic voices"],
   ["Audio", "24 kHz mono WAV"],
   ["Compute", "CUDA, with CPU fallback"],
   ["Weights", "Research-only"],
@@ -17,16 +17,15 @@ export function OverviewCta() {
       <div className="border border-hairline bg-linen p-6 sm:p-8 lg:p-12">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
-            <p className="label-mono">05 / Try it</p>
+            <p className="eyebrow">05 / Try it</p>
             <h2 className="display-lg mt-5 max-w-[680px]">
-              The demo is live.
+              Try the demo.
               <br />
-              The claim is not.
+              Then read the limits.
             </h2>
             <p className="mt-6 max-w-[540px] text-body leading-relaxed text-iron">
-              Run the canonical path on an image you have permission to use.
-              Listen to the candidates, inspect the metadata, and read the
-              limits before you share anything.
+              Use an image you have permission to use. Listen to the candidates,
+              inspect the details, and share responsibly.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <Button asChild size="lg">
@@ -46,8 +45,8 @@ export function OverviewCta() {
 
           <div className="border border-hairline bg-white p-5">
             <div className="flex items-center justify-between gap-4">
-              <span className="label-mono">Canonical path</span>
-              <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[1.1px] text-success">
+              <span className="eyebrow">At a glance</span>
+              <span className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.06em] text-success">
                 <span className="size-1.5 bg-success" aria-hidden="true" />
                 Research demo
               </span>
@@ -59,10 +58,8 @@ export function OverviewCta() {
                   key={label}
                   className="flex items-baseline justify-between gap-4 border-b border-hairline pb-3 last:border-0 last:pb-0"
                 >
-                  <dt className="font-mono text-[10px] uppercase tracking-[1.1px] text-graphite">
-                    {label}
-                  </dt>
-                  <dd className="text-body-sm text-ink">{value}</dd>
+                  <dt className="text-[12px] text-graphite">{label}</dt>
+                  <dd className="text-right text-body-sm text-ink">{value}</dd>
                 </div>
               ))}
             </dl>

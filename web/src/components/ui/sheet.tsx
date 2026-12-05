@@ -57,7 +57,7 @@ function SheetTitle({
     <DialogPrimitive.Title
       data-slot="sheet-title"
       className={cn(
-        "text-heading-sm font-light tracking-[-0.02em] text-ink",
+        "text-heading-sm font-medium tracking-[-0.02em] text-ink",
         className,
       )}
       {...props}

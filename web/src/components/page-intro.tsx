@@ -22,7 +22,7 @@ export function PageIntro({
     >
       <div className="grid gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
         <div>
-          <p className="label-mono">{label}</p>
+          <p className="eyebrow">{label}</p>
           <h1 className="display-lg mt-6 max-w-[760px]">{title}</h1>
           {description ? (
             <div className="mt-6 max-w-[540px] text-body text-iron">

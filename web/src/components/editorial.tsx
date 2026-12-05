@@ -10,7 +10,7 @@ export function SectionLabel({
   className?: string;
 }) {
   return (
-    <p className={cn("label-mono", className)}>
+    <p className={cn("eyebrow", className)}>
       {index ? `${index} / ` : null}
       {children}
     </p>
@@ -50,7 +50,7 @@ export function SectionIntro({
   );
 }
 
-export function MonoTag({
+export function MetaTag({
   children,
   className,
 }: {
@@ -60,7 +60,7 @@ export function MonoTag({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 border border-hairline px-2 py-1 font-mono text-[10px] uppercase leading-none tracking-[1.1px] text-graphite",
+        "inline-flex items-center gap-1.5 border border-hairline px-2 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.06em] text-graphite",
         className,
       )}
     >

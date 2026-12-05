@@ -33,7 +33,7 @@
   /* Type scale */
   --text-caption: 12px;
   --text-caption--line-height: 1.4;
-  --text-caption--letter-spacing: 1.2px;
+  --text-caption--letter-spacing: 0.06em;
 
   --text-body-sm: 14px;
   --text-body-sm--line-height: 1.4;
@@ -180,10 +180,6 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo,
-    Monaco, Consolas, monospace;
-  --font-serif: var(--font-source-serif), ui-serif, Georgia, Cambria,
-    "Times New Roman", serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -243,8 +239,12 @@
   h2,
   h3,
   h4 {
-    font-weight: 300;
-    letter-spacing: -0.03em;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+
+  svg.lucide {
+    stroke-width: 1.75;
   }
 
   button,
@@ -294,11 +294,12 @@
     }
   }
 
-  .label-mono {
-    font-family: var(--font-mono);
-    font-size: 12px;
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
     line-height: 1.4;
-    letter-spacing: 1.2px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-graphite);
   }
@@ -327,12 +328,13 @@
     text-wrap: balance;
   }
 
-  .serif-note {
-    font-family: var(--font-serif);
-    font-weight: 300;
-    font-size: 16px;
-    line-height: 1.4;
-    letter-spacing: -0.01em;
+  .lead {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.55;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
   }
 
   .hairline-rule {

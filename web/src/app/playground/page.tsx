@@ -6,19 +6,19 @@ import { PageIntro } from "@/components/page-intro";
 export const metadata: Metadata = {
   title: "Playground",
   description:
-    "Run the live VOIX face-to-voice path through the same-origin BFF. Upload a face, set the candidate count, and listen to synthetic results.",
+    "The VOIX Playground workbench will run the real face-to-voice job API through the same-origin BFF, with consent, progress, metadata, and audio playback.",
 };
 
 export default function PlaygroundPage() {
   return (
     <main>
       <PageIntro
-        label="Playground / live canonical path"
-        title="Face in. Distribution out."
-        description="The workbench will run the real asynchronous job API: face upload, consent, candidate settings, live progress, and waveform playback. Audio is available only after synthesis completes."
+        label="Playground / live demo"
+        title="Hear what a face suggests."
+        description="Upload a face image, add a short line of text, and the workbench will generate a small set of synthetic voice candidates. It is being wired to the real model pipeline through a secure server proxy."
         aside={
           <div className="w-full max-w-[320px] border border-hairline bg-white p-5">
-            <p className="label-mono">Planned surface</p>
+            <p className="eyebrow">Planned surface</p>
             <dl className="mt-5 space-y-3">
               {[
                 ["Input", "1 face image"],
@@ -30,9 +30,7 @@ export default function PlaygroundPage() {
                   key={label}
                   className="flex items-baseline justify-between gap-4 border-b border-hairline pb-3 last:border-0 last:pb-0"
                 >
-                  <dt className="font-mono text-[10px] uppercase tracking-[1.1px] text-graphite">
-                    {label}
-                  </dt>
+                  <dt className="text-[12px] text-graphite">{label}</dt>
                   <dd className="text-body-sm text-ink">{value}</dd>
                 </div>
               ))}

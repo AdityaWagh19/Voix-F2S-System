@@ -1,173 +1,185 @@
 import { ArrowUpRight } from "lucide-react";
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { SectionIntro } from "@/components/editorial";
 
 const retrieval = [
-  { label: "R@1", value: 0.0932, note: "≈ 11× chance" },
-  { label: "R@5", value: 0.2627, note: "" },
-  { label: "R@10", value: 0.4068, note: "" },
+  {
+    label: "Top-1",
+    value: "9.3%",
+    note: "The right voice was ranked first.",
+    width: 18.6,
+    highlight: "≈ 11× chance",
+  },
+  {
+    label: "Top-5",
+    value: "26.3%",
+    note: "The right voice was in the top five.",
+    width: 52.5,
+    highlight: "",
+  },
+  {
+    label: "Top-10",
+    value: "40.7%",
+    note: "The right voice was in the top ten.",
+    width: 81.4,
+    highlight: "",
+  },
 ];
 
-const chance = 0.0085;
-const scaleMax = 0.5;
-const chancePct = (chance / scaleMax) * 100;
+const chanceWidth = 1.7;
 
-function RetrievalBar({
-  label,
-  value,
-  note,
-  delay,
-}: {
-  label: string;
-  value: number;
-  note: string;
-  delay: number;
-}) {
-  const width = `${(value / scaleMax) * 100}%`;
-
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="font-mono text-[11px] uppercase tracking-[1.1px] text-graphite">
-          {label}
-        </span>
-        <span className="flex items-baseline gap-2">
-          {note ? (
-            <span className="font-mono text-[10px] uppercase tracking-[0.8px] text-graphite">
-              {note}
-            </span>
-          ) : null}
-          <span className="font-mono text-[12px] tabular text-ink">
-            {value.toFixed(4)}
-          </span>
-        </span>
-      </div>
-      <div className="relative mt-2 h-[6px] bg-white/80">
-        <div
-          className="bar-grow h-full bg-ink"
-          style={{ width, animationDelay: `${delay}ms` }}
-        />
-        <span
-          className="absolute -top-1 h-[14px] w-px bg-electric-violet"
-          style={{ left: `${chancePct}%` }}
-          aria-hidden="true"
-        />
-      </div>
-    </div>
-  );
-}
+const metrics = [
+  ["R@1", "0.0932"],
+  ["R@5", "0.2627"],
+  ["R@10", "0.4068"],
+  ["Chance R@1", "0.0085"],
+  ["Within-face cosine", "0.2678"],
+  ["Across-face cosine", "0.0449"],
+  ["Face margin", "0.2229"],
+  ["Adapter output / target", "0.8736"],
+  ["Target-mean baseline", "0.8980"],
+];
 
 export function Evidence() {
   return (
     <section className="container-page py-16 lg:py-24">
       <SectionIntro
         index="03"
-        label="Evidence"
-        title="Real metrics. Narrow claims."
+        label="What we found"
+        title="The signal is real. It is also modest."
         description={
-          <p className="serif-note text-iron">
-            The structural gate establishes non-collapse. It does not establish
-            identification accuracy, perceptual quality, or a production-ready
-            voice.
+          <p className="lead text-iron">
+            In a speaker-disjoint test, VOIX matched faces to voices far better
+            than chance — but still missed most of the time.
           </p>
         }
       />
 
-      <div className="mt-12 border border-hairline bg-linen p-6 sm:p-8 lg:p-10">
-        <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-          <div>
-            <div className="flex items-baseline justify-between gap-4">
-              <p className="label-mono">Retrieval@K · CFVN test</p>
-              <span className="font-mono text-[10px] uppercase tracking-[1.1px] text-graphite">
-                Speaker-disjoint
-              </span>
-            </div>
-
-            <h3 className="mt-5 text-heading-lg font-light tracking-[-0.03em]">
-              R@1 is 11× chance.
-            </h3>
-            <p className="mt-3 max-w-[440px] text-body-sm leading-relaxed text-iron">
-              The face→voice link is measurable but weak. Retrieval is a
-              representation test, not a claim that a generated voice belongs to
-              the person in the image.
+      <div className="mt-12 grid gap-px border border-hairline bg-hairline sm:grid-cols-3">
+        {retrieval.map((item) => (
+          <article key={item.label} className="bg-white p-6 sm:p-8">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-graphite">
+              {item.label}
+            </p>
+            <p className="mt-4 text-[44px] font-light leading-none tracking-[-0.04em] tabular text-ink">
+              {item.value}
+            </p>
+            <p className="mt-3 text-body-sm leading-relaxed text-graphite">
+              {item.note}
             </p>
 
-            <div className="mt-8 space-y-6">
-              {retrieval.map((item, index) => (
-                <RetrievalBar
-                  key={item.label}
-                  label={item.label}
-                  value={item.value}
-                  note={item.note}
-                  delay={80 * index}
-                />
-              ))}
+            <div className="relative mt-6 h-1 bg-linen">
+              <div
+                className="bar-grow h-full bg-ink"
+                style={{ width: `${item.width}%` }}
+              />
+              <span
+                className="absolute -top-1 h-3 w-px bg-electric-violet"
+                style={{ left: `${chanceWidth}%` }}
+                aria-hidden="true"
+              />
             </div>
 
-            <div className="mt-6 flex items-center gap-3">
-              <span className="h-3 w-px bg-electric-violet" aria-hidden="true" />
-              <span className="font-mono text-[10px] uppercase tracking-[1.1px] text-graphite">
-                Chance R@1 0.0085
-              </span>
-            </div>
-          </div>
-
-          <div className="border-t border-hairline pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <p className="label-mono">Embedding geometry</p>
-
-            <dl className="mt-5 divide-y divide-hairline border-y border-hairline">
-              {[
-                ["Within-face cosine", "0.2678"],
-                ["Across-face cosine", "0.0449"],
-                ["Face margin", "0.2229"],
-                ["Adapter output / target", "0.8736"],
-                ["Target-mean baseline", "0.8980"],
-              ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className="flex items-baseline justify-between gap-4 py-3"
-                >
-                  <dt className="text-body-sm text-iron">{label}</dt>
-                  <dd className="font-mono text-[15px] tabular text-ink">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-8 border-l-2 border-warning/60 pl-4">
-              <p className="text-body-sm leading-relaxed text-iron">
-                The adapter output is slightly below the target-mean baseline.
-                That is not an identity-accuracy result, and it is not evidence
-                that the voice belongs to the face.
+            {item.highlight ? (
+              <p className="mt-3 text-[11px] font-medium text-ink">
+                {item.highlight}
               </p>
-            </div>
+            ) : null}
+          </article>
+        ))}
+      </div>
 
-            <a
-              href="https://github.com/AdityaWagh19/Voix-F2S-System/blob/main/results/RESEARCH_STATUS.md"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 text-body-sm text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
-            >
-              Read the full research status
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-          </div>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="border border-hairline bg-linen p-6 sm:p-8">
+          <p className="eyebrow">How to read this</p>
+          <h3 className="mt-4 text-heading-sm font-medium tracking-[-0.02em]">
+            A retrieval test, not an identity test.
+          </h3>
+          <p className="mt-3 max-w-[560px] text-body-sm leading-relaxed text-iron">
+            The model sees a face and ranks voices from a held-out set. A top-1
+            result means the right voice came first. It does not mean a generated
+            voice belongs to the person in the image.
+          </p>
+          <p className="mt-5 text-[12px] leading-relaxed text-graphite">
+            Chance top-1 is 0.85%, about 1 in 118. The violet marker shows
+            chance.
+          </p>
+        </div>
+
+        <div className="border border-hairline bg-white p-6 sm:p-8">
+          <p className="eyebrow">What this does not show</p>
+          <ul className="mt-4">
+            {[
+              "Human listening quality — no MOS or CMOS",
+              "Perceptual identity or impersonation",
+              "Production readiness",
+            ].map((item) => (
+              <li
+                key={item}
+                className="flex gap-3 border-b border-hairline py-3 first:pt-0 last:border-0 last:pb-0"
+              >
+                <span
+                  className="mt-2 size-1 shrink-0 bg-electric-violet"
+                  aria-hidden="true"
+                />
+                <span className="text-body-sm leading-relaxed text-iron">
+                  {item}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        {[
-          "No human MOS or CMOS",
-          "No perceptual identity study",
-          "Diversity is measured in embedding space",
-        ].map((item) => (
-          <div key={item} className="border-t border-hairline pt-3">
-            <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[1.1px] text-graphite">
-              {item}
-            </p>
-          </div>
-        ))}
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Accordion
+          type="single"
+          collapsible
+          className="w-full border-t border-hairline sm:max-w-[560px]"
+        >
+          <AccordionItem value="metrics">
+            <AccordionTrigger className="text-body-sm font-medium">
+              Full metrics and definitions
+            </AccordionTrigger>
+            <AccordionContent>
+              <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+                {metrics.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex items-baseline justify-between gap-4 border-b border-hairline py-1.5"
+                  >
+                    <dt className="text-[12px] text-graphite">{label}</dt>
+                    <dd className="text-[13px] font-medium tabular text-ink">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4">
+                Retrieval@K is measured on the speaker-disjoint CFVN test split.
+                Cosine values describe embedding geometry, not perceptual
+                similarity. The adapter output is slightly below the target-mean
+                baseline.
+              </p>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+
+        <a
+          href="https://github.com/AdityaWagh19/Voix-F2S-System/blob/main/results/RESEARCH_STATUS.md"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex shrink-0 items-center gap-1.5 text-body-sm text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
+        >
+          Read the full research status
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </a>
       </div>
     </section>
   );

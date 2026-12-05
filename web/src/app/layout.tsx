@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Inter,
-  JetBrains_Mono,
-  Source_Serif_4,
-} from "next/font/google";
+import { Inter } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
@@ -17,30 +13,17 @@ const inter = Inter({
   display: "swap",
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
-
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  variable: "--font-source-serif",
-  display: "swap",
-  weight: ["300", "400"],
-});
-
 export const metadata: Metadata = {
   title: {
     default: "VOIX — Face-conditioned voice research",
     template: "%s — VOIX",
   },
   description:
-    "A research demo that maps a face image to a distribution of synthetic voices. Not impersonation. Not production.",
+    "VOIX is a research demo that turns a face image into a small range of synthetic voices. It is not an identity match, not impersonation, and not production software.",
   openGraph: {
     title: "VOIX — Face-conditioned voice research",
     description:
-      "One face maps to a distribution of synthetic voice candidates. A research demo, not an identity match.",
+      "One face suggests a range of synthetic voices. A research demo, not an identity match.",
     type: "website",
   },
 };
@@ -55,10 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${jetbrains.variable} ${sourceSerif.variable}`}
-    >
+    <html lang="en" className={inter.variable}>
       <body className="min-h-screen bg-canvas-cream text-ink antialiased">
         <Providers>
           <SiteHeader />

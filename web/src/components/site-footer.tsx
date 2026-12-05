@@ -35,14 +35,14 @@ export function SiteFooter() {
           <div>
             <BrandMark />
             <p className="mt-5 max-w-sm text-body-sm leading-relaxed text-graphite">
-              Face-conditioned voice research. One face maps to a distribution
-              of synthetic candidates — not an identity match, not
-              impersonation, and not a production system.
+              Face-conditioned voice research. One face suggests a range of
+              synthetic voices — not an identity match, not impersonation, and
+              not a production system.
             </p>
           </div>
 
           <div>
-            <p className="label-mono">Pages</p>
+            <p className="eyebrow">Pages</p>
             <ul className="mt-4 space-y-2">
               {pageLinks.map((link) => (
                 <li key={link.href}>
@@ -58,7 +58,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <p className="label-mono">Record</p>
+            <p className="eyebrow">Record</p>
             <ul className="mt-4 space-y-2">
               {recordLinks.map((link) => (
                 <li key={link.href}>
@@ -80,7 +80,7 @@ export function SiteFooter() {
           <p className="text-[12px] text-graphite">
             MIT code license. Model weights remain research-only.
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[1.2px] text-graphite">
+          <p className="text-[12px] text-graphite">
             Not a commercial product
           </p>
         </div>

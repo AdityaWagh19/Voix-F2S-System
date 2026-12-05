@@ -15,8 +15,8 @@ export function ComingNext({
   return (
     <section className="container-page pb-24">
       <div className="border border-hairline bg-white p-6 sm:p-8 lg:p-10">
-        <p className="label-mono">Status / in progress</p>
-        <h2 className="mt-5 text-heading font-light tracking-[-0.03em]">
+        <p className="eyebrow">Status / in progress</p>
+        <h2 className="mt-5 text-heading font-normal tracking-[-0.025em]">
           {title}
         </h2>
         <p className="mt-4 max-w-[620px] text-body leading-relaxed text-iron">

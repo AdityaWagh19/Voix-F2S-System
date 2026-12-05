@@ -35,12 +35,12 @@ export function SiteHeader() {
     <header className="relative z-40">
       <div className="border-b border-hairline bg-linen">
         <div className="container-page flex min-h-9 items-center justify-between gap-4 py-2">
-          <p className="min-w-0 flex-1 truncate font-mono text-[10px] uppercase leading-none tracking-[1.2px] text-graphite">
+          <p className="min-w-0 flex-1 truncate text-[12px] leading-none text-graphite">
             Research demo · Synthetic voices, not impersonation
           </p>
           <Link
             href="/licenses"
-            className="hidden shrink-0 font-mono text-[10px] uppercase leading-none tracking-[1.2px] text-ink underline underline-offset-4 sm:inline"
+            className="hidden shrink-0 text-[12px] font-medium leading-none text-ink underline underline-offset-4 sm:inline"
           >
             Read the limits
           </Link>
@@ -58,9 +58,9 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "relative py-1 font-mono text-[12px] uppercase leading-none tracking-[1.2px] transition-colors",
+                  "relative py-1 text-[14px] font-medium leading-none transition-colors",
                   active
-                    ? "text-ink after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:bg-ink"
+                    ? "text-ink after:absolute after:inset-x-0 after:-bottom-1.5 after:h-px after:bg-ink"
                     : "text-graphite hover:text-ink",
                 )}
               >
@@ -116,7 +116,7 @@ export function SiteHeader() {
                     <Link
                       href={link.href}
                       className={cn(
-                        "border-b border-hairline py-4 text-heading-sm font-light tracking-[-0.03em]",
+                        "border-b border-hairline py-4 text-heading-sm font-normal tracking-[-0.02em]",
                         active ? "text-ink" : "text-graphite",
                       )}
                     >
@@ -134,7 +134,7 @@ export function SiteHeader() {
                   <ArrowUpRight />
                 </Link>
               </Button>
-              <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[1.2px] text-graphite">
+              <p className="text-[12px] leading-relaxed text-graphite">
                 Synthetic voice. Not the person in the photo.
               </p>
             </div>

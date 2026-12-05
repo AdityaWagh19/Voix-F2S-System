@@ -10,7 +10,7 @@ import { Safeguards } from "@/components/overview/safeguards";
 export const metadata: Metadata = {
   title: "Face-conditioned voice research",
   description:
-    "VOIX maps a face image to a distribution of synthetic voice candidates. A research demo — not an identity match, not impersonation, and not production.",
+    "VOIX turns a face image into a small range of synthetic voices. A research demo — not an identity match, not impersonation, and not production.",
 };
 
 export default function OverviewPage() {
