@@ -15,9 +15,9 @@ export function healthWarning(code: string) {
 export function queueErrorCopy(code: string, fallback: string) {
   switch (code) {
     case "queue_full":
-      return "The local queue is full. Wait for the current run to finish, then try again.";
+      return "The synthesis queue is full. Generate reopens when a slot frees up.";
     case "rate_limited":
-      return "Too many runs were started recently. Wait a minute, then try again.";
+      return "The shared server key hit its recent-run limit. Generate reopens when the retry window ends.";
     case "service_not_ready":
       return "The service is online but not ready. Generate stays disabled until the readiness checks pass.";
     case "watermark_unavailable":

@@ -53,10 +53,12 @@ export function FaceDrop({
   value,
   limits,
   onChange,
+  disabled = false,
 }: {
   value: FaceSelection | null;
   limits: UploadLimits;
   onChange: (value: FaceSelection | null) => void;
+  disabled?: boolean;
 }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +108,7 @@ export function FaceDrop({
     },
     maxSize: Math.round(limits.max_mb * 1024 * 1024),
     multiple: false,
-    disabled: reading,
+    disabled: reading || disabled,
     onDropAccepted: (files) => {
       const file = files[0];
       if (file) void accept(file);
@@ -121,6 +123,7 @@ export function FaceDrop({
     role: "button",
     "aria-label": "Upload a face image",
     "aria-describedby": "face-upload-note",
+    "aria-disabled": disabled,
   });
 
   function remove() {
@@ -161,11 +164,23 @@ export function FaceDrop({
               you remove it.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <Button type="button" size="sm" variant="outline" onClick={open}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={open}
+                disabled={disabled}
+              >
                 <RefreshCw />
                 Replace
               </Button>
-              <Button type="button" size="sm" variant="ghost" onClick={remove}>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={remove}
+                disabled={disabled}
+              >
                 <Trash2 />
                 Remove
               </Button>
@@ -178,6 +193,8 @@ export function FaceDrop({
           className={cn(
             "flex min-h-[248px] cursor-pointer flex-col items-center justify-center border border-dashed border-stone bg-white px-5 py-10 text-center outline-none transition-colors hover:border-ink hover:bg-linen/40 focus-visible:border-electric-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
             isDragActive && "border-electric-violet bg-linen",
+            disabled &&
+              "cursor-not-allowed border-hairline opacity-50 hover:border-hairline hover:bg-white",
           )}
         >
           <span className="flex size-12 items-center justify-center border border-hairline bg-linen text-ink">

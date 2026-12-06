@@ -10,6 +10,10 @@ const API_KEY = process.env.VOIX_API_KEY;
 
 const SAFE_SEGMENT = /^[A-Za-z0-9_-]{1,128}$/;
 
+// The API accepts an 8 MB image. Leave room for the multipart envelope and the
+// short text field, but stop oversized bodies before they reach the upstream.
+const MAX_JOB_BODY_BYTES = 9 * 1024 * 1024;
+
 type RouteContext = {
   params: Promise<{ path: string[] }>;
 };
@@ -70,6 +74,17 @@ async function proxy(request: NextRequest, context: RouteContext) {
     return jsonError(405, "method_not_allowed", "Method not allowed.", {
       Allow: methods.join(", "),
     });
+  }
+
+  if (request.method === "POST") {
+    const length = Number(request.headers.get("content-length") ?? "0");
+    if (Number.isFinite(length) && length > MAX_JOB_BODY_BYTES) {
+      return jsonError(
+        413,
+        "payload_too_large",
+        "The upload is larger than this demo accepts.",
+      );
+    }
   }
 
   const target = `${API_BASE}/api/v1/${path.join("/")}${request.nextUrl.search}`;

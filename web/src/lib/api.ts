@@ -13,19 +13,38 @@ export class ApiError extends Error {
   readonly code: string;
   readonly status: number;
   readonly requestId?: string;
+  readonly retryAfter?: number;
 
   constructor(
     code: string,
     message: string,
     status: number,
     requestId?: string,
+    retryAfter?: number,
   ) {
     super(message);
     this.name = "ApiError";
     this.code = code;
     this.status = status;
     this.requestId = requestId;
+    this.retryAfter = retryAfter;
   }
+}
+
+function parseRetryAfter(value: string | null) {
+  if (!value) return undefined;
+
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) {
+    return Math.max(1, Math.ceil(seconds));
+  }
+
+  const date = Date.parse(value);
+  if (!Number.isNaN(date)) {
+    return Math.max(1, Math.ceil((date - Date.now()) / 1000));
+  }
+
+  return undefined;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -57,6 +76,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       body?.error?.message ?? `The request failed (${response.status}).`,
       response.status,
       body?.error?.request_id,
+      parseRetryAfter(response.headers.get("retry-after")),
     );
   }
 
@@ -82,6 +102,7 @@ export function createJob(input: CreateJobInput) {
   form.append("num_voices", String(input.numVoices));
   form.append("temperature", String(input.temperature));
   form.append("selection", input.selection);
+  if (input.seed != null) form.append("seed", String(input.seed));
   form.append("watermark", String(input.watermark));
   form.append("consent", "true");
   form.append("consent_version", input.consentVersion);

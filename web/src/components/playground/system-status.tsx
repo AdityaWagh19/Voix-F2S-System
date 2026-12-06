@@ -12,7 +12,7 @@ export function SystemStatus() {
   const { data, isPending, isError } = useQuery({
     queryKey: ["voix", "health"],
     queryFn: getHealth,
-    refetchInterval: 15_000,
+    refetchInterval: 12_000,
     retry: 1,
   });
 
@@ -57,7 +57,7 @@ export function SystemStatus() {
   return (
     <div className="w-full max-w-[320px] border border-hairline bg-white p-5">
       <div className="flex items-center justify-between gap-4">
-        <p className="eyebrow">Service / live</p>
+        <p className="eyebrow">Session / live</p>
         <span className="inline-flex items-center gap-1.5 text-[12px] leading-none text-graphite">
           <span
             aria-hidden
@@ -83,7 +83,11 @@ export function SystemStatus() {
           ],
           [
             "Queue",
-            data ? `${data.queue.queued} / ${data.queue.capacity}` : "—",
+            data ? `${data.queue.queued} waiting` : "—",
+          ],
+          [
+            "Free slots",
+            data ? String(data.queue.capacity) : "—",
           ],
           [
             "Watermark",
@@ -106,7 +110,8 @@ export function SystemStatus() {
         </p>
       ) : (
         <p className="mt-5 text-[12px] leading-relaxed text-graphite">
-          Jobs run on this machine. No face data is sent to a third party.
+          Jobs run on this machine. Runs share one queue and one rate-limited
+          server key.
         </p>
       )}
     </div>

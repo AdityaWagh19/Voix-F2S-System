@@ -7,16 +7,16 @@ import { Workbench } from "@/components/playground/workbench";
 export const metadata: Metadata = {
   title: "Playground",
   description:
-    "Run the real VOIX face-to-voice job API through the same-origin BFF: consent, progress, candidate metadata, and honest audio playback.",
+    "Run the real VOIX face-to-voice job API as a live session: source, line, candidate takes, consent, real waveforms, and honest rate-limit states.",
 };
 
 export default function PlaygroundPage() {
   return (
     <main>
       <PageIntro
-        label="Playground / live workbench"
+        label="Playground / live session"
         title="Hear what a face suggests."
-        description="Upload a face you have permission to use, write one line, and run the real VOIX stack on a local GPU. The workbench returns synthetic voice candidates — not a recording, not an identity match, and not an impersonation."
+        description="Upload a face you have permission to use, keep the validated line or write your own, and send one real job to the local VOIX stack. The session returns synthetic voice takes — not a recording, not an identity match, and not an impersonation."
         aside={<SystemStatus />}
       />
 

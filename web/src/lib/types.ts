@@ -143,6 +143,7 @@ export interface CreateJobInput {
   numVoices: number;
   temperature: number;
   selection: Selection;
+  seed?: number | null;
   watermark: boolean;
   consentVersion: string;
 }

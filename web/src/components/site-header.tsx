@@ -30,6 +30,7 @@ function isActive(pathname: string, href: string) {
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const onPlayground = isActive(pathname, "/playground");
 
   return (
     <header className="relative z-40">
@@ -81,12 +82,14 @@ export function SiteHeader() {
               <ArrowUpRight />
             </a>
           </Button>
-          <Button asChild size="sm">
-            <Link href="/playground">
-              Open Playground
-              <ArrowUpRight />
-            </Link>
-          </Button>
+          {onPlayground ? null : (
+            <Button asChild size="sm">
+              <Link href="/playground">
+                Open Playground
+                <ArrowUpRight />
+              </Link>
+            </Button>
+          )}
         </div>
 
         <Sheet>
@@ -128,12 +131,14 @@ export function SiteHeader() {
             </nav>
 
             <div className="mt-auto flex flex-col gap-3">
-              <Button asChild size="lg" className="w-full">
-                <Link href="/playground">
-                  Open Playground
-                  <ArrowUpRight />
-                </Link>
-              </Button>
+              {onPlayground ? null : (
+                <Button asChild size="lg" className="w-full">
+                  <Link href="/playground">
+                    Open Playground
+                    <ArrowUpRight />
+                  </Link>
+                </Button>
+              )}
               <p className="text-[12px] leading-relaxed text-graphite">
                 Synthetic voice. Not the person in the photo.
               </p>
