@@ -139,7 +139,7 @@ export function Permissions() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Scope of record
+                  Read the project scope
                   <ArrowUpRight />
                 </a>
               </Button>

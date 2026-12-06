@@ -59,7 +59,7 @@ export function CandidateFan() {
             {active === null ? (
               <>
                 <Move3d className="size-3.5" aria-hidden="true" />
-                Drag to rotate
+                Drag to rotate · Move to scan
               </>
             ) : (
               <>
@@ -87,10 +87,18 @@ export function CandidateFan() {
                 onBlur={() => setHovered(null)}
                 onClick={() => togglePinned(index)}
                 className={cn(
-                  "group bg-white p-3 text-left transition-colors duration-150 hover:bg-linen focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-violet sm:p-4",
+                  "group relative bg-white p-3 text-left transition-colors duration-150 hover:bg-linen focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-violet sm:p-4",
                   isActive ? "bg-linen" : "",
                 )}
               >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-x-0 top-0 h-0.5 transition-opacity duration-150",
+                    isActive ? "opacity-100" : "opacity-0",
+                    isPinned ? "bg-electric-violet" : "bg-electric-violet/45",
+                  )}
+                />
                 <span className="flex items-center justify-between gap-2">
                   <span
                     className={cn(
@@ -131,11 +139,11 @@ export function CandidateFan() {
             className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
-            Back to the face
+            Clear selection
           </button>
         ) : (
           <p className="text-[12px] text-graphite">
-            Hover or select a voice to morph the field
+            Hover or select a voice to trace its waveform
           </p>
         )}
       </div>

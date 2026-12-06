@@ -305,9 +305,9 @@
   }
 
   .display-xl {
-    font-size: clamp(44px, 7.2vw, 80px);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
+    font-size: clamp(36px, 5.4vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.036em;
     font-weight: 300;
     text-wrap: balance;
   }

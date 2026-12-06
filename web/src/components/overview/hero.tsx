@@ -10,18 +10,24 @@ export function Hero() {
       <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
         <div>
           <p
-            className="eyebrow reveal-up"
+            className="eyebrow reveal-up flex items-center gap-2.5"
             style={{ animationDelay: "60ms" }}
           >
+            <span
+              className="size-1.5 shrink-0 bg-electric-violet"
+              aria-hidden="true"
+            />
             Face → voice / research demo
           </p>
           <h1
-            className="display-xl reveal-up mt-6 max-w-[820px]"
+            className="display-xl reveal-up mt-8 max-w-[720px]"
             style={{ animationDelay: "120ms" }}
           >
             A face is a hint.
             <br />
-            The voice is <span className="text-electric-violet">generated</span>.
+            The voice is
+            <br />
+            <span className="text-electric-violet">generated</span>.
           </h1>
         </div>
 
@@ -30,12 +36,14 @@ export function Hero() {
           style={{ animationDelay: "200ms" }}
         >
           <p className="lead text-iron">
-            VOIX learns a limited statistical link between faces and voices,
-            then generates a small range of new voices that fit the pattern.
-            Every result is synthetic — not a recording, not an identity match,
-            and not an impersonation.
+            Faces carry a faint statistical signal about voices. VOIX studies
+            that signal, then samples a small range of new voices that fit it.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <p className="mt-5 border-t border-hairline pt-4 text-[13px] leading-relaxed text-graphite">
+            Every result is synthetic — not a recording, not an identity match,
+            not an impersonation.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild>
               <Link href="/playground">
                 Open the Playground

@@ -4,7 +4,9 @@ import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react
 
 import {
   FACE_MESH_CONTOURS,
+  FACE_MESH_OVAL,
   FACE_MESH_POINTS,
+  FACE_MESH_TESSERATION,
 } from "@/components/face-mesh-data";
 
 const INK: readonly [number, number, number] = [17, 17, 17];
@@ -61,20 +63,55 @@ function nearestDepth(x: number, y: number) {
   return depth;
 }
 
+function parsePath(path: string) {
+  const numbers = path.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  const points: Array<[number, number, number]> = [];
+
+  for (let index = 0; index + 1 < numbers.length; index += 2) {
+    const x = numbers[index];
+    const y = numbers[index + 1];
+    points.push([x, y, nearestDepth(x, y)]);
+  }
+
+  return points;
+}
+
 const CONTOURS = FACE_MESH_CONTOURS.split("M")
   .filter(Boolean)
-  .map((segment) => {
+  .map((segment) => parsePath(segment));
+const OVAL = parsePath(FACE_MESH_OVAL);
+
+type MeshSegment = {
+  from: [number, number, number];
+  to: [number, number, number];
+};
+
+// A sparse wireframe gives the point cloud depth without turning the hero into
+// a dense technical diagram.
+const TESSERATION = FACE_MESH_TESSERATION.split("M")
+  .filter(Boolean)
+  .map((segment, index): MeshSegment | null => {
+    if (hash(index * 3.7 + 4.1) < 0.36) return null;
+
     const numbers = segment.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
-    const points: Array<[number, number, number]> = [];
+    if (numbers.length < 4) return null;
 
-    for (let index = 0; index + 1 < numbers.length; index += 2) {
-      const x = numbers[index];
-      const y = numbers[index + 1];
-      points.push([x, y, nearestDepth(x, y)]);
-    }
+    const [x1, y1, x2, y2] = numbers;
 
-    return points;
-  });
+    return {
+      from: [x1, y1, nearestDepth(x1, y1)],
+      to: [x2, y2, nearestDepth(x2, y2)],
+    };
+  })
+  .filter((segment): segment is MeshSegment => segment !== null);
+
+// Only a share of the landmarks leave the face. Their resting counterparts stay
+// behind, so the face keeps its structure while the selected lane fills in.
+const TRAVELERS = FACE_MESH_POINTS.map(([x], index) => ({
+  travels: hash(index * 7.13 + 5.2) > 0.58,
+  delay: (1 - x / 200) * 0.22 + hash(index * 3.1 + 9) * 0.06,
+  bow: (hash(index * 11.7 + 3) - 0.5) * 2,
+}));
 
 function blendCandidate(lane: number): Candidate {
   const position = clamp(lane, 0, CANDIDATES.length - 1);
@@ -100,36 +137,34 @@ function waveAt(u: number, candidate: Candidate, phase: number) {
   );
 }
 
-function project(
-  x: number,
-  y: number,
-  z: number,
+function createProjector(
   yaw: number,
   pitch: number,
   centerX: number,
   centerY: number,
   scale: number,
 ) {
-  const nx = (x - 100) / 100;
-  const ny = (y - 100) / 100;
-  const nz = (z - 50) / 50;
-
   const cosYaw = Math.cos(yaw);
   const sinYaw = Math.sin(yaw);
-  const rotatedX = nx * cosYaw + nz * sinYaw;
-  const rotatedZ = -nx * sinYaw + nz * cosYaw;
-
   const cosPitch = Math.cos(pitch);
   const sinPitch = Math.sin(pitch);
-  const rotatedY = ny * cosPitch - rotatedZ * sinPitch;
-  const depthZ = ny * sinPitch + rotatedZ * cosPitch;
 
-  const perspective = 1 / (1 - depthZ * 0.16);
+  return (x: number, y: number, z: number) => {
+    const nx = (x - 100) / 100;
+    const ny = (y - 100) / 100;
+    const nz = (z - 50) / 50;
 
-  return {
-    x: centerX + rotatedX * scale * perspective,
-    y: centerY + rotatedY * scale * perspective,
-    depth: clamp((depthZ + 1) / 2, 0, 1),
+    const rotatedX = nx * cosYaw + nz * sinYaw;
+    const rotatedZ = -nx * sinYaw + nz * cosYaw;
+    const rotatedY = ny * cosPitch - rotatedZ * sinPitch;
+    const depthZ = ny * sinPitch + rotatedZ * cosPitch;
+    const perspective = 1 / (1 - depthZ * 0.16);
+
+    return {
+      x: centerX + rotatedX * scale * perspective,
+      y: centerY + rotatedY * scale * perspective,
+      depth: clamp((depthZ + 1) / 2, 0, 1),
+    };
   };
 }
 
@@ -144,10 +179,13 @@ type SceneState = {
   dragYaw: number;
   dragPitch: number;
   dragging: boolean;
+  dragDistance: number;
   lastX: number;
   lastY: number;
   pointerX: number;
   pointerY: number;
+  pointerActive: boolean;
+  scan: number;
 };
 
 function draw(
@@ -164,7 +202,7 @@ function draw(
   const targetLane = state.active ?? 1;
 
   if (delta > 0) {
-    state.morph += (targetMorph - state.morph) * (1 - Math.exp(-delta * 3.4));
+    state.morph += (targetMorph - state.morph) * (1 - Math.exp(-delta * 2.2));
     state.lane += (targetLane - state.lane) * (1 - Math.exp(-delta * 5));
     if (Math.abs(targetMorph - state.morph) < 0.001) state.morph = targetMorph;
     if (Math.abs(targetLane - state.lane) < 0.001) state.lane = targetLane;
@@ -179,8 +217,8 @@ function draw(
     state.animate && !state.dragging
       ? Math.sin(state.time * 0.29 + 1.2) * 0.045
       : 0;
-  const targetYaw = idleYaw + state.dragYaw + state.pointerX * 0.1;
-  const targetPitch = idlePitch + state.dragPitch + state.pointerY * 0.06;
+  const targetYaw = idleYaw + state.dragYaw + state.pointerX * 0.13;
+  const targetPitch = idlePitch + state.dragPitch + state.pointerY * 0.075;
 
   if (delta > 0) {
     state.yaw += (targetYaw - state.yaw) * (1 - Math.exp(-delta * 6));
@@ -204,6 +242,34 @@ function draw(
   const waveCenterY = compact ? height * 0.78 : height * 0.5;
   const laneGap = compact ? 42 : 62;
   const waveAmp = compact ? 18 : 28;
+  const scanBand = compact ? 13 : 19;
+  const projectPoint = createProjector(
+    state.yaw,
+    state.pitch,
+    faceCenterX,
+    faceCenterY,
+    faceScale,
+  );
+
+  // The scan follows the pointer when it is inside the field, then eases back
+  // into its own slow top-to-bottom sweep.
+  const pointerScan = clamp((state.pointerY + 1) / 2, 0, 1);
+  const idleScan = state.animate
+    ? (Math.sin(state.time * 0.55 - Math.PI / 2) + 1) / 2
+    : 0.5;
+  const targetScan =
+    state.animate && state.pointerActive ? pointerScan : idleScan;
+
+  if (delta > 0) {
+    state.scan +=
+      (targetScan - state.scan) *
+      (1 - Math.exp(-delta * (state.pointerActive ? 10 : 4.5)));
+  } else {
+    state.scan = targetScan;
+  }
+
+  const scanY =
+    faceCenterY + lerp(-0.68, 0.76, state.scan) * faceScale;
 
   context.save();
   context.strokeStyle = "rgba(222,219,214,0.9)";
@@ -255,27 +321,50 @@ function draw(
     context.stroke();
   }
 
-  const contourAlpha = (1 - smoothstep(clamp(state.morph * 1.2, 0, 1))) * 0.26;
+  const meshAlpha =
+    (state.active === null ? 0.06 : 0.042) +
+    (state.pointerActive ? 0.012 : 0);
+
+  context.strokeStyle = `rgba(88,88,88,${meshAlpha})`;
+  context.lineWidth = 0.5;
+  context.beginPath();
+
+  for (const segment of TESSERATION) {
+    const from = projectPoint(...segment.from);
+    const to = projectPoint(...segment.to);
+    context.moveTo(from.x, from.y);
+    context.lineTo(to.x, to.y);
+  }
+
+  context.stroke();
+
+  const contourAlpha = 0.27 - state.morph * 0.05;
 
   if (contourAlpha > 0.005) {
-    context.strokeStyle = `rgba(17,17,17,${contourAlpha})`;
-    context.lineWidth = 0.8;
-
     for (const path of CONTOURS) {
+      let distance = Number.POSITIVE_INFINITY;
+
+      for (const [x, y, z] of path) {
+        const point = projectPoint(x, y, z);
+        distance = Math.min(distance, Math.abs(point.y - scanY));
+      }
+
+      const glow =
+        Math.exp(-((distance / scanBand) ** 2)) *
+        (state.active === null ? 0.65 : 0.4);
+      const color: readonly [number, number, number] = [
+        lerp(INK[0], VIOLET[0], glow),
+        lerp(INK[1], VIOLET[1], glow),
+        lerp(INK[2], VIOLET[2], glow),
+      ];
+
+      context.strokeStyle = rgba(color, contourAlpha + glow * 0.14);
+      context.lineWidth = 0.8 + glow * 0.3;
       context.beginPath();
 
       for (let index = 0; index < path.length; index += 1) {
         const [x, y, z] = path[index];
-        const point = project(
-          x,
-          y,
-          z,
-          state.yaw,
-          state.pitch,
-          faceCenterX,
-          faceCenterY,
-          faceScale,
-        );
+        const point = projectPoint(x, y, z);
 
         if (index === 0) context.moveTo(point.x, point.y);
         else context.lineTo(point.x, point.y);
@@ -285,59 +374,46 @@ function draw(
     }
   }
 
-  const activeCandidate = blendCandidate(state.lane);
-  const activeLaneY = waveCenterY + (state.lane - 1) * laneGap;
+  // Intersecting the projected face oval keeps the scanner inside the
+  // silhouette as the face turns.
+  const projectedOval = OVAL.map(([x, y, z]) => projectPoint(x, y, z));
+  let scanLeft = Number.POSITIVE_INFINITY;
+  let scanRight = Number.NEGATIVE_INFINITY;
 
-  for (let index = 0; index < FACE_MESH_POINTS.length; index += 1) {
-    const [x, y, z] = FACE_MESH_POINTS[index];
-    const face = project(
-      x,
-      y,
-      z,
-      state.yaw,
-      state.pitch,
-      faceCenterX,
-      faceCenterY,
-      faceScale,
-    );
+  for (let index = 0; index < projectedOval.length; index += 1) {
+    const start = projectedOval[index];
+    const end = projectedOval[(index + 1) % projectedOval.length];
 
-    const delay = ((index % 24) / 24) * 0.2;
-    const local = smoothstep(
-      clamp((state.morph - delay) / (1 - delay), 0, 1),
-    );
-    const u = index / (FACE_MESH_POINTS.length - 1);
-    const targetX =
-      waveStart +
-      u * (waveEnd - waveStart) +
-      (hash(index * 3 + 1) - 0.5) * 1.6;
-    const targetY =
-      activeLaneY +
-      waveAt(u, activeCandidate, phase + state.lane * 1.7) *
-        waveAmp *
-        activeCandidate.amp +
-      (hash(index * 3 + 7) - 0.5) * 1.6;
+    if (
+      (start.y <= scanY && end.y > scanY) ||
+      (end.y <= scanY && start.y > scanY)
+    ) {
+      const amount = (scanY - start.y) / (end.y - start.y);
+      const x = lerp(start.x, end.x, amount);
+      scanLeft = Math.min(scanLeft, x);
+      scanRight = Math.max(scanRight, x);
+    }
+  }
 
-    const arc = Math.sin(Math.PI * local) * (compact ? 12 : 20);
-    const pointX =
-      lerp(face.x, targetX, local) + (hash(index * 5 + 3) - 0.5) * arc;
-    const pointY =
-      lerp(face.y, targetY, local) + (hash(index * 5 + 11) - 0.5) * arc;
+  if (scanRight > scanLeft) {
+    const scanAlpha =
+      (state.active === null ? 0.34 : 0.22) +
+      (state.pointerActive ? 0.1 : 0);
 
-    const color: readonly [number, number, number] = [
-      lerp(INK[0], VIOLET[0], local),
-      lerp(INK[1], VIOLET[1], local),
-      lerp(INK[2], VIOLET[2], local),
-    ];
-    const faceAlpha = 0.3 + face.depth * 0.65;
-    const alpha = lerp(faceAlpha, 0.9, local);
-    const radius =
-      lerp(0.65 + face.depth * 0.75, 0.95, local) *
-      (KEY_POINTS.has(index) && local < 0.2 ? 1.35 : 1);
-
-    context.fillStyle = rgba(color, alpha);
+    context.strokeStyle = rgba(VIOLET, scanAlpha);
+    context.lineWidth = 1;
     context.beginPath();
-    context.arc(pointX, pointY, radius, 0, Math.PI * 2);
-    context.fill();
+    context.moveTo(scanLeft, scanY);
+    context.lineTo(scanRight, scanY);
+    context.stroke();
+
+    context.strokeStyle = rgba(VIOLET, scanAlpha * 0.55);
+    context.beginPath();
+    context.moveTo(scanLeft, scanY - 3);
+    context.lineTo(scanLeft, scanY + 3);
+    context.moveTo(scanRight, scanY - 3);
+    context.lineTo(scanRight, scanY + 3);
+    context.stroke();
   }
 
   if (state.active !== null) {
@@ -363,6 +439,80 @@ function draw(
 
     context.stroke();
   }
+
+  const activeCandidate = blendCandidate(state.lane);
+  const activeLaneY = waveCenterY + (state.lane - 1) * laneGap;
+  const settledFade = 1 - state.morph * 0.38;
+
+  for (let index = 0; index < FACE_MESH_POINTS.length; index += 1) {
+    const [x, y, z] = FACE_MESH_POINTS[index];
+    const face = projectPoint(x, y, z);
+    const scanGlow =
+      Math.exp(-(((face.y - scanY) / scanBand) ** 2)) *
+      (state.active === null ? 0.72 : 0.45);
+
+    // Every landmark keeps its place on the face. The violet point below is a
+    // second copy that leaves for the waveform, so the face never distorts.
+    const faceAlpha = Math.min(
+      1,
+      (0.3 + face.depth * 0.62) * settledFade + scanGlow * 0.15,
+    );
+    const radius =
+      (0.65 + face.depth * 0.75) *
+      (KEY_POINTS.has(index) ? 1.35 : 1) *
+      (1 + scanGlow * 0.3 + (state.pointerActive ? 0.04 : 0));
+    const color: readonly [number, number, number] = [
+      lerp(INK[0], VIOLET[0], scanGlow),
+      lerp(INK[1], VIOLET[1], scanGlow),
+      lerp(INK[2], VIOLET[2], scanGlow),
+    ];
+
+    context.fillStyle = rgba(color, faceAlpha);
+    context.beginPath();
+    context.arc(face.x, face.y, radius, 0, Math.PI * 2);
+    context.fill();
+
+    const traveler = TRAVELERS[index];
+    if (!traveler.travels) continue;
+
+    const local = smoothstep(
+      clamp((state.morph - traveler.delay) / (1 - traveler.delay), 0, 1),
+    );
+    if (local < 0.01) continue;
+
+    const u = clamp(x / 200, 0, 1);
+    const targetX =
+      waveStart +
+      u * (waveEnd - waveStart) +
+      (hash(index * 3 + 1) - 0.5) * 1.4;
+    const targetY =
+      activeLaneY +
+      waveAt(u, activeCandidate, phase + state.lane * 1.7) *
+        waveAmp *
+        activeCandidate.amp +
+      (hash(index * 3 + 7) - 0.5) * 1.4;
+
+    const arc = Math.sin(Math.PI * local);
+    const pointX =
+      lerp(face.x, targetX, local) +
+      traveler.bow * arc * (compact ? 6 : 9);
+    const pointY =
+      lerp(face.y, targetY, local) +
+      traveler.bow * arc * (compact ? 7 : 11);
+
+    const travelColor: readonly [number, number, number] = [
+      lerp(INK[0], VIOLET[0], local),
+      lerp(INK[1], VIOLET[1], local),
+      lerp(INK[2], VIOLET[2], local),
+    ];
+    const alpha = lerp(0.3, 0.95, local);
+    const travelRadius = lerp(radius * 0.9, 1.1, local);
+
+    context.fillStyle = rgba(travelColor, alpha);
+    context.beginPath();
+    context.arc(pointX, pointY, travelRadius, 0, Math.PI * 2);
+    context.fill();
+  }
 }
 
 export function FaceVoiceField({
@@ -385,10 +535,13 @@ export function FaceVoiceField({
     dragYaw: 0,
     dragPitch: 0,
     dragging: false,
+    dragDistance: 0,
     lastX: 0,
     lastY: 0,
     pointerX: 0,
     pointerY: 0,
+    pointerActive: false,
+    scan: 0,
   });
   const sizeRef = useRef({ width: 0, height: 0 });
 
@@ -461,6 +614,8 @@ export function FaceVoiceField({
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const state = stateRef.current;
     state.dragging = true;
+    state.dragDistance = 0;
+    state.pointerActive = true;
     state.lastX = event.clientX;
     state.lastY = event.clientY;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -470,6 +625,7 @@ export function FaceVoiceField({
     const state = stateRef.current;
     const rect = event.currentTarget.getBoundingClientRect();
 
+    state.pointerActive = true;
     state.pointerX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     state.pointerY = ((event.clientY - rect.top) / rect.height) * 2 - 1;
 
@@ -479,6 +635,7 @@ export function FaceVoiceField({
     const deltaY = event.clientY - state.lastY;
     state.lastX = event.clientX;
     state.lastY = event.clientY;
+    state.dragDistance += Math.abs(deltaX) + Math.abs(deltaY);
     state.dragYaw = clamp(state.dragYaw + deltaX * 0.008, -0.9, 0.9);
     state.dragPitch = clamp(state.dragPitch - deltaY * 0.006, -0.5, 0.5);
   };
@@ -487,13 +644,24 @@ export function FaceVoiceField({
     const state = stateRef.current;
     state.dragging = false;
 
+    // A tap recenters the view; a drag leaves the chosen angle in place.
+    if (state.dragDistance < 4) {
+      state.dragYaw = 0;
+      state.dragPitch = 0;
+    }
+
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
   };
 
+  const handlePointerEnter = () => {
+    stateRef.current.pointerActive = true;
+  };
+
   const handlePointerLeave = () => {
     const state = stateRef.current;
+    state.pointerActive = false;
     state.pointerX = 0;
     state.pointerY = 0;
   };
@@ -504,6 +672,7 @@ export function FaceVoiceField({
       aria-hidden="true"
       className="h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
       onPointerDown={handlePointerDown}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}

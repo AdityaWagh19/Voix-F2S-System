@@ -8,7 +8,7 @@ import { PageIntro } from "@/components/page-intro";
 export const metadata: Metadata = {
   title: "Licenses and scope",
   description:
-    "VOIX code is MIT-licensed. Trained weights and face-derived features remain research-only and VoxCeleb2/InsightFace-derived. Public or commercial use is blocked pending review and consent.",
+    "VOIX code is MIT-licensed. Trained weights and face-derived features remain research-only and VoxCeleb2/InsightFace-derived. Public and commercial use stays blocked until every layer is cleared.",
 };
 
 export default function LicensesPage() {
@@ -17,7 +17,7 @@ export default function LicensesPage() {
       <PageIntro
         label="Licenses / scope"
         title="Open code. Restricted weights."
-        description="The code is MIT-licensed. The trained checkpoints and face-derived features keep their upstream restrictions, so public or commercial use is blocked."
+        description="The code is open under MIT. The trained checkpoints, face-derived features, and upstream models carry their own conditions, so public and commercial use stays blocked until every layer is cleared."
       />
 
       <LicenseSummary />

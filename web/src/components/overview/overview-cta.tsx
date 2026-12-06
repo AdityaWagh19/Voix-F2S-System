@@ -7,7 +7,7 @@ const facts = [
   ["Input", "1 face image"],
   ["Output", "1–10 synthetic voices"],
   ["Audio", "24 kHz mono WAV"],
-  ["Compute", "CUDA, with CPU fallback"],
+  ["Runs on", "CUDA or CPU"],
   ["Weights", "Research-only"],
 ];
 
@@ -42,8 +42,8 @@ export function OverviewCta() {
               Then read the limits.
             </h2>
             <p className="mt-6 max-w-[540px] text-body leading-relaxed text-iron">
-              Use an image you have permission to use. Listen to the candidates,
-              inspect the details, and share responsibly.
+              Start with a face you have permission to use. Listen closely,
+              check the evidence, and share what you learn.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <Button asChild size="lg">

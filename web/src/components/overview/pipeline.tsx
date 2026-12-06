@@ -18,25 +18,25 @@ const steps = [
   {
     icon: ScanFace,
     title: "Read the face",
-    body: "Measure facial geometry and appearance. No identity recognition.",
+    body: "Measure facial geometry and appearance — never identity.",
     tag: "468 landmarks",
   },
   {
     icon: AudioWaveform,
     title: "Estimate a voice profile",
-    body: "Map those measurements to a general voice-identity embedding.",
+    body: "Translate those measurements into a broad voice profile.",
     tag: "192-D profile",
   },
   {
     icon: Shuffle,
     title: "Sample candidates",
-    body: "Draw a small set of related but distinct voice profiles.",
+    body: "Sample a few related voices, each slightly different.",
     tag: "CVAE sampler",
   },
   {
     icon: Volume2,
     title: "Generate speech",
-    body: "Render each profile and your text as 24 kHz audio.",
+    body: "Turn each profile and your text into 24 kHz speech.",
     tag: "StyleTTS2",
   },
 ];
@@ -55,7 +55,7 @@ export function Pipeline() {
         }
         description={
           <p className="lead text-iron">
-            Four frozen models. One sampling step. No identity lookup at any
+            Four fixed models. One sampling step. No identity lookup at any
             stage.
           </p>
         }
@@ -95,8 +95,8 @@ export function Pipeline() {
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[12px] leading-relaxed text-graphite">
-          Serving checkpoints stay frozen. Only the candidate sampler varies per
-          request.
+          The models stay fixed. Only the sampling step changes between
+          requests.
         </p>
         <a
           href="https://github.com/AdityaWagh19/Voix-F2S-System/blob/main/docs/ARCHITECTURE.md"
@@ -122,10 +122,12 @@ export function Pipeline() {
             <p>
               FaceFeatureV2 fuses MediaPipe FaceMesh landmarks, ArcFace geometry,
               and a soft demographic prior into a 560-D face representation.
-              CFVN maps that vector to a 192-D voice-identity embedding. The
-              CVAE samples a 128-D latent and decodes it into candidate speaker
-              embeddings. A frozen style adapter conditions StyleTTS2, which
-              renders 24 kHz mono audio.
+              CFVN maps that vector to a 192-D voice-identity embedding.
+            </p>
+            <p className="mt-3">
+              The CVAE samples a 128-D latent and decodes it into candidate
+              speaker embeddings. A frozen style adapter conditions StyleTTS2,
+              which renders 24 kHz mono audio.
             </p>
             <p className="mt-3">
               The CVAE is the only per-request sampling stage. All serving

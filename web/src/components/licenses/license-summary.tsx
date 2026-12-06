@@ -20,7 +20,7 @@ const layers = [
     index: "03",
     label: "Output",
     title: "Synthetic.",
-    body: "Generated audio is a new voice, not the person in the image. Public use requires disclosure and consent.",
+    body: "Generated audio is a new voice, not the person in the image. Public use requires disclosure and consent from the person shown.",
   },
 ];
 
