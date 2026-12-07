@@ -22,9 +22,11 @@ import { Label } from "@/components/ui/label";
 import { SessionStat } from "@/components/playground/session-card";
 import { healthWarning, queueErrorCopy } from "@/components/playground/copy";
 import {
-  ApiError,
-} from "@/lib/api";
-import type { Health, JobStatus } from "@/lib/types";
+  VoiceField,
+  type VoiceFieldMood,
+} from "@/components/playground/voice-field";
+import { ApiError } from "@/lib/api";
+import type { Health, JobStatus, Selection } from "@/lib/types";
 import { humanizeCode } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -97,7 +99,10 @@ function ReadinessNote({
 
 export function SessionTransport({
   numVoices,
+  temperature,
+  selection,
   estimatedSeconds,
+  progress,
   seedFixed,
   seedValue,
   consent,
@@ -117,7 +122,10 @@ export function SessionTransport({
   discarding,
 }: {
   numVoices: number;
+  temperature: number;
+  selection: Selection;
   estimatedSeconds: number;
+  progress: number;
   seedFixed: boolean;
   seedValue: string;
   consent: boolean;
@@ -144,6 +152,16 @@ export function SessionTransport({
     : canGenerate
       ? "Ready"
       : "Idle";
+  const fieldMood: VoiceFieldMood =
+    submitting || active
+      ? "running"
+      : jobStatus === "succeeded"
+        ? "done"
+        : jobStatus === "failed"
+          ? "failed"
+          : canGenerate
+            ? "ready"
+            : "idle";
 
   const buttonLabel = submitting
     ? "Starting the run…"
@@ -165,8 +183,9 @@ export function SessionTransport({
 
   return (
     <section
+      id="stage-session"
       aria-labelledby="transport-title"
-      className="mt-5 border border-ink bg-white"
+      className="mt-5 scroll-mt-8 border border-ink bg-white"
     >
       <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 p-5 sm:p-6">
@@ -305,46 +324,59 @@ export function SessionTransport({
           </p>
         </div>
 
-        <div className="flex flex-col justify-between border-t border-hairline bg-linen/45 p-5 sm:p-6 lg:border-l lg:border-t-0">
-          <div>
-            <p className="eyebrow">Run</p>
-            <p className="mt-3 text-body-sm leading-relaxed text-iron">
-              One async job at a time. The browser waits for the real queue and
-              plays only the WAV files the API returns.
-            </p>
+        <div className="border-t border-hairline bg-linen/45 lg:border-l lg:border-t-0">
+          <VoiceField
+            takes={numVoices}
+            temperature={temperature}
+            selection={selection}
+            mood={fieldMood}
+            progress={progress}
+            wide={false}
+            title="Session field"
+            className="h-[224px] border-b border-hairline sm:h-[248px]"
+          />
 
-            <Button
-              type="submit"
-              size="lg"
-              className="mt-5 w-full"
-              disabled={!canGenerate}
-              aria-describedby={gateId}
-            >
-              {submitting || active ? (
-                <Loader2 className="animate-spin" />
-              ) : hold ? (
-                <Timer />
-              ) : (
-                <AudioLines />
-              )}
-              {buttonLabel}
-            </Button>
+          <div className="p-5 sm:p-6">
+            <div>
+              <p className="eyebrow">Run</p>
+              <p className="mt-3 text-body-sm leading-relaxed text-iron">
+                One async job at a time. The field is a live sketch of the
+                selected direction, not audio.
+              </p>
 
-            <p className="mt-3 text-[10px] leading-relaxed text-graphite">
-              Runs share a rate-limited server key. If the limit is hit, the
-              button shows the server&apos;s retry window. No automatic retry.
-            </p>
-          </div>
+              <Button
+                type="submit"
+                size="lg"
+                className="mt-5 w-full"
+                disabled={!canGenerate}
+                aria-describedby={gateId}
+              >
+                {submitting || active ? (
+                  <Loader2 className="animate-spin" />
+                ) : hold ? (
+                  <Timer />
+                ) : (
+                  <AudioLines />
+                )}
+                {buttonLabel}
+              </Button>
 
-          <div className="mt-6 space-y-3 border-t border-hairline pt-4 text-[11px] leading-relaxed text-graphite">
-            <p className="flex items-start gap-2">
-              <LockKeyhole className="mt-0.5 size-3.5 shrink-0" />
-              The API key stays on this server. The browser never sees it.
-            </p>
-            <p className="flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
-              Audio expires after one hour. Discard a run when you are done.
-            </p>
+              <p className="mt-3 text-[10px] leading-relaxed text-graphite">
+                Runs share a rate-limited server key. If the limit is hit, the
+                button shows the server&apos;s retry window. No automatic retry.
+              </p>
+            </div>
+
+            <div className="mt-6 space-y-3 border-t border-hairline pt-4 text-[11px] leading-relaxed text-graphite">
+              <p className="flex items-start gap-2">
+                <LockKeyhole className="mt-0.5 size-3.5 shrink-0" />
+                The API key stays on this server. The browser never sees it.
+              </p>
+              <p className="flex items-start gap-2">
+                <ShieldCheck className="mt-0.5 size-3.5 shrink-0" />
+                Audio expires after one hour. Discard a run when you are done.
+              </p>
+            </div>
           </div>
         </div>
       </div>

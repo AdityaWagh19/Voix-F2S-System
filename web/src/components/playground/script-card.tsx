@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Eraser } from "lucide-react";
 
+import { LineSignal } from "@/components/playground/line-signal";
 import { DeskCard } from "@/components/playground/session-card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -44,6 +45,7 @@ export function ScriptCard({
 
   return (
     <DeskCard
+      id="stage-line"
       index="02"
       title="Line"
       note={`${text.length} / ${maxChars}`}
@@ -102,6 +104,8 @@ export function ScriptCard({
           className="mt-2 min-h-[190px] resize-y text-[17px] leading-relaxed sm:min-h-[218px]"
         />
       </div>
+
+      <LineSignal text={text} maxChars={maxChars} />
 
       <div
         id="script-note"

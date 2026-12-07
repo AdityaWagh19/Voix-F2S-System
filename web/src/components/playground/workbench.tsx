@@ -15,6 +15,7 @@ import { type FaceSelection } from "@/components/playground/face-drop";
 import { ScriptCard } from "@/components/playground/script-card";
 import { SessionTransport } from "@/components/playground/session-transport";
 import { SourceCard } from "@/components/playground/source-card";
+import { StageRail } from "@/components/playground/stage-rail";
 import { TakeRoom } from "@/components/playground/take-room";
 import {
   type PresetKey,
@@ -420,6 +421,10 @@ function WorkbenchForm({
     : 0;
   const queueFull = Boolean(health && health.queue.capacity <= 0);
   const estimatedSeconds = estimateSeconds(text);
+  const jobProgress =
+    job?.progress.total && job.progress.current !== null
+      ? clamp(job.progress.current / job.progress.total, 0, 1)
+      : 0;
 
   const canGenerate = Boolean(
     face &&
@@ -521,6 +526,14 @@ function WorkbenchForm({
 
   return (
     <div>
+      <StageRail
+        sourceReady={Boolean(face)}
+        lineReady={Boolean(text.trim())}
+        voiceReady
+        sessionReady={consent || Boolean(jobId)}
+        takesReady={jobStatus === "succeeded"}
+      />
+
       <form
         id="session-setup"
         onSubmit={(event) => {
@@ -570,7 +583,10 @@ function WorkbenchForm({
 
         <SessionTransport
           numVoices={numVoices}
+          temperature={temperature}
+          selection={selection}
           estimatedSeconds={estimatedSeconds}
+          progress={jobProgress}
           seedFixed={seedFixed}
           seedValue={seedValue}
           consent={consent}

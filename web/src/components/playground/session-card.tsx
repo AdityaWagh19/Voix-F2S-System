@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export function DeskCard({
+  id,
   index,
   title,
   note,
@@ -9,6 +10,7 @@ export function DeskCard({
   className,
   bodyClassName,
 }: {
+  id?: string;
   index: string;
   title: string;
   note?: React.ReactNode;
@@ -19,8 +21,9 @@ export function DeskCard({
 }) {
   return (
     <section
+      id={id}
       className={cn(
-        "flex min-w-0 flex-col border border-hairline bg-white",
+        "flex min-w-0 scroll-mt-8 flex-col border border-hairline bg-white",
         className,
       )}
     >

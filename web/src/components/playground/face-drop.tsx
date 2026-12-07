@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { useDropzone, type FileRejection } from "react-dropzone";
-import { ImagePlus, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import type { UploadLimits } from "@/lib/types";
@@ -63,6 +69,10 @@ export function FaceDrop({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0, active: false });
+  const reduce = useReducedMotion();
+  const dotPatternId = useId();
+  const meshPatternId = useId();
 
   const maxMb = Number.isInteger(limits.max_mb)
     ? limits.max_mb.toFixed(0)
@@ -130,6 +140,16 @@ export function FaceDrop({
     setPreviewUrl(null);
     setError(null);
     onChange(null);
+    setTilt({ x: 0, y: 0, active: false });
+  }
+
+  function tiltPreview(event: ReactPointerEvent<HTMLDivElement>) {
+    if (reduce) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ x: -y * 9, y: x * 12, active: true });
   }
 
   return (
@@ -138,17 +158,61 @@ export function FaceDrop({
 
       {value && previewUrl ? (
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <div className="relative w-full shrink-0 overflow-hidden border border-hairline bg-linen sm:w-[176px]">
-            {/* A blob URL cannot go through the Next image optimizer. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={previewUrl}
-              alt="Selected face preview"
-              className="aspect-square w-full object-cover"
-            />
-            <span className="absolute bottom-2 left-2 border border-hairline bg-white px-2 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.06em] text-graphite">
-              Preview
-            </span>
+          <div
+            className="relative w-full shrink-0 select-none [perspective:720px] sm:w-[176px]"
+            onPointerMove={tiltPreview}
+            onPointerLeave={() => setTilt({ x: 0, y: 0, active: false })}
+          >
+            <div
+              className="relative overflow-hidden border border-hairline bg-linen transition-transform duration-200 ease-editorial will-change-transform [transform-style:preserve-3d]"
+              style={{
+                transform:
+                  tilt.active && !reduce
+                    ? `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`
+                    : "rotateX(0deg) rotateY(0deg)",
+              }}
+            >
+              {/* A blob URL cannot go through the Next image optimizer. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={previewUrl}
+                alt="Selected face preview"
+                draggable={false}
+                className="aspect-square w-full object-cover"
+              />
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 size-full text-electric-violet opacity-[0.18]"
+              >
+                <defs>
+                  <pattern
+                    id={dotPatternId}
+                    width="9"
+                    height="9"
+                    patternUnits="userSpaceOnUse"
+                  >
+                    <circle cx="1" cy="1" r="0.7" fill="currentColor" />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill={`url(#${dotPatternId})`} />
+              </svg>
+              <span
+                aria-hidden="true"
+                className="scan-line pointer-events-none absolute inset-x-0 top-0 h-px bg-electric-violet/70"
+              />
+              <span
+                className="absolute bottom-2 left-2 border border-hairline bg-white px-2 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.06em] text-graphite"
+                style={{ transform: "translateZ(16px)" }}
+              >
+                Preview
+              </span>
+              <span
+                className="absolute right-2 top-2 border border-electric-violet/30 bg-white px-1.5 py-1 text-[9px] font-medium uppercase leading-none tracking-[0.06em] text-electric-violet"
+                style={{ transform: "translateZ(12px)" }}
+              >
+                3D
+              </span>
+            </div>
           </div>
 
           <div className="min-w-0 flex-1">
@@ -191,19 +255,101 @@ export function FaceDrop({
         <div
           {...rootProps}
           className={cn(
-            "flex min-h-[248px] cursor-pointer flex-col items-center justify-center border border-dashed border-stone bg-white px-5 py-10 text-center outline-none transition-colors hover:border-ink hover:bg-linen/40 focus-visible:border-electric-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
+            "group flex min-h-[248px] cursor-pointer flex-col items-center justify-center border border-dashed border-stone bg-white px-5 py-10 text-center outline-none transition-colors hover:border-ink hover:bg-linen/40 focus-visible:border-electric-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
             isDragActive && "border-electric-violet bg-linen",
             disabled &&
               "cursor-not-allowed border-hairline opacity-50 hover:border-hairline hover:bg-white",
           )}
         >
-          <span className="flex size-12 items-center justify-center border border-hairline bg-linen text-ink">
+          <span
+            aria-hidden="true"
+            className="relative mb-5 block h-[84px] w-[132px] select-none [perspective:520px]"
+          >
+            <span className="absolute inset-0 translate-x-2 translate-y-2 border border-hairline bg-linen" />
+            <span className="absolute inset-0 translate-x-1 translate-y-1 border border-electric-violet/30 bg-white" />
+            <svg
+              viewBox="0 0 132 84"
+              className="relative size-full border border-hairline bg-white text-ink transition-transform duration-500 ease-editorial [transform-style:preserve-3d] group-hover:[transform:rotateX(13deg)_rotateY(-13deg)] group-focus-visible:[transform:rotateX(13deg)_rotateY(-13deg)]"
+            >
+              <defs>
+                <pattern
+                  id={meshPatternId}
+                  width="8"
+                  height="8"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <circle cx="1" cy="1" r="0.55" fill="currentColor" />
+                </pattern>
+              </defs>
+              <rect
+                width="132"
+                height="84"
+                fill={`url(#${meshPatternId})`}
+                opacity="0.1"
+              />
+              <g fill="none" stroke="currentColor">
+                <ellipse
+                  cx="66"
+                  cy="42"
+                  rx="24"
+                  ry="29"
+                  strokeOpacity="0.32"
+                  strokeWidth="0.8"
+                />
+                <ellipse
+                  cx="66"
+                  cy="42"
+                  rx="17"
+                  ry="29"
+                  strokeOpacity="0.14"
+                  strokeWidth="0.6"
+                />
+                <path
+                  d="M42 42 H90 M66 13 V71"
+                  strokeOpacity="0.1"
+                  strokeWidth="0.6"
+                  strokeDasharray="2 4"
+                />
+                <path
+                  d="M46 58 C52 70 80 70 86 58"
+                  strokeOpacity="0.18"
+                  strokeWidth="0.7"
+                />
+              </g>
+              <g fill="currentColor">
+                <circle cx="56" cy="38" r="1.4" opacity="0.55" />
+                <circle cx="76" cy="38" r="1.4" opacity="0.55" />
+                <circle cx="66" cy="47" r="1" opacity="0.35" />
+                <circle cx="66" cy="59" r="1.2" opacity="0.4" />
+              </g>
+              <g
+                fill="none"
+                stroke="currentColor"
+                strokeOpacity="0.35"
+                strokeWidth="0.7"
+              >
+                <path d="M8 14 V8 H14 M118 8 H124 V14 M8 70 V76 H14 M118 76 H124 V70" />
+              </g>
+              <g
+                fill="currentColor"
+                fontFamily="inherit"
+                fontSize="4.5"
+                fontWeight="500"
+                letterSpacing="0.7"
+                opacity="0.55"
+              >
+                <text x="10" y="11">FACE / MESH</text>
+                <text x="112" y="11" textAnchor="end">3D</text>
+              </g>
+            </svg>
+            <span className="scan-line pointer-events-none absolute inset-x-1 top-3 h-px bg-electric-violet/60" />
             {reading ? (
-              <Loader2 className="size-5 animate-spin" />
-            ) : (
-              <ImagePlus className="size-5" />
-            )}
+              <span className="absolute inset-0 flex items-center justify-center bg-white/70">
+                <Loader2 className="size-4 animate-spin text-electric-violet" />
+              </span>
+            ) : null}
           </span>
+
           <p className="mt-5 text-subheading">
             {reading ? "Checking the image…" : "Drop a face image"}
           </p>

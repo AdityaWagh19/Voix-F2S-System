@@ -16,6 +16,7 @@ import {
   useObjectUrl,
   useWaveform,
 } from "@/components/playground/waveform";
+import { VoiceField } from "@/components/playground/voice-field";
 import {
   Alert,
   AlertDescription,
@@ -110,6 +111,14 @@ export function TakeRoom({
   const progress = duration > 0 ? Math.min(1, currentTime / duration) : 0;
   const compareReady =
     pinnedA !== null && pinnedB !== null && pinnedA !== pinnedB;
+
+  function audioProgress() {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) {
+      return progress;
+    }
+    return Math.min(1, Math.max(0, audio.currentTime / audio.duration));
+  }
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
@@ -215,7 +224,7 @@ export function TakeRoom({
   const currentLabel = takeLabel(active.index);
 
   return (
-    <section aria-labelledby="take-room-title">
+    <section id="take-room" aria-labelledby="take-room-title" className="scroll-mt-8">
       <audio
         ref={audioRef}
         src={audioSource.url ?? undefined}
@@ -311,6 +320,43 @@ export function TakeRoom({
             </AlertDescription>
           </Alert>
         ) : null}
+      </div>
+
+      <VoiceField
+        takes={candidates.length}
+        temperature={job.request.temperature}
+        selection={
+          job.request.selection === "diverse" ? "diverse" : "independent"
+        }
+        mood={
+          audioFailed
+            ? "failed"
+            : waveform.status === "ready"
+              ? "done"
+              : waveform.status === "error"
+                ? "ready"
+                : "loading"
+        }
+        progress={progress}
+        peaks={waveform.data?.peaks}
+        getProgress={audioProgress}
+        live={playing}
+        wide
+        title="Take field"
+        className="mt-6 h-[240px] border border-hairline sm:h-[260px]"
+      />
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase leading-relaxed tracking-[0.06em] text-graphite">
+        <p>
+          {waveform.status === "ready"
+            ? playing
+              ? "Real WAV amplitude is driving the field."
+              : "The field holds the real WAV amplitude at the playhead."
+            : waveform.status === "error"
+              ? "The field is silent because the WAV could not be read."
+              : "Reading the WAV to draw the field…"}
+        </p>
+        <p className="text-smoke">Drag to orbit · use ↺ to reset</p>
       </div>
 
       <div className="mt-6 border border-hairline bg-white">
@@ -423,6 +469,7 @@ export function TakeRoom({
                   label={currentLabel}
                   onSeek={seekActive}
                   height={92}
+                  duration={duration}
                 />
               ) : (
                 <WaveformPlaceholder
@@ -575,11 +622,18 @@ function TakeRow({
 
   return (
     <li
+      aria-current={active ? "true" : undefined}
       className={cn(
-        "grid gap-3 px-5 py-4 transition-colors sm:px-6 md:grid-cols-[190px_minmax(0,1fr)_auto] md:items-center md:gap-5",
+        "relative grid gap-3 px-5 py-4 transition-colors sm:px-6 md:grid-cols-[190px_minmax(0,1fr)_auto] md:items-center md:gap-5",
         active && "bg-linen/55",
       )}
     >
+      {active ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-0 left-0 w-[2px] bg-electric-violet"
+        />
+      ) : null}
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -635,6 +689,7 @@ function TakeRow({
             label={label}
             onSeek={onSeek}
             height={38}
+            duration={duration}
           />
         ) : (
           <WaveformPlaceholder

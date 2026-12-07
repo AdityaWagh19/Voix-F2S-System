@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { PageIntro } from "@/components/page-intro";
+import { FieldBackdrop } from "@/components/playground/field-backdrop";
 import { SystemStatus } from "@/components/playground/system-status";
 import { Workbench } from "@/components/playground/workbench";
 
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
 
 export default function PlaygroundPage() {
   return (
-    <main>
+    <main className="relative isolate">
+      <FieldBackdrop />
+
       <PageIntro
         label="Playground / live session"
         title="Hear what a face suggests."

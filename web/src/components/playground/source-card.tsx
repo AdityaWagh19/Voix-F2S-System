@@ -17,6 +17,7 @@ export function SourceCard({
 }) {
   return (
     <DeskCard
+      id="stage-source"
       index="01"
       title="Source"
       note={face ? `${face.width} × ${face.height} px` : "one still image"}

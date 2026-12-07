@@ -3,6 +3,7 @@
 import { RotateCcw } from "lucide-react";
 
 import { DeskCard } from "@/components/playground/session-card";
+import { PresetGlyph } from "@/components/playground/preset-glyph";
 import {
   Accordion,
   AccordionContent,
@@ -93,6 +94,7 @@ export function VoiceSetCard({
 
   return (
     <DeskCard
+      id="stage-voice"
       index="03"
       title="Voice set"
       note={
@@ -157,34 +159,25 @@ export function VoiceSetCard({
                 ) : null}
               </div>
 
-              <div className="mt-5 flex items-end justify-between gap-4">
+              <div className="mt-5 flex items-end justify-between gap-3">
                 <span
                   className={cn(
-                    "text-[10px] uppercase leading-relaxed tracking-[0.06em]",
+                    "min-w-0 text-[10px] uppercase leading-relaxed tracking-[0.06em]",
                     selected ? "text-white/65" : "text-graphite",
                   )}
                 >
                   {preset.detail}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="flex items-end gap-[3px]"
-                >
-                  {Array.from({ length: preset.values.num_voices }).map(
-                    (_, index) => (
-                      <span
-                        key={index}
-                        className={cn(
-                          "w-[3px]",
-                          selected ? "bg-white/75" : "bg-electric-violet/75",
-                        )}
-                        style={{
-                          height: `${8 + ((index * 7) % 13)}px`,
-                        }}
-                      />
-                    ),
+                <PresetGlyph
+                  takes={preset.values.num_voices}
+                  temperature={preset.values.temperature}
+                  selection={preset.values.selection}
+                  active={selected}
+                  className={cn(
+                    "h-12 w-20 shrink-0 transition-colors",
+                    selected ? "text-white/75" : "text-electric-violet",
                   )}
-                </span>
+                />
               </div>
             </button>
           );

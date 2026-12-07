@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { formatSeconds } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const PEAK_COUNT = 168;
@@ -285,6 +286,7 @@ export function WaveformSeeker({
   label,
   onSeek,
   height = 64,
+  duration = 0,
   className,
 }: {
   peaks: number[];
@@ -292,18 +294,29 @@ export function WaveformSeeker({
   label: string;
   onSeek: (progress: number) => void;
   height?: number;
+  duration?: number;
   className?: string;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  const [hover, setHover] = useState<number | null>(null);
+
+  function ratioAt(clientX: number) {
+    const frame = frameRef.current;
+    if (!frame) return null;
+    const rect = frame.getBoundingClientRect();
+    if (rect.width <= 0) return null;
+    return clamp((clientX - rect.left) / rect.width, 0, 1);
+  }
 
   function seekAt(clientX: number) {
-    const frame = frameRef.current;
-    if (!frame) return;
-    const rect = frame.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    onSeek(clamp((clientX - rect.left) / rect.width, 0, 1));
+    const ratio = ratioAt(clientX);
+    if (ratio !== null) onSeek(ratio);
   }
+
+  const current = clamp(progress, 0, 1);
+  const preview = duration > 0 ? hover : null;
+  const showPreview = preview !== null && height >= 60;
 
   return (
     <div
@@ -313,8 +326,12 @@ export function WaveformSeeker({
       aria-label={`Seek ${label}`}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round(clamp(progress, 0, 1) * 100)}
-      aria-valuetext={`${Math.round(clamp(progress, 0, 1) * 100)} percent`}
+      aria-valuenow={Math.round(current * 100)}
+      aria-valuetext={
+        duration > 0
+          ? `${formatSeconds(current * duration)} of ${formatSeconds(duration)}`
+          : `${Math.round(current * 100)} percent`
+      }
       className={cn(
         "relative cursor-crosshair touch-none select-none rounded-[2px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
         className,
@@ -326,11 +343,15 @@ export function WaveformSeeker({
         } catch {
           // Synthetic pointer events do not always have a capturable pointer.
         }
+        const ratio = ratioAt(event.clientX);
+        setHover(ratio);
         seekAt(event.clientX);
       }}
       onPointerMove={(event) => {
+        setHover(ratioAt(event.clientX));
         if (dragging.current) seekAt(event.clientX);
       }}
+      onPointerLeave={() => setHover(null)}
       onPointerUp={(event) => {
         dragging.current = false;
         try {
@@ -343,9 +364,9 @@ export function WaveformSeeker({
       }}
       onPointerCancel={() => {
         dragging.current = false;
+        setHover(null);
       }}
       onKeyDown={(event) => {
-        const current = clamp(progress, 0, 1);
         const step = event.shiftKey ? 0.1 : 0.02;
 
         if (event.key === "ArrowLeft") {
@@ -363,13 +384,40 @@ export function WaveformSeeker({
         }
       }}
     >
-      <WaveformCanvas peaks={peaks} progress={progress} height={height} />
-      {progress > 0 ? (
+      <WaveformCanvas peaks={peaks} progress={current} height={height} />
+      {preview !== null ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-px bg-electric-violet"
-          style={{ left: `${clamp(progress, 0, 1) * 100}%` }}
+          className="pointer-events-none absolute inset-y-0 w-px bg-ink/30"
+          style={{ left: `${preview * 100}%` }}
         />
+      ) : null}
+      {showPreview && preview !== null ? (
+        <span
+          aria-hidden="true"
+          className="tabular pointer-events-none absolute z-10 border border-hairline bg-white px-1.5 py-0.5 text-[10px] leading-none text-ink"
+          style={{
+            left: `clamp(30px, ${preview * 100}%, calc(100% - 30px))`,
+            top: -22,
+            transform: "translateX(-50%)",
+          }}
+        >
+          {formatSeconds(preview * duration)}
+        </span>
+      ) : null}
+      {current > 0 ? (
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 w-px bg-electric-violet"
+            style={{ left: `${current * 100}%` }}
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-1 size-1.5 -translate-x-1/2 rotate-45 bg-electric-violet"
+            style={{ left: `${current * 100}%` }}
+          />
+        </>
       ) : null}
     </div>
   );
