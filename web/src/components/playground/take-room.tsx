@@ -7,9 +7,11 @@ import {
   Pause,
   Play,
   Repeat2,
+  RotateCcw,
   Trash2,
 } from "lucide-react";
 
+import { resultNotes } from "@/components/playground/copy";
 import {
   WaveformPlaceholder,
   WaveformSeeker,
@@ -22,17 +24,9 @@ import {
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert";
-import { resultNote } from "@/components/playground/copy";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { audioUrl } from "@/lib/api";
-import {
-  formatDecimal,
-  formatDuration,
-  formatHz,
-  formatSeconds,
-  humanizeCode,
-} from "@/lib/format";
+import { formatSeconds } from "@/lib/format";
 import type { Candidate, Job } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -47,39 +41,17 @@ function candidateDuration(job: Job, index: number) {
   );
 }
 
-function watermarkState(candidates: Candidate[]) {
-  const marked = candidates.filter((candidate) => candidate.is_watermarked).length;
-  if (marked === candidates.length) return "On";
-  if (marked === 0) return "Off";
-  return "Partial";
-}
-
-function TakeMetric({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
-  return (
-    <div>
-      <dt className="text-[9px] font-medium uppercase tracking-[0.08em] text-graphite">
-        {label}
-      </dt>
-      <dd className="tabular mt-1 text-[12px] text-ink">{value}</dd>
-    </div>
-  );
-}
-
 export function TakeRoom({
   job,
   script,
-  onDiscard,
+  onAnother,
+  onStartOver,
   discarding,
 }: {
   job: Job;
   script: string;
-  onDiscard: () => void;
+  onAnother: () => void;
+  onStartOver: () => void;
   discarding: boolean;
 }) {
   const candidates = job.result?.candidates ?? [];
@@ -212,19 +184,19 @@ export function TakeRoom({
   const result = job.result;
   if (!result || !active) return null;
 
-  const noteCodes = Array.from(
-    new Set([
-      ...(result.fallback ? [result.fallback] : []),
-      ...result.warnings,
-    ]),
-  ).filter((code) => !(code === "cpu_fallback" && result.fallback));
-
-  const watermarked = watermarkState(candidates);
-  const neural = active.backend === "neural";
+  const notes = resultNotes([
+    ...(result.fallback ? [result.fallback] : []),
+    ...result.warnings,
+  ]);
   const currentLabel = takeLabel(active.index);
+  const compare = candidates.length > 1;
 
   return (
-    <section id="take-room" aria-labelledby="take-room-title" className="scroll-mt-8">
+    <section
+      id="take-room"
+      aria-labelledby="take-room-title"
+      className="scroll-mt-8"
+    >
       <audio
         ref={audioRef}
         src={audioSource.url ?? undefined}
@@ -251,7 +223,9 @@ export function TakeRoom({
           setAudioError(false);
         }}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onTimeUpdate={(event) =>
+          setCurrentTime(event.currentTarget.currentTime)
+        }
         onEnded={() => {
           if (!loop) setPlaying(false);
         }}
@@ -265,56 +239,48 @@ export function TakeRoom({
       <div className="border-b border-hairline pb-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="eyebrow">04 / Take room</p>
+            <p className="eyebrow">Your takes</p>
             <h2
               id="take-room-title"
               ref={headingRef}
               tabIndex={-1}
-              className="mt-3 text-heading outline-none"
+              className="display-md mt-4 outline-none"
             >
-              Listen to the takes.
+              Listen to your takes.
             </h2>
-            <p className="mt-2 max-w-[580px] text-body-sm leading-relaxed text-graphite">
-              Each file is a real 24 kHz WAV from this job. One take plays at a
-              time; pin two to audition them as A and B.
+            <p className="mt-3 max-w-[560px] text-body leading-relaxed text-iron">
+              {candidates.length === 1
+                ? "This is a new synthetic voice from the face and line you chose."
+                : "Each take is a new synthetic voice from the same face and line. Listen to all of them before you choose one."}
             </p>
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
-            <TakeMetric label="Run" value={job.job_id.slice(0, 8)} />
-            <TakeMetric label="Takes" value={candidates.length} />
-            <TakeMetric
-              label="Device"
-              value={result.execution_device.toUpperCase()}
-            />
-            <TakeMetric
-              label="Latency"
-              value={formatDuration(result.latency_seconds)}
-            />
-            <TakeMetric
-              label="Seed"
-              value={job.request.seed ?? "—"}
-            />
-            <TakeMetric label="Watermark" value={watermarked} />
-          </dl>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] uppercase tracking-[0.06em] text-graphite">
+            <span>
+              {candidates.length}{" "}
+              {candidates.length === 1 ? "take" : "takes"}
+            </span>
+            <span className="h-3 w-px bg-hairline" aria-hidden="true" />
+            <span>WAV downloads</span>
+          </p>
         </div>
 
         {script ? (
           <blockquote className="mt-6 max-w-[820px] border-l-2 border-electric-violet pl-4">
-            <p className="eyebrow">Line used</p>
+            <p className="eyebrow">The line you used</p>
             <p className="mt-1 text-body-sm leading-relaxed text-iron">
               {script}
             </p>
           </blockquote>
         ) : null}
 
-        {noteCodes.length ? (
+        {notes.length ? (
           <Alert variant="warning" className="mt-5">
-            <AlertTitle>Run notes</AlertTitle>
+            <AlertTitle>A note about this run</AlertTitle>
             <AlertDescription>
               <ul className="space-y-1">
-                {noteCodes.map((code) => (
-                  <li key={code}>{resultNote(code)}</li>
+                {notes.map((note) => (
+                  <li key={note}>{note}</li>
                 ))}
               </ul>
             </AlertDescription>
@@ -342,45 +308,24 @@ export function TakeRoom({
         getProgress={audioProgress}
         live={playing}
         wide
-        title="Take field"
-        className="mt-6 h-[240px] border border-hairline sm:h-[260px]"
+        title="Voice field"
+        className="mt-6 h-[190px] border border-hairline sm:h-[210px]"
       />
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[10px] uppercase leading-relaxed tracking-[0.06em] text-graphite">
-        <p>
-          {waveform.status === "ready"
-            ? playing
-              ? "Real WAV amplitude is driving the field."
-              : "The field holds the real WAV amplitude at the playhead."
-            : waveform.status === "error"
-              ? "The field is silent because the WAV could not be read."
-              : "Reading the WAV to draw the field…"}
-        </p>
-        <p className="text-smoke">Drag to orbit · use ↺ to reset</p>
-      </div>
-
-      <div className="mt-6 border border-hairline bg-white">
+      <div className="mt-4 border border-hairline bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-5 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="eyebrow">Deck</span>
+            <span className="eyebrow">Now playing</span>
             <span className="h-3 w-px bg-hairline" aria-hidden="true" />
-            <span className="text-body-sm text-ink">{currentLabel}</span>
-            <Badge variant={neural ? "outline" : "warning"}>
-              {neural ? "Neural" : humanizeCode(active.backend)}
-            </Badge>
-            {active.is_watermarked ? (
-              <Badge variant="muted">Watermarked</Badge>
-            ) : (
-              <Badge variant="warning">No watermark</Badge>
-            )}
-          </div>
+            <span className="tabular text-body-sm text-ink">
+              {currentLabel} of {candidates.length}
+            </span>
 
-          <div className="flex flex-wrap items-center gap-2">
             {compareReady ? (
               <div
                 role="group"
                 aria-label="A/B compare"
-                className="flex overflow-hidden border border-hairline"
+                className="ml-1 flex overflow-hidden border border-hairline"
               >
                 {(["A", "B"] as const).map((slot) => {
                   const index = slot === "A" ? pinnedA : pinnedB;
@@ -405,16 +350,16 @@ export function TakeRoom({
                     >
                       {slot}
                       <span className="tabular opacity-70">
-                        {index !== null
-                          ? String(index).padStart(2, "0")
-                          : "—"}
+                        {String(index).padStart(2, "0")}
                       </span>
                     </button>
                   );
                 })}
               </div>
             ) : null}
+          </div>
 
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               aria-pressed={loop}
@@ -435,7 +380,7 @@ export function TakeRoom({
               className="inline-flex h-8 items-center gap-1.5 border border-hairline bg-white px-3 text-[10px] font-medium uppercase tracking-[0.07em] text-graphite transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet"
             >
               <Download className="size-3" />
-              WAV
+              Download
             </a>
           </div>
         </div>
@@ -446,7 +391,9 @@ export function TakeRoom({
               type="button"
               onClick={togglePlay}
               disabled={audioFailed || !audioSource.url}
-              aria-label={playing ? `Pause ${currentLabel}` : `Play ${currentLabel}`}
+              aria-label={
+                playing ? `Pause ${currentLabel}` : `Play ${currentLabel}`
+              }
               className={cn(
                 "flex size-12 shrink-0 items-center justify-center rounded-[4px] border border-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet disabled:cursor-not-allowed disabled:opacity-40 sm:size-14",
                 playing
@@ -461,7 +408,10 @@ export function TakeRoom({
               )}
             </button>
 
-            <div className="min-w-0 flex-1" aria-busy={waveform.status === "loading"}>
+            <div
+              className="min-w-0 flex-1"
+              aria-busy={waveform.status === "loading"}
+            >
               {waveform.status === "ready" ? (
                 <WaveformSeeker
                   peaks={waveform.data?.peaks ?? []}
@@ -480,7 +430,7 @@ export function TakeRoom({
               <div className="tabular mt-2 flex items-center justify-between gap-4 text-[11px] text-graphite">
                 <span>
                   {waveform.status === "loading"
-                    ? "Reading waveform…"
+                    ? "Reading the audio"
                     : waveform.status === "error"
                       ? "Waveform unavailable"
                       : formatSeconds(currentTime)}
@@ -490,45 +440,29 @@ export function TakeRoom({
             </div>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-hairline pt-4">
-            <dl className="flex flex-wrap gap-x-8 gap-y-3">
-              <TakeMetric
-                label="Duration"
-                value={formatDuration(active.duration_seconds)}
-              />
-              <TakeMetric label="Mean F0" value={formatHz(active.f0_mean_hz)} />
-              <TakeMetric
-                label="Sample rate"
-                value={`${formatDecimal(active.sample_rate / 1000, 1)} kHz`}
-              />
-              <TakeMetric
-                label="RMS"
-                value={formatDecimal(active.rms_energy, 3)}
-              />
-              <TakeMetric
-                label="Peak"
-                value={formatDecimal(active.peak_amplitude, 2)}
-              />
-            </dl>
-
-            <p className="max-w-[320px] text-[11px] leading-relaxed text-graphite">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-hairline pt-4 text-[11px] leading-relaxed text-graphite">
+            <p>
               {compareReady
-                ? `A is ${takeLabel(pinnedA)} and B is ${takeLabel(
-                    pinnedB,
-                  )}. Switching keeps the transport state.`
-                : candidates.length > 1
-                  ? "Pin A and B on two takes to compare them without leaving the deck."
-                  : `Seed ${job.request.seed ?? "—"} produced this take.`}
+                ? `Comparing ${takeLabel(pinnedA as number)} with ${takeLabel(
+                    pinnedB as number,
+                  )}.`
+                : compare
+                  ? "Pin A and B on two takes to compare them here."
+                  : "Download the WAV if you want to keep this take."}
+            </p>
+            <p>
+              {audioFailed
+                ? "The audio did not load."
+                : `${active.duration_seconds.toFixed(1)} s`}
             </p>
           </div>
 
           {audioFailed ? (
             <Alert variant="error" className="mt-4">
-              <AlertTitle>Audio unavailable.</AlertTitle>
+              <AlertTitle>Audio unavailable</AlertTitle>
               <AlertDescription>
-                The WAV could not be loaded. The job may have expired, been
-                discarded, or the connection dropped. Generate a new set to
-                hear new audio.
+                The WAV did not load. The run may have expired or the connection
+                dropped. Try another direction to create a new set.
               </AlertDescription>
             </Alert>
           ) : null}
@@ -538,7 +472,7 @@ export function TakeRoom({
           <div className="flex items-center justify-between gap-4 px-5 py-3">
             <p className="eyebrow">Takes</p>
             <p className="hidden text-[11px] text-graphite sm:block">
-              Click a waveform to scrub. Pin A/B to compare.
+              Click a waveform to seek.
             </p>
           </div>
 
@@ -557,6 +491,7 @@ export function TakeRoom({
                 }
                 pinnedA={pinnedA === candidate.index}
                 pinnedB={pinnedB === candidate.index}
+                compare={compare}
                 audioError={candidate.index === active.index && audioFailed}
                 onPlay={() => playTake(candidate.index)}
                 onSeek={(ratio) => seekTake(candidate.index, ratio)}
@@ -568,20 +503,32 @@ export function TakeRoom({
       </div>
 
       <div className="mt-6 flex flex-col gap-4 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-[620px] text-[11px] leading-relaxed text-graphite">
-          Audio stays on the server for this job and expires after one hour. The
-          line is quoted from the run, not the current editor.
+        <p className="max-w-[580px] text-[11px] leading-relaxed text-graphite">
+          These takes stay available for one hour. Trying another direction
+          deletes them now.
         </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onDiscard}
-          disabled={discarding}
-        >
-          {discarding ? <Loader2 className="animate-spin" /> : <Trash2 />}
-          Discard audio
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onAnother}
+            disabled={discarding}
+          >
+            {discarding ? <Loader2 className="animate-spin" /> : <RotateCcw />}
+            Try another direction
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onStartOver}
+            disabled={discarding}
+          >
+            <Trash2 />
+            Start over
+          </Button>
+        </div>
       </div>
     </section>
   );
@@ -597,6 +544,7 @@ function TakeRow({
   currentTime,
   pinnedA,
   pinnedB,
+  compare,
   audioError,
   onPlay,
   onSeek,
@@ -611,6 +559,7 @@ function TakeRow({
   currentTime: number;
   pinnedA: boolean;
   pinnedB: boolean;
+  compare: boolean;
   audioError: boolean;
   onPlay: () => void;
   onSeek: (ratio: number) => void;
@@ -618,7 +567,6 @@ function TakeRow({
 }) {
   const waveform = useWaveform(audioUrl(jobId, candidate.index));
   const label = takeLabel(candidate.index);
-  const neural = candidate.backend === "neural";
 
   return (
     <li
@@ -634,6 +582,7 @@ function TakeRow({
           className="absolute inset-y-0 left-0 w-[2px] bg-electric-violet"
         />
       ) : null}
+
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -655,28 +604,16 @@ function TakeRow({
         </button>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <p
-              className={cn(
-                "tabular text-[11px] font-medium uppercase tracking-[0.07em]",
-                active ? "text-ink" : "text-graphite",
-              )}
-            >
-              {label}
-            </p>
-            {!neural ? (
-              <Badge variant="warning" className="px-1.5 py-0.5 text-[9px]">
-                {humanizeCode(candidate.backend)}
-              </Badge>
-            ) : null}
-            {!candidate.is_watermarked ? (
-              <Badge variant="warning" className="px-1.5 py-0.5 text-[9px]">
-                No mark
-              </Badge>
-            ) : null}
-          </div>
+          <p
+            className={cn(
+              "tabular text-[11px] font-medium uppercase tracking-[0.07em]",
+              active ? "text-ink" : "text-graphite",
+            )}
+          >
+            {label}
+          </p>
           <p className="mt-1 text-[11px] leading-none text-graphite">
-            {formatHz(candidate.f0_mean_hz)}
+            {active ? (playing ? "Playing" : "Selected") : "Ready"}
           </p>
         </div>
       </div>
@@ -700,7 +637,7 @@ function TakeRow({
         <div className="tabular mt-1 flex justify-between gap-3 text-[10px] text-graphite">
           <span>
             {waveform.status === "loading"
-              ? "Reading…"
+              ? "Reading"
               : waveform.status === "error"
                 ? "Unavailable"
                 : active
@@ -712,31 +649,33 @@ function TakeRow({
       </div>
 
       <div className="flex items-center justify-between gap-3 md:justify-end">
-        <div className="flex items-center gap-1">
-          <span className="mr-1 hidden text-[9px] uppercase tracking-[0.07em] text-graphite sm:inline">
-            Compare
-          </span>
-          {(["A", "B"] as const).map((slot) => {
-            const pinned = slot === "A" ? pinnedA : pinnedB;
-            return (
-              <button
-                key={slot}
-                type="button"
-                onClick={() => onPin(slot)}
-                aria-label={`Pin ${label} as ${slot}`}
-                aria-pressed={pinned}
-                className={cn(
-                  "flex size-7 items-center justify-center border text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
-                  pinned
-                    ? "border-ink bg-ink text-white"
-                    : "border-hairline bg-white text-graphite hover:border-ink hover:text-ink",
-                )}
-              >
-                {slot}
-              </button>
-            );
-          })}
-        </div>
+        {compare ? (
+          <div className="flex items-center gap-1">
+            <span className="mr-1 hidden text-[9px] uppercase tracking-[0.07em] text-graphite sm:inline">
+              Pin
+            </span>
+            {(["A", "B"] as const).map((slot) => {
+              const pinned = slot === "A" ? pinnedA : pinnedB;
+              return (
+                <button
+                  key={slot}
+                  type="button"
+                  onClick={() => onPin(slot)}
+                  aria-label={`Pin ${label} as ${slot}`}
+                  aria-pressed={pinned}
+                  className={cn(
+                    "flex size-7 items-center justify-center border text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
+                    pinned
+                      ? "border-ink bg-ink text-white"
+                      : "border-hairline bg-white text-graphite hover:border-ink hover:text-ink",
+                  )}
+                >
+                  {slot}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         <a
           href={audioUrl(jobId, candidate.index, true)}

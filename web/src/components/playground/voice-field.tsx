@@ -716,12 +716,12 @@ function drawScene(
 }
 
 const moodLabels: Record<VoiceFieldMood, string> = {
-  idle: "Idle",
+  idle: "Ready",
   ready: "Ready",
-  running: "Rendering",
-  loading: "Reading WAV",
-  done: "Complete",
-  failed: "Audio lost",
+  running: "Creating",
+  loading: "Preparing",
+  done: "Ready",
+  failed: "Unavailable",
 };
 
 export function VoiceField({
@@ -734,7 +734,7 @@ export function VoiceField({
   getProgress,
   live = false,
   wide = false,
-  title = "Session field",
+  title = "Voice field",
   className,
 }: {
   takes: number;
@@ -1022,20 +1022,21 @@ export function VoiceField({
     dirtyRef.current = true;
   }
 
-  const descriptor = live && peaks?.length
-    ? "Real WAV amplitude · playing"
-    : peaks?.length
-      ? "Real WAV amplitude · paused"
-      : mood === "running"
-        ? "Rendering a real job · no audio yet"
-        : mood === "loading"
-          ? "Reading the real WAV · geometry only"
-          : "Geometry only · drag to orbit";
+  const descriptor =
+    live && peaks?.length
+      ? "Playing"
+      : peaks?.length
+        ? "Paused"
+        : mood === "running"
+          ? "Creating your takes"
+          : mood === "loading"
+            ? "Preparing the audio"
+            : "Drag to explore";
 
   return (
     <div
       role="group"
-      aria-label="Interactive session field. Drag or use the arrow keys to rotate the geometry. Double-click or use the reset button to recenter."
+      aria-label="Voice field. Drag or use the arrow keys to rotate. Double-click or use the reset button to recenter."
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -1064,9 +1065,7 @@ export function VoiceField({
             {title}
           </p>
           <p className="mt-1 truncate text-[10px] leading-none text-smoke">
-            {takes} {takes === 1 ? "take" : "takes"} · temp{" "}
-            {temperature <= 0.001 ? "0.00" : temperature.toFixed(2)} ·{" "}
-            {selection === "diverse" ? "diverse" : "independent"}
+            {takes} {takes === 1 ? "take" : "takes"}
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 border border-hairline bg-white/85 px-2 py-1 text-[9px] font-medium uppercase leading-none tracking-[0.07em] text-graphite">
@@ -1089,7 +1088,7 @@ export function VoiceField({
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
         <p className="max-w-[70%] text-[9px] uppercase leading-relaxed tracking-[0.06em] text-smoke">
-          {wide ? descriptor : "Drag to orbit · use ↺ to reset"}
+          {descriptor}
         </p>
         <button
           type="button"
@@ -1104,12 +1103,6 @@ export function VoiceField({
           <RotateCcw className="size-3" />
         </button>
       </div>
-
-      {wide && peaks?.length ? (
-        <div className="pointer-events-none absolute bottom-3 left-[53%] hidden text-[9px] uppercase tracking-[0.07em] text-smoke sm:block">
-          {live ? "Waveform window / live" : "Waveform window / paused"}
-        </div>
-      ) : null}
     </div>
   );
 }

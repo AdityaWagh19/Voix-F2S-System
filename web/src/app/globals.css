@@ -266,7 +266,7 @@
   h2,
   h3,
   h4 {
-    font-weight: 400;
+    font-weight: 600;
     letter-spacing: -0.025em;
   }
 
@@ -335,7 +335,7 @@
     font-size: clamp(36px, 5.4vw, 64px);
     line-height: 1.02;
     letter-spacing: -0.036em;
-    font-weight: 300;
+    font-weight: 600;
     text-wrap: balance;
   }
 
@@ -343,7 +343,7 @@
     font-size: clamp(36px, 5vw, 54px);
     line-height: 1;
     letter-spacing: -0.03em;
-    font-weight: 300;
+    font-weight: 600;
     text-wrap: balance;
   }
 
@@ -351,7 +351,7 @@
     font-size: clamp(28px, 3.4vw, 40px);
     line-height: 1.1;
     letter-spacing: -0.03em;
-    font-weight: 300;
+    font-weight: 600;
     text-wrap: balance;
   }
 

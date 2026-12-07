@@ -111,8 +111,8 @@ export function LicenseMatrix() {
         title="Every layer has its own terms."
         description={
           <p className="lead text-iron">
-            The code is yours to read and adapt. The weights, features, and
-            upstream models come with their own conditions.
+            The code is yours to read and adapt. The weights, face data, and
+            upstream models each have their own conditions.
           </p>
         }
       />
@@ -174,8 +174,7 @@ export function LicenseMatrix() {
           </span>
         </div>
         <p className="text-[12px] text-graphite">
-          Routine web dependencies are permissively licensed and left out of
-          this table.
+          Common web libraries are permissively licensed and not listed here.
         </p>
       </div>
     </section>

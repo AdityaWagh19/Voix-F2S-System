@@ -32,8 +32,9 @@ export function Permissions() {
         title="Use the code. Don't deploy the model."
         description={
           <p className="lead text-iron">
-            MIT covers the repository. It does not override upstream model
-            terms, dataset rights, or the consent rule for a person&apos;s face.
+            The MIT license covers the repository. It does not override upstream
+            model terms, dataset rights, or the consent rule for a person&apos;s
+            face.
           </p>
         }
       />
@@ -108,9 +109,10 @@ export function Permissions() {
               Public and commercial use is blocked.
             </h3>
             <p className="mt-2 max-w-[680px] text-body-sm leading-relaxed text-iron">
-              VoxCeleb2 data, InsightFace models, and StyleTTS2 weights keep VOIX
-              research-only. Clearing them requires license review, weight
-              rights, consent, disclosure, and privacy review.
+              VoxCeleb2 data, InsightFace models, and StyleTTS2 weights keep
+              VOIX research-only. Public use would need a license review, clear
+              rights to the weights, documented consent, disclosure, and a
+              privacy review.
             </p>
 
             <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-warning/20 pt-4">

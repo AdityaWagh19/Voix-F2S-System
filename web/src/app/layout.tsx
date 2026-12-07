@@ -15,15 +15,15 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "VOIX — Face-conditioned voice research",
-    template: "%s — VOIX",
+    default: "VOIX: Face-conditioned voice research",
+    template: "%s | VOIX",
   },
   description:
     "VOIX is a research demo that turns a face image into a small range of synthetic voices. It is not an identity match, not impersonation, and not production software.",
   openGraph: {
-    title: "VOIX — Face-conditioned voice research",
+    title: "VOIX: Face-conditioned voice research",
     description:
-      "A face is a hint. VOIX generates a small range of synthetic voices. A research demo, not an identity match.",
+      "A face is a hint. VOIX creates a small range of synthetic voices. A research demo, not an identity match.",
     type: "website",
   },
 };

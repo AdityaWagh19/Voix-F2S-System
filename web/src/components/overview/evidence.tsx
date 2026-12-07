@@ -35,7 +35,7 @@ const retrieval = [
 const chanceWidth = 1.7;
 
 const notShown = [
-  "Human listening quality — no formal listening test",
+  "Human listening quality, with no formal listening test",
   "Perceptual identity or impersonation",
   "Production readiness",
 ];
@@ -62,7 +62,7 @@ export function Evidence() {
         description={
           <p className="lead text-iron">
             On speakers the model had never heard, VOIX ranked the right voice
-            far above chance — and still missed it most of the time.
+            far above chance, and still missed it most of the time.
           </p>
         }
       />
@@ -110,7 +110,7 @@ export function Evidence() {
           <p className="mt-3 max-w-[560px] text-body-sm leading-relaxed text-iron">
             The model sees a face and ranks voices from a held-out set. A top-1
             result means the right voice came first. That is evidence of a
-            statistical link — not an identity match.
+            statistical link, not an identity match.
           </p>
           <p className="mt-4 text-[12px] leading-relaxed text-graphite">
             Chance top-1 is 0.85%, about 1 in 118. The violet marker shows

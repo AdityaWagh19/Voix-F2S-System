@@ -93,11 +93,11 @@ export function FaceDrop({
       const { min_dimension: min, max_dimension: max } = limits;
 
       if (width < min || height < min) {
-        setError(`Use an image at least ${min} × ${min} px.`);
+        setError(`Use an image at least ${min} by ${min} px.`);
         return;
       }
       if (width > max || height > max) {
-        setError(`Use an image no larger than ${max} × ${max} px.`);
+        setError(`Use an image no larger than ${max} by ${max} px.`);
         return;
       }
 
@@ -206,12 +206,6 @@ export function FaceDrop({
               >
                 Preview
               </span>
-              <span
-                className="absolute right-2 top-2 border border-electric-violet/30 bg-white px-1.5 py-1 text-[9px] font-medium uppercase leading-none tracking-[0.06em] text-electric-violet"
-                style={{ transform: "translateZ(12px)" }}
-              >
-                3D
-              </span>
             </div>
           </div>
 
@@ -220,12 +214,11 @@ export function FaceDrop({
               {value.file.name}
             </p>
             <p className="mt-1 text-body-sm text-graphite">
-              {value.width} × {value.height} px · {formatBytes(value.file.size)}
+              {value.width} by {value.height} px, {formatBytes(value.file.size)}
             </p>
             <p className="mt-3 text-[12px] leading-relaxed text-graphite">
-              The server re-encodes the image, strips metadata, and deletes its
-              copy after the synthesis attempt. This browser preview stays until
-              you remove it.
+              This preview stays in your browser until you remove it. The demo
+              deletes its copy of the image after the run.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button
@@ -338,8 +331,7 @@ export function FaceDrop({
                 letterSpacing="0.7"
                 opacity="0.55"
               >
-                <text x="10" y="11">FACE / MESH</text>
-                <text x="112" y="11" textAnchor="end">3D</text>
+                <text x="10" y="11">FACE</text>
               </g>
             </svg>
             <span className="scan-line pointer-events-none absolute inset-x-1 top-3 h-px bg-electric-violet/60" />
@@ -360,8 +352,8 @@ export function FaceDrop({
             id="face-upload-note"
             className="mt-6 text-[12px] leading-relaxed text-smoke"
           >
-            JPEG, PNG, or WebP · up to {maxMb} MB ·{" "}
-            {limits.min_dimension}–{limits.max_dimension} px
+            JPEG, PNG, or WebP. Up to {maxMb} MB. From{" "}
+            {limits.min_dimension} to {limits.max_dimension} px.
           </p>
         </div>
       )}

@@ -8,7 +8,7 @@ import { Pipeline } from "@/components/overview/pipeline";
 export const metadata: Metadata = {
   title: "A face is a hint",
   description:
-    "VOIX studies the faint statistical link between faces and voices, then samples a small range of synthetic voices. A research demo — not an identity match, not impersonation, and not production.",
+    "VOIX reads the faint link between a face and a voice, then creates a small set of new synthetic voices. A research demo, not an identity match and not an impersonation tool.",
 };
 
 export default function OverviewPage() {

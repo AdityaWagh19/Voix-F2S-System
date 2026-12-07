@@ -1,91 +1,79 @@
-import { humanizeCode } from "@/lib/format";
-
-const healthWarnings: Record<string, string> = {
-  low_vram: "Low GPU memory. A run may fall back to CPU.",
-  cuda_unavailable: "CUDA is unavailable; runs will use the CPU.",
-  tts_cache_incomplete: "The TTS cache is incomplete.",
-  missing_artifact: "One or more model artifacts are missing.",
-  watermarker_unavailable: "The watermarker is unavailable.",
-};
-
-export function healthWarning(code: string) {
-  return healthWarnings[code] ?? humanizeCode(code);
-}
-
-export function queueErrorCopy(code: string, fallback: string) {
+export function queueErrorCopy(code: string) {
   switch (code) {
     case "queue_full":
-      return "The synthesis queue is full. Generate reopens when a slot frees up.";
+      return "The demo is busy right now. Try again in a moment.";
     case "rate_limited":
-      return "The shared server key hit its recent-run limit. Generate reopens when the retry window ends.";
+      return "You have made several runs in a short time. Try again when the countdown ends.";
     case "service_not_ready":
-      return "The service is online but not ready. Generate stays disabled until the readiness checks pass.";
+      return "The demo is not available right now. Try again in a moment.";
     case "watermark_unavailable":
-      return "This deployment cannot watermark audio, so the run was refused. Turn the watermark off or fix the AudioSeal setup.";
+      return "This demo cannot add the requested watermark. Turn it off and try again.";
     case "watermark_required":
-      return "This deployment requires a watermark, but the request did not include one.";
+      return "This demo requires a watermark, so the run cannot start without one.";
     case "consent_required":
-      return "Consent is required for every run.";
+      return "Please confirm the permission note before generating.";
     case "unsupported_media_type":
-      return "The API rejected the image type. Use a JPEG, PNG, or WebP image.";
+      return "That image type is not supported. Use a JPEG, PNG, or WebP file.";
     case "payload_too_large":
-      return "The image is larger than the API accepts. Use one under the size limit.";
+      return "That image is too large. Use a smaller file.";
     case "invalid_image":
-      return "The server could not decode the image. Try a standard JPEG, PNG, or WebP file.";
+      return "That image could not be read. Try a different photo.";
     case "image_too_small":
-      return "The image is smaller than the API accepts. Use a larger photo.";
+      return "That photo is too small. Use a larger image.";
     case "image_too_large":
-      return "The image is larger than the API accepts. Use a smaller photo.";
+      return "That photo is too large. Use a smaller image.";
     case "backend_unavailable":
-      return "The speech backend is unavailable. Check the API logs, then try again.";
+      return "The demo could not create audio right now. Try again in a moment.";
     case "api_unreachable":
-      return "The synthesis API is not reachable. Check that it is running.";
+    case "network_error":
+      return "The demo cannot reach the server right now. Check your connection and try again.";
     case "server_misconfigured":
-      return "The frontend is missing its server-side API key. Set VOIX_API_KEY and restart this site.";
+      return "The demo is unavailable right now. Try again later.";
     default:
-      return fallback;
+      return "The run could not start. Try again in a moment.";
   }
 }
 
-export function resultNote(code: string) {
-  switch (code) {
-    case "cuda_oom_cpu":
-      return "GPU memory ran out; the run completed on CPU.";
-    case "cpu_fallback":
-      return "The run used the CPU.";
-    case "formant_fallback":
-      return "At least one candidate used the formant fallback. Those samples are labeled and are not neural StyleTTS2 output.";
-    default:
-      return humanizeCode(code);
-  }
+export function submitErrorTitle(code: string) {
+  return code === "rate_limited" || code === "queue_full"
+    ? "One moment."
+    : "The run could not start.";
 }
 
-export function failureHint(code: string) {
+export function runErrorMessage(code: string | undefined) {
   switch (code) {
     case "face_not_detected":
-      return "Use a clear, front-facing photo with one visible face.";
+      return "We could not find a clear face in that photo. Try a front-facing image with one person.";
     case "image_invalid":
     case "invalid_image":
-      return "Try another JPEG, PNG, or WebP image.";
+      return "That image could not be read. Try a different JPEG, PNG, or WebP photo.";
     case "image_too_small":
-      return "Use a larger image with a clear, front-facing face.";
+      return "That photo is too small. Try a larger image with a clear face.";
     case "image_too_large":
-      return "Use a smaller image under the upload limit.";
+      return "That photo is too large. Try a smaller image.";
     case "unsupported_media_type":
-      return "Use a JPEG, PNG, or WebP image.";
+      return "That image type is not supported. Use a JPEG, PNG, or WebP photo.";
     case "cuda_oom":
     case "out_of_memory":
-      return "The GPU ran out of memory. Try one candidate, or retry to use the CPU fallback.";
+      return "The demo could not finish this run. Try again with fewer takes.";
     case "tts_failed":
     case "synthesis_failed":
-      return "The speech backend failed. Check the API logs, then try again.";
     case "backend_unavailable":
-      return "The speech backend is unavailable. Check the API logs and model artifacts.";
-    case "service_not_ready":
-      return "The service became unavailable during the run. Check the API health, then try again.";
     case "internal_error":
-      return "The synthesis service hit an internal error. Check the API logs, then try again.";
+      return "Something went wrong while creating the audio. Try again in a moment.";
+    case "service_not_ready":
+      return "The demo restarted before it could finish. Try again in a moment.";
     default:
-      return null;
+      return "Something interrupted the run. Try again in a moment.";
   }
+}
+
+const resultNoteCopy: Record<string, string> = {
+  formant_fallback: "One or more takes may sound different from the rest.",
+};
+
+export function resultNotes(codes: string[]) {
+  return Array.from(new Set(codes))
+    .map((code) => resultNoteCopy[code])
+    .filter((note): note is string => Boolean(note));
 }

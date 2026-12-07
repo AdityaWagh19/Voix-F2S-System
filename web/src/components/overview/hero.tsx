@@ -36,12 +36,12 @@ export function Hero() {
           style={{ animationDelay: "200ms" }}
         >
           <p className="lead text-iron">
-            Faces carry a faint statistical signal about voices. VOIX studies
-            that signal, then samples a small range of new voices that fit it.
+            A face holds a faint hint of how someone might sound. VOIX reads
+            that hint and creates a small set of new voices from it.
           </p>
           <p className="mt-5 border-t border-hairline pt-4 text-[13px] leading-relaxed text-graphite">
-            Every result is synthetic — not a recording, not an identity match,
-            not an impersonation.
+            Every result is a new synthetic voice. It is not a recording of the
+            person in the photo, and it is not an identity match.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button asChild>
@@ -59,7 +59,7 @@ export function Hero() {
             </Link>
           </div>
           <p className="mt-6 text-[12px] leading-relaxed text-graphite">
-            1 face · up to 10 synthetic voices · 24 kHz audio
+            One photo. Up to ten synthetic voices.
           </p>
         </div>
       </div>

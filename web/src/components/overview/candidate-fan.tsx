@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 import { FaceVoiceField } from "./face-voice-field";
 
 const candidates = [
-  { label: "Voice 01", f0: "≈ 164 Hz", register: "Lower" },
-  { label: "Voice 02", f0: "≈ 191 Hz", register: "Mid" },
-  { label: "Voice 03", f0: "≈ 223 Hz", register: "Higher" },
+  { label: "Voice 01", register: "Lower" },
+  { label: "Voice 02", register: "Middle" },
+  { label: "Voice 03", register: "Higher" },
 ];
 
 export function CandidateFan() {
@@ -38,14 +38,14 @@ export function CandidateFan() {
         <div className="flex items-start justify-between gap-4 border-b border-hairline px-4 py-3 sm:px-5">
           <div>
             <p className="eyebrow">Face input</p>
-            <p className="mt-1 text-[12px] text-graphite">468 landmarks</p>
+            <p className="mt-1 text-[12px] text-graphite">One photo</p>
           </div>
           <div className="text-right" aria-live="polite">
             <p className="eyebrow">Voice field</p>
             <p className="mt-1 text-[12px] text-graphite">
               {active !== null
                 ? `${candidates[active].label} · ${candidates[active].register}`
-                : "Three candidates"}
+                : "Three voices"}
             </p>
           </div>
         </div>
@@ -59,7 +59,7 @@ export function CandidateFan() {
             {active === null ? (
               <>
                 <Move3d className="size-3.5" aria-hidden="true" />
-                Drag to rotate · Move to scan
+                Drag to rotate. Move to scan.
               </>
             ) : (
               <>
@@ -68,7 +68,7 @@ export function CandidateFan() {
               </>
             )}
           </span>
-          <span className="text-[11px] text-graphite">24 kHz mono</span>
+          <span className="text-[11px] text-graphite">Synthetic audio</span>
         </div>
 
         <div className="grid grid-cols-3 gap-px border-t border-hairline bg-hairline">
@@ -120,7 +120,7 @@ export function CandidateFan() {
                   {candidate.label}
                 </span>
                 <span className="mt-1 block text-[11px] text-graphite">
-                  {candidate.f0} · {candidate.register}
+                  {candidate.register} register
                 </span>
               </button>
             );
@@ -130,7 +130,7 @@ export function CandidateFan() {
 
       <div className="mt-4 flex flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[12px] leading-relaxed text-graphite">
-          Illustrative visual. Geometry only — no identity match.
+          An illustration of the idea, not a real result. No identity match.
         </p>
         {pinned !== null ? (
           <button
@@ -143,7 +143,7 @@ export function CandidateFan() {
           </button>
         ) : (
           <p className="text-[12px] text-graphite">
-            Hover or select a voice to trace its waveform
+            Select a voice to trace its waveform
           </p>
         )}
       </div>

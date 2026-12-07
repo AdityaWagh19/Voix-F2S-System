@@ -18,26 +18,26 @@ const steps = [
   {
     icon: ScanFace,
     title: "Read the face",
-    body: "Measure facial geometry and appearance — never identity.",
-    tag: "468 landmarks",
+    body: "Read the shape and light in the photo without identifying anyone.",
+    tag: "Face analysis",
   },
   {
     icon: AudioWaveform,
     title: "Estimate a voice profile",
-    body: "Translate those measurements into a broad voice profile.",
-    tag: "192-D profile",
+    body: "Turn those observations into a broad sense of how the voice might sound.",
+    tag: "Voice profile",
   },
   {
     icon: Shuffle,
     title: "Sample candidates",
-    body: "Sample a few related voices, each slightly different.",
-    tag: "CVAE sampler",
+    body: "Create several related voices, each with its own character.",
+    tag: "Voice sampling",
   },
   {
     icon: Volume2,
     title: "Generate speech",
-    body: "Turn each profile and your text into 24 kHz speech.",
-    tag: "StyleTTS2",
+    body: "Speak your line in each voice so you can compare them.",
+    tag: "Speech",
   },
 ];
 
@@ -49,13 +49,13 @@ export function Pipeline() {
         label="How it works"
         title={
           <>
-            From one face to a small
+            From one photo to a small
             <br className="hidden sm:block" /> range of voices.
           </>
         }
         description={
           <p className="lead text-iron">
-            Four fixed models. One sampling step. No identity lookup at any
+            Every run follows the same path. No identity lookup happens at any
             stage.
           </p>
         }
@@ -95,7 +95,7 @@ export function Pipeline() {
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[12px] leading-relaxed text-graphite">
-          The models stay fixed. Only the sampling step changes between
+          The models stay fixed. Only the voice sampling changes between
           requests.
         </p>
         <a
@@ -104,7 +104,7 @@ export function Pipeline() {
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 text-body-sm text-iron underline-offset-4 hover:text-ink hover:underline"
         >
-          Architecture note
+          Read the architecture note
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
       </div>

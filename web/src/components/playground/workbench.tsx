@@ -2,31 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowUpRight,
-  ExternalLink,
-  Loader2,
-  LockKeyhole,
-  Trash2,
-} from "lucide-react";
+import { Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 import { type FaceSelection } from "@/components/playground/face-drop";
-import { ScriptCard } from "@/components/playground/script-card";
-import { SessionTransport } from "@/components/playground/session-transport";
-import { SourceCard } from "@/components/playground/source-card";
-import { StageRail } from "@/components/playground/stage-rail";
+import { FaceStep } from "@/components/playground/face-step";
+import { FlowRail } from "@/components/playground/flow-rail";
+import { LineStep } from "@/components/playground/line-step";
+import { runErrorMessage } from "@/components/playground/copy";
+import { RunStatus } from "@/components/playground/run-status";
 import { TakeRoom } from "@/components/playground/take-room";
 import {
+  type Gate,
   type PresetKey,
   type VoiceMode,
   type VoicePreset,
-  VoiceSetCard,
-} from "@/components/playground/voice-set-card";
-import { failureHint, queueErrorCopy } from "@/components/playground/copy";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+  VoiceStep,
+} from "@/components/playground/voice-step";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ApiError,
@@ -36,7 +29,6 @@ import {
   getHealth,
   getJob,
 } from "@/lib/api";
-import { formatDecimal, humanizeCode } from "@/lib/format";
 import type {
   Capabilities,
   Health,
@@ -44,7 +36,6 @@ import type {
   ModePreset,
   Selection,
 } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 const DEFAULT_TEXT =
   "The human voice carries identity, emotion, and the rhythm of lived experience.";
@@ -83,17 +74,6 @@ function normalizePreset(
   };
 }
 
-function presetDetail(preset: ModePreset) {
-  const takes = `${preset.num_voices} ${
-    preset.num_voices === 1 ? "take" : "takes"
-  }`;
-  const sampling =
-    preset.temperature <= 0.001
-      ? "deterministic"
-      : `temp ${formatDecimal(preset.temperature, 2)}`;
-  return `${takes} · ${sampling} · ${preset.selection}`;
-}
-
 function buildPresets(
   caps: Capabilities,
   defaultKey: PresetKey | null,
@@ -121,7 +101,11 @@ function buildPresets(
         caps.temperature.min,
         caps.temperature.max,
       ),
-      num_voices: clamp(5, caps.candidate_count.min, caps.candidate_count.max),
+      num_voices: clamp(
+        5,
+        caps.candidate_count.min,
+        caps.candidate_count.max,
+      ),
       selection: normalizeSelection("diverse", caps.selection),
     },
     caps,
@@ -130,22 +114,22 @@ function buildPresets(
   return [
     {
       key: "stable",
-      name: "Single read",
-      detail: presetDetail(stable),
+      name: "One clear read",
+      blurb: "A single take. The simplest way to hear the result.",
       values: stable,
       isDefault: defaultKey === "stable",
     },
     {
       key: "explore",
       name: "Three directions",
-      detail: presetDetail(explore),
+      blurb: "Three takes with a little more room to vary.",
       values: explore,
       isDefault: defaultKey === "explore",
     },
     {
       key: "wide",
       name: "Wider search",
-      detail: presetDetail(wide),
+      blurb: "More takes across a wider range. It takes a little longer.",
       values: wide,
       isDefault: defaultKey === "wide",
     },
@@ -185,47 +169,31 @@ export function Workbench() {
     retry: 1,
   });
 
-  return (
-    <div>
-      <SessionBar health={health.data} />
+  if (capabilities.isPending) return <WorkbenchSkeleton />;
 
-      {capabilities.isPending ? (
-        <WorkbenchSkeleton />
-      ) : !capabilities.data ? (
-        <ServiceUnavailable
-          error={capabilities.error}
-          retrying={capabilities.isFetching}
-          onRetry={() => {
-            void capabilities.refetch();
-            void health.refetch();
-          }}
-        />
-      ) : (
-        <WorkbenchForm
-          caps={capabilities.data}
-          health={health.data}
-          healthPending={health.isPending}
-          healthError={health.error}
-        />
-      )}
-    </div>
-  );
-}
+  if (!capabilities.data) {
+    return (
+      <ServiceUnavailable
+        retrying={capabilities.isFetching}
+        onRetry={() => {
+          void capabilities.refetch();
+          void health.refetch();
+        }}
+      />
+    );
+  }
 
-function SessionBar({ health }: { health: Health | undefined }) {
   return (
-    <div className="flex flex-col gap-3 border-y border-hairline py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <p className="eyebrow">Session / live desk</p>
-      <div className="flex flex-wrap gap-x-6 gap-y-1 text-[11px] leading-relaxed text-graphite">
-        <span>Face uploads deleted after each attempt</span>
-        <span>Audio expires after 1 hour</span>
-        <span className="tabular">
-          {health
-            ? `Queue ${health.queue.queued} waiting · ${health.queue.capacity} free`
-            : "Queue checking"}
-        </span>
-      </div>
-    </div>
+    <WorkbenchForm
+      caps={capabilities.data}
+      health={health.data}
+      healthPending={health.isPending}
+      healthError={health.error}
+      onRetryHealth={() => {
+        void health.refetch();
+        void capabilities.refetch();
+      }}
+    />
   );
 }
 
@@ -234,11 +202,13 @@ function WorkbenchForm({
   health,
   healthPending,
   healthError,
+  onRetryHealth,
 }: {
   caps: Capabilities;
   health: Health | undefined;
   healthPending: boolean;
   healthError: unknown;
+  onRetryHealth: () => void;
 }) {
   const queryClient = useQueryClient();
   const defaultKey: PresetKey | null = caps.modes.explore
@@ -258,6 +228,8 @@ function WorkbenchForm({
       caps,
     );
 
+  const [step, setStep] = useState(1);
+  const [visited, setVisited] = useState<number[]>([1]);
   const [face, setFace] = useState<FaceSelection | null>(null);
   const [text, setText] = useState(DEFAULT_TEXT);
   const [mode, setMode] = useState<VoiceMode>(defaultKey ?? "custom");
@@ -282,8 +254,7 @@ function WorkbenchForm({
     reason: Exclude<HoldReason, null>;
   } | null>(null);
   const [clock, setClock] = useState(() => Date.now());
-  const outputRef = useRef<HTMLElement>(null);
-  const scrolledJob = useRef<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const jobQuery = useQuery({
     queryKey: ["voix", "job", jobId],
@@ -306,6 +277,13 @@ function WorkbenchForm({
   }, [jobStatus, queryClient]);
 
   useEffect(() => {
+    if (jobStatus !== "succeeded") return;
+    window.requestAnimationFrame(() =>
+      rootRef.current?.scrollIntoView({ block: "start" }),
+    );
+  }, [jobStatus]);
+
+  useEffect(() => {
     if (!hold) return;
 
     const interval = window.setInterval(() => setClock(Date.now()), 1000);
@@ -320,13 +298,19 @@ function WorkbenchForm({
     };
   }, [hold]);
 
-  useEffect(() => {
-    const ready = jobQuery.isSuccess || jobQuery.isError;
-    if (!jobId || !ready || scrolledJob.current === jobId) return;
+  function scrollToWorkbench() {
+    window.requestAnimationFrame(() =>
+      rootRef.current?.scrollIntoView({ block: "start" }),
+    );
+  }
 
-    scrolledJob.current = jobId;
-    outputRef.current?.scrollIntoView({ block: "start" });
-  }, [jobId, jobQuery.isError, jobQuery.isSuccess]);
+  function goTo(next: number) {
+    setStep(next);
+    setVisited((current) =>
+      current.includes(next) ? current : [...current, next],
+    );
+    scrollToWorkbench();
+  }
 
   function clearJob() {
     if (jobId) {
@@ -336,6 +320,66 @@ function WorkbenchForm({
     setRunScript("");
     setSubmitError(null);
     void queryClient.invalidateQueries({ queryKey: ["voix", "health"] });
+  }
+
+  function applyPreset(key: PresetKey) {
+    const preset = presets.find((candidate) => candidate.key === key);
+    if (!preset) return;
+
+    setMode(key);
+    setNumVoices(preset.values.num_voices);
+    setTemperature(preset.values.temperature);
+    setSelection(preset.values.selection);
+  }
+
+  function resetInputs() {
+    setFace(null);
+    setText(DEFAULT_TEXT);
+    setConsent(false);
+    setSubmitError(null);
+    setHold(null);
+    setSeedFixed(false);
+    setSeedValue("");
+    setWatermark(
+      caps.watermark.available
+        ? caps.watermark.default || caps.watermark.required
+        : false,
+    );
+    if (defaultKey) applyPreset(defaultKey);
+  }
+
+  function changeCandidates(value: number) {
+    const next = clamp(
+      Math.round(value),
+      caps.candidate_count.min,
+      caps.candidate_count.max,
+    );
+    setMode("custom");
+    setNumVoices(next);
+    if (next > 1 && temperature <= 0.001) {
+      setTemperature(0.1);
+    }
+  }
+
+  function changeTemperature(value: number) {
+    const next = clamp(value, caps.temperature.min, caps.temperature.max);
+    setMode("custom");
+    setTemperature(next);
+    if (next <= 0.001 && numVoices > 1) {
+      setNumVoices(1);
+    }
+  }
+
+  function changeSelection(value: Selection) {
+    setMode("custom");
+    setSelection(value);
+  }
+
+  function changeSeedFixed(value: boolean) {
+    setSeedFixed(value);
+    if (value && !seedValue) {
+      setSeedValue(String(randomSeed()));
+    }
   }
 
   const create = useMutation({
@@ -351,6 +395,7 @@ function WorkbenchForm({
       setConsent(false);
       setSubmitError(null);
       setHold(null);
+      scrollToWorkbench();
 
       if (previous) {
         queryClient.removeQueries({ queryKey: ["voix", "job", previous] });
@@ -383,23 +428,45 @@ function WorkbenchForm({
 
   const discard = useMutation({
     mutationFn: deleteJob,
-    onSuccess: () => {
-      clearJob();
-      toast.success("Run discarded.");
-    },
-    onError: (error) => {
-      const apiError = toApiError(error);
-      if (apiError.code === "job_not_found") {
-        clearJob();
-        toast.success("Run cleared.");
-        return;
-      }
-      toast.error(queueErrorCopy(apiError.code, apiError.message));
-    },
   });
 
+  function discardAndGo(next: number, reset: boolean) {
+    if (!jobId) {
+      if (reset) resetInputs();
+      goTo(next);
+      return;
+    }
+
+    discard.mutate(jobId, {
+      onSuccess: () => {
+        clearJob();
+        if (reset) resetInputs();
+        goTo(next);
+        toast.success("Audio discarded.");
+      },
+      onError: (error) => {
+        const apiError = toApiError(error);
+        if (apiError.code === "job_not_found") {
+          clearJob();
+          if (reset) resetInputs();
+          goTo(next);
+          return;
+        }
+        toast.error("The audio could not be deleted just now. Try again.");
+      },
+    });
+  }
+
+  function abandonJob(next: number) {
+    const id = jobId;
+    clearJob();
+    if (id) void deleteJob(id).catch(() => undefined);
+    goTo(next);
+  }
+
+  const submitting = create.isPending;
   const active =
-    create.isPending ||
+    submitting ||
     Boolean(
       jobId &&
         (jobQuery.isPending ||
@@ -421,10 +488,6 @@ function WorkbenchForm({
     : 0;
   const queueFull = Boolean(health && health.queue.capacity <= 0);
   const estimatedSeconds = estimateSeconds(text);
-  const jobProgress =
-    job?.progress.total && job.progress.current !== null
-      ? clamp(job.progress.current / job.progress.total, 0, 1)
-      : 0;
 
   const canGenerate = Boolean(
     face &&
@@ -433,80 +496,55 @@ function WorkbenchForm({
       health?.ready &&
       !healthError &&
       !active &&
-      !discard.isPending &&
       !holdSeconds &&
       !queueFull &&
       !seedError,
   );
 
-  const gateNote = active
-    ? "Inputs stay locked until this run finishes or is discarded."
-    : holdSeconds > 0
-      ? hold?.reason === "queue_full"
-        ? `The queue is full. Generate reopens in ${holdSeconds} s.`
-        : `The shared run limit was reached. Generate reopens in ${holdSeconds} s.`
-      : queueFull
-        ? "Generate waits for a free queue slot."
-        : !face
-          ? "Add a face image to begin."
-          : !text.trim()
-            ? "Add a line of text to synthesize."
-            : seedError
-              ? seedError
-              : !consent
-                ? "Confirm consent before generating."
-                : healthError
-                  ? "The readiness check failed. Generate stays disabled until it passes."
-                  : !health?.ready
-                    ? "Generate unlocks when the service is ready."
-                    : null;
-
-  function applyPreset(key: PresetKey) {
-    const preset = presets.find((candidate) => candidate.key === key);
-    if (!preset) return;
-
-    setMode(key);
-    setNumVoices(preset.values.num_voices);
-    setTemperature(preset.values.temperature);
-    setSelection(preset.values.selection);
-  }
-
-  function changeCandidates(value: number) {
-    const next = clamp(
-      Math.round(value),
-      caps.candidate_count.min,
-      caps.candidate_count.max,
-    );
-    setMode("custom");
-    setNumVoices(next);
-    if (next > 1 && temperature <= 0.001) {
-      setTemperature(0.1);
-    }
-  }
-
-  function changeTemperature(value: number) {
-    const next = clamp(
-      value,
-      caps.temperature.min,
-      caps.temperature.max,
-    );
-    setMode("custom");
-    setTemperature(next);
-    if (next <= 0.001 && numVoices > 1) {
-      setNumVoices(1);
-    }
-  }
-
-  function changeSelection(value: Selection) {
-    setMode("custom");
-    setSelection(value);
-  }
-
-  function changeSeedFixed(value: boolean) {
-    setSeedFixed(value);
-    if (value && !seedValue) {
-      setSeedValue(String(randomSeed()));
-    }
+  let gate: Gate;
+  if (submitting) {
+    gate = {
+      tone: "muted",
+      text: "Starting the run. This can take a moment.",
+    };
+  } else if (holdSeconds > 0) {
+    gate = {
+      tone: "warning",
+      text:
+        hold?.reason === "queue_full"
+          ? `The demo is busy. Try again in ${holdSeconds} s.`
+          : `You have made several runs recently. Try again in ${holdSeconds} s.`,
+    };
+  } else if (healthPending) {
+    gate = { tone: "muted", text: "Checking that the demo is available." };
+  } else if (healthError) {
+    gate = {
+      tone: "error",
+      text: "The demo cannot reach the server right now.",
+      retry: onRetryHealth,
+    };
+  } else if (!health) {
+    gate = { tone: "muted", text: "Checking that the demo is available." };
+  } else if (!health.ready) {
+    gate = {
+      tone: "warning",
+      text: "The demo is unavailable right now. Generate becomes available when it is ready.",
+    };
+  } else if (queueFull) {
+    gate = {
+      tone: "warning",
+      text: "The demo is busy right now. Try again in a moment.",
+    };
+  } else if (!consent) {
+    gate = {
+      tone: "muted",
+      text: "Confirm the permission note to generate.",
+    };
+  } else {
+    gate = {
+      tone: "ready",
+      text: "Ready to generate. The image is deleted after the attempt.",
+    };
   }
 
   function submit() {
@@ -524,125 +562,111 @@ function WorkbenchForm({
     });
   }
 
+  const complete = [
+    visited.includes(1) && Boolean(face),
+    visited.includes(2) && Boolean(text.trim()),
+    visited.includes(3) && Boolean(jobId),
+    jobStatus === "succeeded",
+  ];
+  const currentStep = jobId ? 4 : step;
+
   return (
-    <div>
-      <StageRail
-        sourceReady={Boolean(face)}
-        lineReady={Boolean(text.trim())}
-        voiceReady
-        sessionReady={consent || Boolean(jobId)}
-        takesReady={jobStatus === "succeeded"}
+    <div ref={rootRef} className="scroll-mt-8">
+      <FlowRail
+        current={currentStep}
+        complete={complete}
+        onSelect={jobId || active ? undefined : goTo}
       />
 
-      <form
-        id="session-setup"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-        className="scroll-mt-6"
-      >
-        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-stretch">
-          <SourceCard
-            face={face}
-            limits={caps.upload}
-            disabled={active}
-            onChange={setFace}
-          />
-          <ScriptCard
-            text={text}
-            maxChars={caps.text.max_chars}
-            disabled={active}
-            onChange={setText}
-          />
-        </div>
-
-        <div className="mt-5">
-          <VoiceSetCard
-            caps={caps}
-            presets={presets}
-            mode={mode}
-            defaultKey={defaultKey}
-            numVoices={numVoices}
-            temperature={temperature}
-            selection={selection}
-            watermark={watermark}
-            seedFixed={seedFixed}
-            seedValue={seedValue}
-            seedError={seedError}
-            disabled={active}
-            onPreset={applyPreset}
-            onCandidates={changeCandidates}
-            onTemperature={changeTemperature}
-            onSelection={changeSelection}
-            onWatermark={setWatermark}
-            onSeedFixed={changeSeedFixed}
-            onSeedValue={setSeedValue}
-          />
-        </div>
-
-        <SessionTransport
-          numVoices={numVoices}
-          temperature={temperature}
-          selection={selection}
-          estimatedSeconds={estimatedSeconds}
-          progress={jobProgress}
-          seedFixed={seedFixed}
-          seedValue={seedValue}
-          consent={consent}
-          onConsent={setConsent}
-          health={health}
-          healthPending={healthPending}
-          healthError={healthError}
-          canGenerate={canGenerate}
-          gateNote={gateNote}
-          submitError={submitError}
-          holdSeconds={holdSeconds}
-          holdReason={hold?.reason ?? null}
-          queueFull={queueFull}
-          submitting={create.isPending}
-          active={active}
-          jobStatus={jobStatus}
-          discarding={discard.isPending}
-        />
-      </form>
-
       {jobId ? (
-        <section
-          ref={outputRef}
-          className="mt-12 scroll-mt-6 border-t border-hairline pt-8"
-        >
-          {jobQuery.isPending ? (
-            <StartingRun />
-          ) : jobQuery.isError ? (
-            <RunUnavailable
-              onClear={() => discard.mutate(jobId)}
-              clearing={discard.isPending}
-            />
-          ) : job ? (
-            job.status === "succeeded" && job.result ? (
+        jobQuery.isPending ? (
+          <StartingRun />
+        ) : jobQuery.isError ? (
+          <RunUnavailable onReset={() => abandonJob(3)} />
+        ) : job ? (
+          job.status === "succeeded" && job.result ? (
+            <div className="mt-6">
               <TakeRoom
                 key={job.job_id}
                 job={job}
                 script={runScript}
-                onDiscard={() => discard.mutate(job.job_id)}
+                onAnother={() => discardAndGo(3, false)}
+                onStartOver={() => discardAndGo(1, true)}
                 discarding={discard.isPending}
               />
-            ) : job.status === "failed" ? (
-              <RunFailure
-                job={job}
-                onDiscard={() => discard.mutate(job.job_id)}
-                discarding={discard.isPending}
-              />
-            ) : (
-              <RunProgress
-                job={job}
-                onDiscard={() => discard.mutate(job.job_id)}
-                discarding={discard.isPending}
-              />
-            )
-          ) : null}
-        </section>
+            </div>
+          ) : job.status === "failed" ? (
+            <RunFailure
+              job={job}
+              onRetry={() => abandonJob(3)}
+              onStartOver={() => {
+                abandonJob(1);
+                resetInputs();
+              }}
+            />
+          ) : (
+            <RunStatus
+              job={job}
+              cancelling={discard.isPending}
+              onCancel={() => discardAndGo(3, false)}
+            />
+          )
+        ) : (
+          <StartingRun />
+        )
+      ) : step === 1 ? (
+        <FaceStep
+          face={face}
+          limits={caps.upload}
+          onChange={(next) => {
+            setFace(next);
+            setConsent(false);
+          }}
+          onContinue={() => goTo(2)}
+        />
+      ) : step === 2 ? (
+        <LineStep
+          text={text}
+          maxChars={caps.text.max_chars}
+          onChange={setText}
+          onBack={() => goTo(1)}
+          onContinue={() => goTo(3)}
+        />
+      ) : face ? (
+        <VoiceStep
+          caps={caps}
+          presets={presets}
+          mode={mode}
+          defaultKey={defaultKey}
+          face={face}
+          text={text}
+          estimatedSeconds={estimatedSeconds}
+          numVoices={numVoices}
+          temperature={temperature}
+          selection={selection}
+          watermark={watermark}
+          seedFixed={seedFixed}
+          seedValue={seedValue}
+          seedError={seedError}
+          consent={consent}
+          disabled={active}
+          submitting={submitting}
+          canGenerate={canGenerate}
+          gate={gate}
+          submitError={submitError}
+          onConsent={setConsent}
+          onPreset={applyPreset}
+          onCandidates={changeCandidates}
+          onTemperature={changeTemperature}
+          onSelection={changeSelection}
+          onWatermark={setWatermark}
+          onSeedFixed={changeSeedFixed}
+          onSeedValue={setSeedValue}
+          onBack={() => goTo(2)}
+          onEditFace={() => goTo(1)}
+          onEditLine={() => goTo(2)}
+          onSubmit={submit}
+        />
       ) : null}
     </div>
   );
@@ -650,314 +674,121 @@ function WorkbenchForm({
 
 function StartingRun() {
   return (
-    <div className="border border-hairline bg-white p-6 sm:p-8">
-      <p className="eyebrow">Run / starting</p>
+    <section className="mt-6 border border-hairline bg-white p-6 sm:p-8">
+      <p className="eyebrow">Creating takes</p>
       <p
         role="status"
-        className="mt-3 flex items-center gap-2 text-body-sm text-graphite"
+        className="mt-4 flex items-center gap-2 text-body-sm text-graphite"
       >
         <Loader2 className="size-4 animate-spin" />
-        Handing the job to the queue…
+        Preparing your run
       </p>
-    </div>
-  );
-}
-
-function RunProgress({
-  job,
-  onDiscard,
-  discarding,
-}: {
-  job: Job;
-  onDiscard: () => void;
-  discarding: boolean;
-}) {
-  const total = job.progress.total;
-  const current = job.progress.current;
-  const hasProgress = total !== null && total > 0 && current !== null;
-  const percent = hasProgress ? Math.min(100, (current / total) * 100) : 0;
-  const rendered =
-    job.progress.stage === "finalizing"
-      ? job.request.num_voices
-      : job.progress.stage === "candidate_ready"
-        ? (current ?? 0)
-        : 0;
-
-  return (
-    <div className="border border-hairline bg-white p-6 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="eyebrow">Run / {job.status}</p>
-          <h2
-            role="status"
-            aria-live="polite"
-            className="mt-3 text-heading-sm"
-          >
-            {job.progress.message || "Working…"}
-          </h2>
-          <p className="tabular mt-2 text-body-sm capitalize text-graphite">
-            {humanizeCode(job.progress.stage)} · job {job.job_id.slice(0, 8)}
-          </p>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onDiscard}
-          disabled={discarding}
-        >
-          {discarding ? <Loader2 className="animate-spin" /> : <Trash2 />}
-          Discard run
-        </Button>
-      </div>
-
-      <div className="mt-6">
-        {hasProgress ? (
-          <Progress value={percent} label="Job progress" />
-        ) : (
-          <div
-            aria-hidden
-            className="h-[2px] w-full overflow-hidden bg-hairline"
-          >
-            <div className="h-full w-1/4 animate-pulse bg-ink" />
-          </div>
-        )}
-        <div className="mt-2 flex justify-between gap-4 text-[11px] uppercase tracking-[0.06em] text-graphite">
-          <span>{humanizeCode(job.progress.stage)}</span>
-          {hasProgress ? (
-            <span className="tabular">
-              {current} / {total}
-            </span>
-          ) : (
-            <span>{job.status === "queued" ? "Queued" : "Running"}</span>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-7 border-t border-hairline pt-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <p className="eyebrow">Take slots</p>
-          <p className="text-[11px] text-graphite">
-            Audio unlocks only when the whole job succeeds.
-          </p>
-        </div>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-          {Array.from({ length: job.request.num_voices }).map((_, index) => {
-            const done = index < rendered;
-            return (
-              <div
-                key={index}
-                className={cn(
-                  "border px-3 py-3 transition-colors",
-                  done
-                    ? "border-electric-violet/40 bg-linen/60"
-                    : "border-hairline bg-white",
-                )}
-              >
-                <p className="tabular text-[10px] font-medium uppercase tracking-[0.07em] text-graphite">
-                  Take {String(index + 1).padStart(2, "0")}
-                </p>
-                <p
-                  className={cn(
-                    "mt-2 text-[11px]",
-                    done ? "text-ink" : "text-smoke",
-                  )}
-                >
-                  {done ? "processed" : "waiting"}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <p className="mt-6 max-w-[620px] text-[11px] leading-relaxed text-graphite">
-        Keep this tab open. Candidate audio appears in the take room when the
-        run finishes. A CUDA run usually takes seconds; a CPU fallback takes
-        longer.
-      </p>
-    </div>
+    </section>
   );
 }
 
 function RunFailure({
   job,
-  onDiscard,
-  discarding,
+  onRetry,
+  onStartOver,
 }: {
   job: Job;
-  onDiscard: () => void;
-  discarding: boolean;
+  onRetry: () => void;
+  onStartOver: () => void;
 }) {
-  const error = job.error;
-  const hint = error ? failureHint(error.code) : null;
-
   return (
-    <div
+    <section
       role="alert"
-      className="border border-error/25 bg-error/5 p-6 sm:p-8"
+      className="mt-6 border border-error/25 bg-error/5 p-6 sm:p-8"
     >
-      <p className="eyebrow text-error">Run / failed</p>
-      <h2 className="mt-3 text-heading-sm text-error">
-        The run did not finish.
-      </h2>
-      <p className="mt-3 max-w-[620px] text-body leading-relaxed text-iron">
-        {error?.message ?? "The synthesis service returned an unknown error."}
+      <p className="eyebrow text-error">Run stopped</p>
+      <h2 className="display-md mt-4">The run stopped early.</h2>
+      <p className="mt-3 max-w-[560px] text-body leading-relaxed text-iron">
+        {runErrorMessage(job.error?.code)}
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        {error ? (
-          <span className="border border-error/25 px-2 py-1 text-[11px] uppercase tracking-[0.06em] text-error">
-            {humanizeCode(error.code)}
-          </span>
-        ) : null}
-        <span className="tabular text-[11px] text-graphite">
-          job {job.job_id.slice(0, 8)}
-        </span>
-      </div>
-      {hint ? (
-        <p className="mt-4 border-l-2 border-electric-violet pl-3 text-body-sm leading-relaxed text-graphite">
-          {hint}
-        </p>
-      ) : null}
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" asChild>
-          <a href="#session-setup">
-            <ArrowUpRight />
-            Adjust inputs
-          </a>
+        <Button type="button" onClick={onRetry}>
+          <RotateCcw />
+          Try again
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onDiscard}
-          disabled={discarding}
-        >
-          {discarding ? <Loader2 className="animate-spin" /> : <Trash2 />}
-          Discard run
+        <Button type="button" variant="ghost" onClick={onStartOver}>
+          Start over
         </Button>
       </div>
-    </div>
+    </section>
   );
 }
 
-function RunUnavailable({
-  onClear,
-  clearing,
-}: {
-  onClear: () => void;
-  clearing: boolean;
-}) {
+function RunUnavailable({ onReset }: { onReset: () => void }) {
   return (
-    <Alert variant="error">
-      <AlertTitle>This run could not be read.</AlertTitle>
-      <AlertDescription>
-        It may have expired, been discarded, or the connection dropped. Clear
-        it to start another run.
-        <div className="mt-4">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onClear}
-            disabled={clearing}
-            className="border-error/30 text-error hover:bg-white"
-          >
-            {clearing ? <Loader2 className="animate-spin" /> : null}
-            Clear run
-          </Button>
-        </div>
-      </AlertDescription>
-    </Alert>
+    <section className="mt-6 border border-hairline bg-white p-6 sm:p-8">
+      <p className="eyebrow">Run unavailable</p>
+      <h2 className="display-md mt-4">We lost track of this run.</h2>
+      <p className="mt-3 max-w-[560px] text-body leading-relaxed text-iron">
+        It may have expired or the connection dropped. Your face and line are
+        still here, so you can try again.
+      </p>
+      <Button type="button" className="mt-6" onClick={onReset}>
+        <RotateCcw />
+        Try another direction
+      </Button>
+    </section>
   );
 }
 
 function ServiceUnavailable({
-  error,
   retrying,
   onRetry,
 }: {
-  error: unknown;
   retrying: boolean;
   onRetry: () => void;
 }) {
-  const apiError = error instanceof ApiError ? error : null;
-
-  const reason =
-    apiError?.code === "server_misconfigured"
-      ? "The frontend server is missing its server-side VOIX_API_KEY."
-      : apiError?.code === "api_unreachable"
-        ? "The synthesis API is not running or cannot be reached from this server."
-        : (apiError?.message ??
-          "The synthesis service did not respond to the capability check.");
-
   return (
-    <div className="mt-6 border border-hairline bg-white p-6 sm:p-8 lg:p-10">
-      <p className="eyebrow">Service / unavailable</p>
-      <h2 className="mt-4 display-md">The live session is offline.</h2>
-      <p className="mt-4 max-w-[620px] text-body leading-relaxed text-iron">
-        {reason} This playground runs only against a real VOIX API. It never
-        runs the model in the browser and never shows simulated output.
+    <section className="mt-6 border border-hairline bg-white p-6 sm:p-10">
+      <p className="eyebrow">Demo unavailable</p>
+      <h2 className="display-md mt-5">The demo is offline right now.</h2>
+      <p className="mt-4 max-w-[560px] text-body leading-relaxed text-iron">
+        It may be starting up or briefly unavailable. Try again in a moment.
       </p>
-      <p className="mt-4 max-w-[620px] border-l-2 border-electric-violet pl-4 text-body-sm leading-relaxed text-graphite">
-        Generation appears only when a real VOIX API is connected and ready. The
-        page never presents pre-recorded or fabricated audio.
+      <Button
+        type="button"
+        variant="outline"
+        className="mt-7"
+        onClick={onRetry}
+        disabled={retrying}
+      >
+        {retrying ? <Loader2 className="animate-spin" /> : <RotateCcw />}
+        Try again
+      </Button>
+      <p className="mt-6 flex items-center gap-2 border-t border-hairline pt-4 text-[11px] text-graphite">
+        <ShieldCheck className="size-3.5" aria-hidden="true" />
+        Every voice in this demo is synthetic. Nothing is pre-recorded.
       </p>
-      {apiError ? (
-        <p className="mt-5 text-[11px] uppercase tracking-[0.06em] text-smoke">
-          {humanizeCode(apiError.code)}
-        </p>
-      ) : null}
-      <div className="mt-7 flex flex-wrap gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onRetry}
-          disabled={retrying}
-        >
-          {retrying ? <Loader2 className="animate-spin" /> : null}
-          Retry connection
-        </Button>
-        <Button asChild variant="ghost">
-          <a
-            href="https://github.com/AdityaWagh19/Voix-F2S-System/blob/main/web/README.md"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Operator setup
-            <ExternalLink />
-          </a>
-        </Button>
-      </div>
-      <p className="mt-6 flex items-center gap-2 text-[11px] text-graphite">
-        <LockKeyhole className="size-3.5" />
-        API keys stay on the server.
-      </p>
-    </div>
+    </section>
   );
 }
 
 function WorkbenchSkeleton() {
   return (
     <div>
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-        {[0, 1].map((item) => (
-          <div key={item} className="border border-hairline bg-white p-6">
+      <div className="border-y border-hairline py-3">
+        <div className="grid grid-cols-4 gap-4">
+          {[0, 1, 2, 3].map((item) => (
+            <Skeleton key={item} className="h-5 w-full" />
+          ))}
+        </div>
+      </div>
+      <div className="mt-6 border border-hairline bg-white">
+        <div className="grid lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
+          <div className="border-b border-hairline p-6 sm:p-8 lg:border-b-0 lg:border-r">
             <Skeleton className="h-3 w-16" />
-            <Skeleton className="mt-4 h-6 w-40" />
-            <Skeleton className="mt-6 h-44 w-full" />
+            <Skeleton className="mt-6 h-10 w-52" />
+            <Skeleton className="mt-5 h-20 w-full" />
           </div>
-        ))}
-      </div>
-      <div className="mt-5 border border-hairline bg-white p-6">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="mt-4 h-8 w-56" />
-        <Skeleton className="mt-6 h-28 w-full" />
-      </div>
-      <div className="mt-5 border border-ink bg-white p-6">
-        <Skeleton className="h-3 w-28" />
-        <Skeleton className="mt-4 h-24 w-full" />
-        <Skeleton className="mt-6 h-11 w-full" />
+          <div className="p-6 sm:p-8">
+            <Skeleton className="h-56 w-full" />
+          </div>
+        </div>
       </div>
     </div>
   );

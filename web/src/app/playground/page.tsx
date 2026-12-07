@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 import { PageIntro } from "@/components/page-intro";
+import { Availability } from "@/components/playground/availability";
 import { FieldBackdrop } from "@/components/playground/field-backdrop";
-import { SystemStatus } from "@/components/playground/system-status";
 import { Workbench } from "@/components/playground/workbench";
 
 export const metadata: Metadata = {
   title: "Playground",
   description:
-    "Run the real VOIX face-to-voice job API as a live session: source, line, candidate takes, consent, real waveforms, and honest rate-limit states.",
+    "Use a face you have permission to use, choose a line, and listen to a few synthetic voices generated live by the VOIX demo.",
 };
 
 export default function PlaygroundPage() {
@@ -17,10 +17,10 @@ export default function PlaygroundPage() {
       <FieldBackdrop />
 
       <PageIntro
-        label="Playground / live session"
+        label="Playground"
         title="Hear what a face suggests."
-        description="Upload a face you have permission to use, keep the validated line or write your own, and send one real job to the local VOIX stack. The session returns synthetic voice takes — not a recording, not an identity match, and not an impersonation."
-        aside={<SystemStatus />}
+        description="Bring a photo you have permission to use, choose a line, and listen to a few synthetic voices built from it. Every run is generated live. The result is a new voice, not a recording of the person in the photo."
+        aside={<Availability />}
       />
 
       <section className="container-page pb-24">

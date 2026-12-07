@@ -1,14 +1,20 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, KeyRound, ShieldCheck, TimerReset } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ShieldCheck,
+  TimerReset,
+  Trash2,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
 const facts = [
-  ["Input", "1 face image"],
-  ["Output", "1–10 synthetic voices"],
-  ["Audio", "24 kHz mono WAV"],
-  ["Runs on", "CUDA or CPU"],
-  ["Weights", "Research-only"],
+  ["Input", "One face photo"],
+  ["Output", "1 to 10 synthetic voices"],
+  ["Audio", "WAV download"],
+  ["Availability", "Live demo"],
+  ["License", "Research-only"],
 ];
 
 const guardrails = [
@@ -18,14 +24,14 @@ const guardrails = [
     value: "Required for every face",
   },
   {
-    icon: KeyRound,
-    label: "API key",
-    value: "Server-side only",
+    icon: Trash2,
+    label: "Privacy",
+    value: "Photo deleted after each attempt",
   },
   {
     icon: TimerReset,
-    label: "Uploads",
-    value: "Deleted after the attempt",
+    label: "Storage",
+    value: "Audio expires after one hour",
   },
 ];
 
@@ -37,13 +43,13 @@ export function OverviewCta() {
           <div>
             <p className="eyebrow">03 / Try it</p>
             <h2 className="display-lg mt-5 max-w-[680px]">
-              Try the demo.
+              Hear it for yourself.
               <br />
               Then read the limits.
             </h2>
             <p className="mt-6 max-w-[540px] text-body leading-relaxed text-iron">
-              Start with a face you have permission to use. Listen closely,
-              check the evidence, and share what you learn.
+              Start with a photo you have permission to use. Listen to the
+              voices it suggests, then check what this demo can and cannot do.
             </p>
             <div className="mt-8 flex flex-wrap gap-2">
               <Button asChild size="lg">
