@@ -504,8 +504,8 @@ export function TakeRoom({
 
       <div className="mt-6 flex flex-col gap-4 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-[580px] text-[11px] leading-relaxed text-graphite">
-          These takes stay available for one hour. Trying another direction
-          deletes them now.
+          These takes stay available for one hour. Trying another direction or
+          starting over deletes them now.
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
