@@ -16,7 +16,7 @@ export function FlowRail({
   onSelect?: (step: number) => void;
 }) {
   return (
-    <nav aria-label="Progress" className="border-y border-hairline">
+    <nav aria-label="Progress" className="border-y border-mist">
       <ol className="grid grid-cols-4">
         {STEPS.map((label, index) => {
           const step = index + 1;
@@ -31,8 +31,8 @@ export function FlowRail({
                   className={cn(
                     "flex size-5 shrink-0 items-center justify-center border text-[9px] font-medium transition-colors duration-300",
                     done || active
-                      ? "border-electric-violet bg-electric-violet text-white"
-                      : "border-hairline bg-white text-graphite",
+                      ? "border-electric-blue bg-electric-blue text-white"
+                      : "border-mist bg-white text-slate",
                   )}
                 >
                   {done ? (
@@ -44,7 +44,7 @@ export function FlowRail({
                 <span
                   className={cn(
                     "truncate text-[9px] font-medium uppercase tracking-[0.07em] transition-colors sm:text-[10px]",
-                    active ? "text-ink" : done ? "text-iron" : "text-graphite",
+                    active ? "text-carbon" : done ? "text-slate" : "text-slate",
                   )}
                 >
                   {label}
@@ -55,8 +55,8 @@ export function FlowRail({
                 className={cn(
                   "mt-2 block h-px origin-left transition-transform duration-500",
                   active || done
-                    ? "scale-x-100 bg-electric-violet"
-                    : "scale-x-0 bg-hairline",
+                    ? "scale-x-100 bg-electric-blue"
+                    : "scale-x-0 bg-mist",
                 )}
               />
             </>
@@ -69,7 +69,7 @@ export function FlowRail({
                   type="button"
                   onClick={() => onSelect?.(step)}
                   aria-current={active ? "step" : undefined}
-                  className="flex w-full flex-col px-2.5 py-3 text-left outline-none transition-colors hover:bg-linen/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-violet sm:px-4"
+                  className="flex w-full flex-col px-2.5 py-3 text-left outline-none transition-colors hover:bg-ash/60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-blue sm:px-4"
                 >
                   {content}
                 </button>

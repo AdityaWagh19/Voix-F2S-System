@@ -19,10 +19,10 @@ function Progress({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(clamped)}
-      className={cn("h-[2px] w-full overflow-hidden bg-hairline", className)}
+      className={cn("h-[2px] w-full overflow-hidden bg-mist", className)}
     >
       <div
-        className="h-full bg-ink transition-[width] duration-500 ease-editorial"
+        className="h-full bg-carbon transition-[width] duration-500 ease-editorial"
         style={{ width: `${clamped}%` }}
       />
     </div>

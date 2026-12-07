@@ -1,5 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
+import { GrowBar } from "@/components/motion/grow-bar";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import {
   Accordion,
   AccordionContent,
@@ -60,90 +62,92 @@ export function Evidence() {
         label="What we found"
         title="The signal is real. It is also modest."
         description={
-          <p className="lead text-iron">
+          <p className="lead text-slate">
             On speakers the model had never heard, VOIX ranked the right voice
             far above chance, and still missed it most of the time.
           </p>
         }
       />
 
-      <div className="mt-10 grid gap-px border border-hairline bg-hairline sm:grid-cols-3">
+      <Stagger className="mt-10 grid gap-px border border-mist bg-mist sm:grid-cols-3">
         {retrieval.map((item) => (
-          <article key={item.label} className="bg-white p-6 sm:p-7">
-            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-graphite">
-              {item.label}
-            </p>
-            <p className="mt-4 text-[44px] font-light leading-none tracking-[-0.04em] tabular text-ink">
-              {item.value}
-            </p>
-            <p className="mt-3 text-body-sm leading-relaxed text-graphite">
-              {item.note}
-            </p>
-
-            <div className="relative mt-6 h-1 bg-linen">
-              <div
-                className="bar-grow h-full bg-ink"
-                style={{ width: `${item.width}%` }}
-              />
-              <span
-                className="absolute -top-1 h-3 w-px bg-electric-violet"
-                style={{ left: `${chanceWidth}%` }}
-                aria-hidden="true"
-              />
-            </div>
-
-            {item.highlight ? (
-              <p className="mt-3 text-[11px] font-medium text-ink">
-                {item.highlight}
+          <StaggerItem key={item.label} className="bg-white p-6 sm:p-7">
+            <article>
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate">
+                {item.label}
               </p>
-            ) : null}
-          </article>
-        ))}
-      </div>
+              <p className="mt-4 text-[44px] font-light leading-none tracking-[-0.04em] tabular text-carbon">
+                {item.value}
+              </p>
+              <p className="mt-3 text-body-sm leading-relaxed text-slate">
+                {item.note}
+              </p>
 
-      <div className="mt-4 grid gap-8 border border-hairline bg-linen p-6 sm:p-8 lg:grid-cols-[1.15fr_0.85fr]">
+              <div className="relative mt-6 h-1 bg-ash">
+                <GrowBar width={item.width} />
+                <span
+                  className="absolute -top-1 h-3 w-px bg-electric-blue"
+                  style={{ left: `${chanceWidth}%` }}
+                  aria-hidden="true"
+                />
+              </div>
+
+              {item.highlight ? (
+                <p className="mt-3 text-[11px] font-medium text-carbon">
+                  {item.highlight}
+                </p>
+              ) : null}
+            </article>
+          </StaggerItem>
+        ))}
+      </Stagger>
+
+      <Reveal
+        className="mt-4 grid gap-8 border border-mist bg-ash p-6 sm:p-8 lg:grid-cols-[1.15fr_0.85fr]"
+        delay={0.08}
+      >
         <div>
           <p className="eyebrow">How to read this</p>
           <h3 className="mt-4 text-heading-sm font-medium tracking-[-0.02em]">
             A retrieval test, not an identity test.
           </h3>
-          <p className="mt-3 max-w-[560px] text-body-sm leading-relaxed text-iron">
+          <p className="mt-3 max-w-[560px] text-body-sm leading-relaxed text-slate">
             The model sees a face and ranks voices from a held-out set. A top-1
             result means the right voice came first. That is evidence of a
             statistical link, not an identity match.
           </p>
-          <p className="mt-4 text-[12px] leading-relaxed text-graphite">
+          <p className="mt-4 text-[12px] leading-relaxed text-slate">
             Chance top-1 is 0.85%, about 1 in 118. The violet marker shows
             chance.
           </p>
         </div>
 
-        <div className="border-t border-hairline pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <div className="border-t border-mist pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           <p className="eyebrow">What this does not show</p>
           <ul className="mt-3">
             {notShown.map((item) => (
               <li
                 key={item}
-                className="flex gap-3 border-b border-hairline py-2.5 first:pt-0 last:border-0 last:pb-0"
+                className="flex gap-3 border-b border-mist py-2.5 first:pt-0 last:border-0 last:pb-0"
               >
                 <span
-                  className="mt-2 size-1 shrink-0 bg-electric-violet"
+                  className="mt-2 size-1 shrink-0 bg-electric-blue"
                   aria-hidden="true"
                 />
-                <span className="text-body-sm leading-relaxed text-iron">
+                <span className="text-body-sm leading-relaxed text-slate">
                   {item}
                 </span>
               </li>
             ))}
           </ul>
         </div>
-      </div>
+      </Reveal>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Accordion
           type="single"
           collapsible
-          className="w-full border-t border-hairline sm:max-w-[560px]"
+          className="w-full border-t border-mist sm:max-w-[560px]"
         >
           <AccordionItem value="metrics">
             <AccordionTrigger className="text-body-sm font-medium">
@@ -154,10 +158,10 @@ export function Evidence() {
                 {metrics.map(([label, value]) => (
                   <div
                     key={label}
-                    className="flex items-baseline justify-between gap-4 border-b border-hairline py-1.5"
+                    className="flex items-baseline justify-between gap-4 border-b border-mist py-1.5"
                   >
-                    <dt className="text-[12px] text-graphite">{label}</dt>
-                    <dd className="text-[13px] font-medium tabular text-ink">
+                    <dt className="text-[12px] text-slate">{label}</dt>
+                    <dd className="text-[13px] font-medium tabular text-carbon">
                       {value}
                     </dd>
                   </div>
@@ -177,7 +181,7 @@ export function Evidence() {
           href="https://github.com/AdityaWagh19/Voix-F2S-System/blob/main/results/RESEARCH_STATUS.md"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex shrink-0 items-center gap-1.5 text-body-sm text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
+          className="inline-flex shrink-0 items-center gap-1.5 text-body-sm text-carbon underline decoration-mist underline-offset-4 hover:decoration-electric-blue"
         >
           Read the full research status
           <ArrowUpRight className="size-3.5" aria-hidden="true" />

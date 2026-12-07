@@ -1049,7 +1049,7 @@ export function VoiceField({
       onDoubleClick={resetView}
       onKeyDown={onKeyDown}
       className={cn(
-        "group/field relative touch-pan-y select-none overflow-hidden bg-white outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-violet",
+        "group/field relative touch-pan-y select-none overflow-hidden bg-white outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-blue",
         className,
       )}
     >
@@ -1061,25 +1061,25 @@ export function VoiceField({
 
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
         <div className="min-w-0">
-          <p className="text-[9px] font-medium uppercase tracking-[0.09em] text-graphite">
+          <p className="text-[9px] font-medium uppercase tracking-[0.09em] text-slate">
             {title}
           </p>
-          <p className="mt-1 truncate text-[10px] leading-none text-smoke">
+          <p className="mt-1 truncate text-[10px] leading-none text-fog">
             {takes} {takes === 1 ? "take" : "takes"}
           </p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1.5 border border-hairline bg-white/85 px-2 py-1 text-[9px] font-medium uppercase leading-none tracking-[0.07em] text-graphite">
+        <span className="inline-flex shrink-0 items-center gap-1.5 border border-mist bg-white/85 px-2 py-1 text-[9px] font-medium uppercase leading-none tracking-[0.07em] text-slate">
           <span
             aria-hidden="true"
             className={cn(
-              "size-1.5 rounded-full",
+              "size-1.5",
               mood === "running"
-                ? "animate-pulse bg-electric-violet"
+                ? "animate-pulse bg-electric-blue"
                 : mood === "ready" || mood === "done"
                   ? "bg-success"
                   : mood === "failed"
                     ? "bg-warning"
-                    : "bg-silver",
+                    : "bg-mist",
             )}
           />
           {moodLabels[mood]}
@@ -1087,7 +1087,7 @@ export function VoiceField({
       </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3">
-        <p className="max-w-[70%] text-[9px] uppercase leading-relaxed tracking-[0.06em] text-smoke">
+        <p className="max-w-[70%] text-[9px] uppercase leading-relaxed tracking-[0.06em] text-fog">
           {descriptor}
         </p>
         <button
@@ -1098,7 +1098,7 @@ export function VoiceField({
             event.stopPropagation();
             resetView();
           }}
-          className="pointer-events-auto inline-flex size-7 items-center justify-center border border-hairline bg-white/85 text-graphite transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet"
+          className="pointer-events-auto inline-flex size-7 items-center justify-center border border-mist bg-white/85 text-slate transition-colors hover:border-carbon hover:text-carbon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue"
         >
           <RotateCcw className="size-3" />
         </button>

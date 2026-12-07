@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
 export function PageIntro({
@@ -22,15 +23,23 @@ export function PageIntro({
     >
       <div className="grid gap-10 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
         <div>
-          <p className="eyebrow">{label}</p>
-          <h1 className="display-lg mt-6 max-w-[760px]">{title}</h1>
+          <Reveal>
+            <p className="eyebrow">{label}</p>
+            <h1 className="display-lg mt-6 max-w-[760px]">{title}</h1>
+          </Reveal>
           {description ? (
-            <div className="mt-6 max-w-[540px] text-body text-iron">
-              {description}
-            </div>
+            <Reveal delay={0.1}>
+              <div className="mt-6 max-w-[540px] text-body text-slate">
+                {description}
+              </div>
+            </Reveal>
           ) : null}
         </div>
-        {aside ? <div className="lg:justify-self-end">{aside}</div> : null}
+        {aside ? (
+          <Reveal className="lg:justify-self-end" delay={0.16}>
+            {aside}
+          </Reveal>
+        ) : null}
       </div>
     </section>
   );

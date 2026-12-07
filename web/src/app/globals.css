@@ -2,7 +2,6 @@
 
 /* --------------------------------------------------------------------------
    VOIX design tokens
-   Source: design/DESIGN.md, design/tokens.json
    The design's pixel spacing names are mapped onto Tailwind's default scale
    (4px = 1, 8px = 2, 16px = 4, 24px = 6, 32px = 8, 48px = 12, 64px = 16,
    96px = 24) instead of redefining the numeric spacing namespace.
@@ -10,25 +9,20 @@
 
 @theme {
   /* Palette */
-  --color-electric-violet: #0007cb;
-  --color-pure-white: #ffffff;
-  --color-canvas-cream: #faf9f6;
-  --color-linen: #f1eee9;
-  --color-stone: #d3cec6;
-  --color-hairline: #dedbd6;
-  --color-ink: #111111;
+  --color-electric-blue: #0000ff;
+  --color-wireframe-green: #098551;
   --color-carbon: #000000;
-  --color-iron: #414141;
-  --color-graphite: #585858;
-  --color-smoke: #888888;
-  --color-ash: #a0a0a0;
-  --color-silver: #b8b8b8;
+  --color-pure-white: #ffffff;
+  --color-ash: #f2f2f2;
+  --color-graphite: #323232;
+  --color-slate: #717886;
+  --color-fog: #999999;
+  --color-mist: #b1b7c3;
 
-  /* Semantic states. The source system has no error color; these are muted
-     additions that stay inside the warm, paper-like palette. */
+  /* Semantic states stay functional; success uses the wireframe green. */
   --color-error: #9b2c1f;
   --color-warning: #8a5a00;
-  --color-success: #2f5d3a;
+  --color-success: #098551;
 
   /* Type scale */
   --text-caption: 12px;
@@ -123,6 +117,18 @@
     }
   }
 
+  @keyframes status-pulse {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+
   @keyframes fade-up {
     from {
       opacity: 0;
@@ -183,25 +189,25 @@
 
 :root {
   /* shadcn/ui semantic bridge */
-  --background: #faf9f6;
-  --foreground: #111111;
+  --background: #ffffff;
+  --foreground: #000000;
   --card: #ffffff;
-  --card-foreground: #111111;
+  --card-foreground: #000000;
   --popover: #ffffff;
-  --popover-foreground: #111111;
+  --popover-foreground: #000000;
   --primary: #000000;
   --primary-foreground: #ffffff;
-  --secondary: #f1eee9;
-  --secondary-foreground: #111111;
-  --muted: #f1eee9;
-  --muted-foreground: #585858;
-  --accent: #f1eee9;
-  --accent-foreground: #111111;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #000000;
+  --muted: #f2f2f2;
+  --muted-foreground: #717886;
+  --accent: #f2f2f2;
+  --accent-foreground: #000000;
   --destructive: #9b2c1f;
   --destructive-foreground: #ffffff;
-  --border: #dedbd6;
-  --input: #dedbd6;
-  --ring: #0007cb;
+  --border: #b1b7c3;
+  --input: #b1b7c3;
+  --ring: #0000ff;
   --radius: 4px;
 }
 
@@ -233,7 +239,7 @@
   *,
   ::before,
   ::after {
-    border-color: var(--color-hairline);
+    border-color: var(--color-mist);
   }
 
   html {
@@ -244,8 +250,8 @@
   }
 
   body {
-    background: var(--color-canvas-cream);
-    color: var(--color-ink);
+    background: var(--color-pure-white);
+    color: var(--color-carbon);
     font-family: var(--font-sans);
     font-size: 16px;
     line-height: 1.5;
@@ -253,12 +259,12 @@
   }
 
   ::selection {
-    background: var(--color-electric-violet);
+    background: var(--color-electric-blue);
     color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-electric-violet);
+    outline: 2px solid var(--color-electric-blue);
     outline-offset: 2px;
   }
 
@@ -272,6 +278,24 @@
 
   svg.lucide {
     stroke-width: 1.75;
+  }
+
+  :where(a, button) svg.lucide-arrow-right,
+  :where(a, button) svg.lucide-arrow-up-right,
+  :where(a, button) svg.lucide-arrow-left {
+    transition: transform 200ms var(--ease-editorial);
+  }
+
+  :where(a, button):hover svg.lucide-arrow-right {
+    transform: translateX(2px);
+  }
+
+  :where(a, button):hover svg.lucide-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
+
+  :where(a, button):hover svg.lucide-arrow-left {
+    transform: translateX(-2px);
   }
 
   button,
@@ -328,7 +352,7 @@
     line-height: 1.4;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-graphite);
+    color: var(--color-slate);
   }
 
   .display-xl {
@@ -365,11 +389,11 @@
   }
 
   .hairline-rule {
-    border-top: 1px solid var(--color-hairline);
+    border-top: 1px solid var(--color-mist);
   }
 
   .paper-panel {
-    border: 1px solid var(--color-hairline);
+    border: 1px solid var(--color-mist);
     border-radius: 4px;
     background: var(--color-pure-white);
   }
@@ -405,9 +429,14 @@
     transform-origin: center;
   }
 
+  .status-pulse {
+    animation: status-pulse 2.8s var(--ease-editorial) infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .reveal-up,
-    .bar-grow {
+    .bar-grow,
+    .status-pulse {
       animation: none;
     }
 
@@ -419,7 +448,7 @@
 
   .legal-copy p {
     margin-top: 16px;
-    color: var(--color-iron);
+    color: var(--color-slate);
     line-height: 1.7;
   }
 
@@ -427,7 +456,7 @@
     margin-top: 16px;
     display: grid;
     gap: 8px;
-    color: var(--color-iron);
+    color: var(--color-slate);
     line-height: 1.6;
   }
 
@@ -443,17 +472,17 @@
     top: 0.7em;
     width: 5px;
     height: 1px;
-    background: var(--color-electric-violet);
+    background: var(--color-electric-blue);
   }
 
   .legal-copy a {
-    color: var(--color-ink);
+    color: var(--color-carbon);
     text-decoration: underline;
     text-underline-offset: 3px;
-    text-decoration-color: var(--color-silver);
+    text-decoration-color: var(--color-mist);
   }
 
   .legal-copy a:hover {
-    text-decoration-color: var(--color-electric-violet);
+    text-decoration-color: var(--color-electric-blue);
   }
 }

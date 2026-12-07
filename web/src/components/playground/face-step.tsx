@@ -36,19 +36,19 @@ export function FaceStep({
             {guidance.map((item) => (
               <li
                 key={item}
-                className="flex gap-2.5 text-[12px] leading-relaxed text-graphite"
+                className="flex gap-2.5 text-[12px] leading-relaxed text-slate"
               >
                 <Check
-                  className="mt-0.5 size-3.5 shrink-0 text-electric-violet"
+                  className="mt-0.5 size-3.5 shrink-0 text-electric-blue"
                   aria-hidden="true"
                 />
                 {item}
               </li>
             ))}
           </ul>
-          <p className="mt-6 flex items-start gap-2 border-t border-hairline pt-4 text-[11px] leading-relaxed text-graphite">
+          <p className="mt-6 flex items-start gap-2 border-t border-mist pt-4 text-[11px] leading-relaxed text-slate">
             <LockKeyhole
-              className="mt-0.5 size-3.5 shrink-0 text-electric-violet"
+              className="mt-0.5 size-3.5 shrink-0 text-electric-blue"
               aria-hidden="true"
             />
             The demo removes hidden file details and deletes its copy after the
@@ -58,7 +58,7 @@ export function FaceStep({
       }
       footer={
         <>
-          <p className="text-[11px] leading-relaxed text-graphite">
+          <p className="text-[11px] leading-relaxed text-slate">
             {face
               ? "The photo is ready. Continue when you are."
               : "JPEG, PNG, or WebP. Add one image to continue."}
@@ -76,10 +76,10 @@ export function FaceStep({
       }
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite">
+        <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate">
           The face
         </p>
-        <p className="flex items-center gap-1.5 text-[11px] text-graphite">
+        <p className="flex items-center gap-1.5 text-[11px] text-slate">
           <ScanFace className="size-3.5" aria-hidden="true" />
           One visible face works best
         </p>

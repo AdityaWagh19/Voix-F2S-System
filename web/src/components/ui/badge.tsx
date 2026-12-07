@@ -8,10 +8,10 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-transparent bg-ink text-white",
-        outline: "border-hairline bg-transparent text-graphite",
-        accent: "border-transparent bg-electric-violet text-white",
-        muted: "border-transparent bg-linen text-graphite",
+        default: "border-transparent bg-carbon text-white",
+        outline: "border-mist bg-transparent text-slate",
+        accent: "border-transparent bg-electric-blue text-white",
+        muted: "border-transparent bg-ash text-slate",
         success: "border-success/25 bg-success/5 text-success",
         warning: "border-warning/25 bg-warning/5 text-warning",
         error: "border-error/25 bg-error/5 text-error",

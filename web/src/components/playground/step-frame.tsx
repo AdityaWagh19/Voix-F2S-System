@@ -16,14 +16,14 @@ export function StepFrame({
   footer?: React.ReactNode;
 }) {
   return (
-    <section className="mt-6 scroll-mt-8 border border-hairline bg-white">
+    <section className="mt-6 scroll-mt-8 border border-mist bg-white">
       <div className="grid lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
-        <div className="border-b border-hairline p-6 sm:p-8 lg:border-b-0 lg:border-r">
+        <div className="border-b border-mist p-6 sm:p-8 lg:border-b-0 lg:border-r">
           <p className="eyebrow">
             {index} / {label}
           </p>
           <h2 className="display-md mt-5 max-w-[380px]">{title}</h2>
-          <p className="mt-4 max-w-[380px] text-body leading-relaxed text-iron">
+          <p className="mt-4 max-w-[380px] text-body leading-relaxed text-slate">
             {description}
           </p>
           {aside}
@@ -31,7 +31,7 @@ export function StepFrame({
         <div className="min-w-0 p-6 sm:p-8">{children}</div>
       </div>
       {footer ? (
-        <div className="flex flex-col-reverse gap-3 border-t border-hairline px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="flex flex-col-reverse gap-3 border-t border-mist px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           {footer}
         </div>
       ) : null}

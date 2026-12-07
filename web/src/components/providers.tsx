@@ -30,18 +30,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
         toastOptions={{
           classNames: {
             toast:
-              "!rounded-[4px] !border !border-hairline !bg-white !font-sans !text-ink !shadow-none",
+              "!rounded-[4px] !border !border-mist !bg-white !font-sans !text-carbon !shadow-none",
             title: "!text-body-sm !font-medium",
-            description: "!text-body-sm !text-graphite",
+            description: "!text-body-sm !text-slate",
             actionButton:
-              "!rounded-[4px] !bg-ink !font-sans !text-white !text-body-sm",
+              "!rounded-[4px] !bg-carbon !font-sans !text-white !text-body-sm",
             cancelButton:
-              "!rounded-[4px] !bg-linen !font-sans !text-ink !text-body-sm",
-            closeButton: "!border-hairline !bg-white !text-graphite",
+              "!rounded-[4px] !bg-ash !font-sans !text-carbon !text-body-sm",
+            closeButton: "!border-mist !bg-white !text-slate",
             error: "!border-error/30",
             success: "!border-success/30",
             warning: "!border-warning/30",
-            info: "!border-hairline",
+            info: "!border-mist",
           },
         }}
       />

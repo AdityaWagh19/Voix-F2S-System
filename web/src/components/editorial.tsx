@@ -1,3 +1,4 @@
+import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
 export function SectionLabel({
@@ -37,14 +38,17 @@ export function SectionIntro({
         className,
       )}
     >
-      <div>
+      <Reveal>
         <SectionLabel index={index}>{label}</SectionLabel>
         <h2 className="display-md mt-5 max-w-[680px]">{title}</h2>
-      </div>
+      </Reveal>
       {description ? (
-        <div className="max-w-[440px] text-body text-iron lg:justify-self-end">
+        <Reveal
+          className="max-w-[440px] text-body text-slate lg:justify-self-end"
+          delay={0.1}
+        >
           {description}
-        </div>
+        </Reveal>
       ) : null}
     </div>
   );
@@ -60,7 +64,7 @@ export function MetaTag({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 border border-hairline px-2 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.06em] text-graphite",
+        "inline-flex items-center gap-1.5 border border-mist px-2 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.06em] text-slate",
         className,
       )}
     >

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
+import { LineReveal, Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { CandidateFan } from "./candidate-fan";
 
@@ -9,37 +10,34 @@ export function Hero() {
     <section className="container-page pb-12 pt-16 lg:pb-16 lg:pt-24">
       <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
         <div>
-          <p
-            className="eyebrow reveal-up flex items-center gap-2.5"
-            style={{ animationDelay: "60ms" }}
-          >
-            <span
-              className="size-1.5 shrink-0 bg-electric-violet"
-              aria-hidden="true"
-            />
-            Face → voice / research demo
-          </p>
-          <h1
-            className="display-xl reveal-up mt-8 max-w-[720px]"
-            style={{ animationDelay: "120ms" }}
-          >
-            A face is a hint.
-            <br />
-            The voice is
-            <br />
-            <span className="text-electric-violet">generated</span>.
+          <Reveal y={10}>
+            <p className="eyebrow flex items-center gap-2.5">
+              <span
+                className="size-1.5 shrink-0 bg-electric-blue"
+                aria-hidden="true"
+              />
+              Face → voice / research demo
+            </p>
+          </Reveal>
+          <h1 className="display-xl mt-8 max-w-[720px]">
+            <LineReveal delay={0.08}>A face is a hint.</LineReveal>
+            <LineReveal delay={0.16}>The voice is</LineReveal>
+            <LineReveal delay={0.24}>
+              <span className="text-electric-blue">generated</span>.
+            </LineReveal>
           </h1>
         </div>
 
-        <div
-          className="reveal-up max-w-[400px] lg:justify-self-end"
-          style={{ animationDelay: "200ms" }}
+        <Reveal
+          className="max-w-[400px] lg:justify-self-end"
+          delay={0.18}
+          y={20}
         >
-          <p className="lead text-iron">
+          <p className="lead text-slate">
             A face holds a faint hint of how someone might sound. VOIX reads
             that hint and creates a small set of new voices from it.
           </p>
-          <p className="mt-5 border-t border-hairline pt-4 text-[13px] leading-relaxed text-graphite">
+          <p className="mt-5 border-t border-mist pt-4 text-[13px] leading-relaxed text-slate">
             Every result is a new synthetic voice. It is not a recording of the
             person in the photo, and it is not an identity match.
           </p>
@@ -52,19 +50,21 @@ export function Hero() {
             </Button>
             <Link
               href="/licenses"
-              className="inline-flex items-center gap-1.5 text-body-sm font-medium text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
+              className="inline-flex items-center gap-1.5 text-body-sm font-medium text-carbon underline decoration-mist underline-offset-4 hover:decoration-electric-blue"
             >
               Read the limits
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
-          <p className="mt-6 text-[12px] leading-relaxed text-graphite">
+          <p className="mt-6 text-[12px] leading-relaxed text-slate">
             One photo. Up to ten synthetic voices.
           </p>
-        </div>
+        </Reveal>
       </div>
 
-      <CandidateFan />
+      <Reveal className="mt-12 lg:mt-16" delay={0.28} y={24}>
+        <CandidateFan />
+      </Reveal>
     </section>
   );
 }

@@ -27,8 +27,8 @@ export function WaveBars({
         <span
           key={index}
           className={cn(
-            "w-[2px] shrink-0 bg-ink/70",
-            index === 21 ? "bg-electric-violet" : "",
+            "w-[2px] shrink-0 bg-carbon/70",
+            index === 21 ? "bg-electric-blue" : "",
             barClassName,
           )}
           style={{ height: `${Math.round(value * 100)}%` }}

@@ -19,18 +19,18 @@ function SheetContent({
 }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/30" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-carbon/30" />
       <DialogPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 z-50 flex h-full w-[min(360px,88vw)] flex-col gap-8 border-hairline bg-canvas-cream p-6 outline-none",
+          "fixed inset-y-0 z-50 flex h-full w-[min(360px,88vw)] flex-col gap-8 border-mist bg-white p-6 outline-none",
           side === "right" ? "right-0 border-l" : "left-0 border-r",
           className,
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-5 top-5 rounded-[4px] p-1 text-graphite outline-none transition-colors hover:bg-linen hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet">
+        <DialogPrimitive.Close className="absolute right-5 top-5 rounded-[4px] p-1 text-slate outline-none transition-colors hover:bg-ash hover:text-carbon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue">
           <X className="size-4" />
           <span className="sr-only">Close menu</span>
         </DialogPrimitive.Close>
@@ -57,7 +57,7 @@ function SheetTitle({
     <DialogPrimitive.Title
       data-slot="sheet-title"
       className={cn(
-        "text-heading-sm font-medium tracking-[-0.02em] text-ink",
+        "text-heading-sm font-medium tracking-[-0.02em] text-carbon",
         className,
       )}
       {...props}
@@ -72,7 +72,7 @@ function SheetDescription({
   return (
     <DialogPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-body-sm text-graphite", className)}
+      className={cn("text-body-sm text-slate", className)}
       {...props}
     />
   );

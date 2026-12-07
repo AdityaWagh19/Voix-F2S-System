@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
 import { SectionIntro } from "@/components/editorial";
+import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/badge";
 
 type LicenseTone = "open" | "restricted";
@@ -110,15 +111,15 @@ export function LicenseMatrix() {
         label="License matrix"
         title="Every layer has its own terms."
         description={
-          <p className="lead text-iron">
+          <p className="lead text-slate">
             The code is yours to read and adapt. The weights, face data, and
             upstream models each have their own conditions.
           </p>
         }
       />
 
-      <div className="mt-10 border border-hairline bg-white">
-        <div className="hidden grid-cols-[1.05fr_0.38fr_1fr] gap-6 border-b border-hairline bg-linen px-5 py-3 md:grid">
+      <Reveal className="mt-10 border border-mist bg-white">
+        <div className="hidden grid-cols-[1.05fr_0.38fr_1fr] gap-6 border-b border-mist bg-ash px-5 py-3 md:grid">
           <span className="eyebrow">Component</span>
           <span className="eyebrow">License</span>
           <span className="eyebrow">Notes and source</span>
@@ -126,31 +127,31 @@ export function LicenseMatrix() {
 
         {groups.map((group) => (
           <div key={group.title}>
-            <div className="border-b border-hairline bg-canvas-cream px-5 py-2.5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-graphite">
+            <div className="border-b border-mist bg-white px-5 py-2.5">
+              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate">
                 {group.title}
               </p>
             </div>
             {group.rows.map((row) => (
               <div
                 key={row.name}
-                className="grid gap-2 border-b border-hairline px-5 py-4 last:border-0 md:grid-cols-[1.05fr_0.38fr_1fr] md:items-start md:gap-6"
+                className="group grid gap-2 border-b border-mist px-5 py-4 transition-colors duration-150 ease-editorial last:border-0 hover:bg-ash/60 md:grid-cols-[1.05fr_0.38fr_1fr] md:items-start md:gap-6"
               >
-                <p className="text-body-sm font-medium leading-relaxed text-ink">
+                <p className="text-body-sm font-medium leading-relaxed text-carbon">
                   {row.name}
                 </p>
                 <div>
                   <LicenseBadge row={row} />
                 </div>
                 <div>
-                  <p className="text-[12px] leading-relaxed text-graphite">
+                  <p className="text-[12px] leading-relaxed text-slate">
                     {row.note}
                   </p>
                   <a
                     href={row.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
+                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-carbon underline decoration-mist underline-offset-4 hover:decoration-electric-blue"
                   >
                     {row.source}
                     <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -160,12 +161,12 @@ export function LicenseMatrix() {
             ))}
           </div>
         ))}
-      </div>
+      </Reveal>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-graphite">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate">
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-1.5 bg-ink" aria-hidden="true" />
+            <span className="size-1.5 bg-carbon" aria-hidden="true" />
             Permissive license
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -173,7 +174,7 @@ export function LicenseMatrix() {
             Review required
           </span>
         </div>
-        <p className="text-[12px] text-graphite">
+        <p className="text-[12px] text-slate">
           Common web libraries are permissively licensed and not listed here.
         </p>
       </div>

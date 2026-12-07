@@ -59,12 +59,12 @@ export function LineStep({
       description="Keep it to a sentence or two for the quickest result. Every take will speak this exact line."
       aside={
         <>
-          <ul className="mt-6 space-y-2.5 text-[12px] leading-relaxed text-graphite">
+          <ul className="mt-6 space-y-2.5 text-[12px] leading-relaxed text-slate">
             <li>Short lines are faster to generate.</li>
             <li>This demo is built for English text.</li>
             <li>Edit the line before generating, not during a run.</li>
           </ul>
-          <p className="mt-6 border-t border-hairline pt-4 text-[11px] leading-relaxed text-graphite">
+          <p className="mt-6 border-t border-mist pt-4 text-[11px] leading-relaxed text-slate">
             The line is shown with the result so you can hear exactly what was
             spoken.
           </p>
@@ -77,7 +77,7 @@ export function LineStep({
             Back
           </Button>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <p className="tabular text-[11px] text-graphite">
+            <p className="tabular text-[11px] text-slate">
               {seconds ? `About ${seconds} s per take` : "Add a line to continue"}
             </p>
             <Button
@@ -103,10 +103,10 @@ export function LineStep({
               onClick={() => onChange(sample.text)}
               aria-pressed={selected}
               className={cn(
-                "border px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.07em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
+                "border px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.07em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue",
                 selected
-                  ? "border-ink bg-ink text-white"
-                  : "border-hairline bg-white text-graphite hover:border-ink hover:bg-linen hover:text-ink",
+                  ? "border-carbon bg-carbon text-white"
+                  : "border-mist bg-white text-slate hover:border-carbon hover:bg-ash hover:text-carbon",
               )}
             >
               {sample.label}
@@ -117,7 +117,7 @@ export function LineStep({
           <button
             type="button"
             onClick={() => onChange("")}
-            className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.07em] text-graphite transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet"
+            className="inline-flex items-center gap-1.5 border border-transparent px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.07em] text-slate transition-colors hover:text-carbon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue"
           >
             <Eraser className="size-3" />
             Clear
@@ -129,11 +129,11 @@ export function LineStep({
         <div className="flex items-baseline justify-between gap-4">
           <Label
             htmlFor="script"
-            className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite"
+            className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate"
           >
             Text to speak
           </Label>
-          <span className="tabular text-[11px] text-graphite">
+          <span className="tabular text-[11px] text-slate">
             {text.length} / {maxChars}
           </span>
         </div>
@@ -152,10 +152,10 @@ export function LineStep({
 
       <div
         id="script-note"
-        className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[11px] text-graphite"
+        className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[11px] text-slate"
       >
         <span>{long ? "A longer line takes more time." : "English text."}</span>
-        <span className="tabular text-ink">
+        <span className="tabular text-carbon">
           {seconds ? `About ${seconds} s per take` : "No line yet"}
         </span>
       </div>

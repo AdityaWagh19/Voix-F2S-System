@@ -1,6 +1,7 @@
 import { ArrowUpRight, Check, ShieldAlert, X } from "lucide-react";
 
 import { SectionIntro } from "@/components/editorial";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 
 const can = [
@@ -31,7 +32,7 @@ export function Permissions() {
         label="Permissions"
         title="Use the code. Don't deploy the model."
         description={
-          <p className="lead text-iron">
+          <p className="lead text-slate">
             The MIT license covers the repository. It does not override upstream
             model terms, dataset rights, or the consent rule for a person&apos;s
             face.
@@ -39,8 +40,8 @@ export function Permissions() {
         }
       />
 
-      <div className="mt-10 grid gap-px border border-hairline bg-hairline md:grid-cols-2">
-        <div className="bg-white p-6 sm:p-8">
+      <Stagger className="mt-10 grid gap-px border border-mist bg-mist md:grid-cols-2">
+        <StaggerItem className="bg-white p-6 sm:p-8">
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center border border-success/25 bg-success/5 text-success">
               <Check className="size-4" aria-hidden="true" />
@@ -53,21 +54,21 @@ export function Permissions() {
             {can.map((item) => (
               <li
                 key={item}
-                className="flex gap-3 border-b border-hairline py-3 first:pt-0 last:border-0 last:pb-0"
+                className="flex gap-3 border-b border-mist py-3 first:pt-0 last:border-0 last:pb-0"
               >
                 <Check
                   className="mt-0.5 size-3.5 shrink-0 text-success"
                   aria-hidden="true"
                 />
-                <span className="text-body-sm leading-relaxed text-iron">
+                <span className="text-body-sm leading-relaxed text-slate">
                   {item}
                 </span>
               </li>
             ))}
           </ul>
-        </div>
+        </StaggerItem>
 
-        <div className="bg-white p-6 sm:p-8">
+        <StaggerItem className="bg-white p-6 sm:p-8">
           <div className="flex items-center gap-2.5">
             <span className="flex size-8 items-center justify-center border border-error/20 bg-error/5 text-error">
               <X className="size-4" aria-hidden="true" />
@@ -80,22 +81,22 @@ export function Permissions() {
             {cannot.map((item) => (
               <li
                 key={item}
-                className="flex gap-3 border-b border-hairline py-3 first:pt-0 last:border-0 last:pb-0"
+                className="flex gap-3 border-b border-mist py-3 first:pt-0 last:border-0 last:pb-0"
               >
                 <X
                   className="mt-0.5 size-3.5 shrink-0 text-error"
                   aria-hidden="true"
                 />
-                <span className="text-body-sm leading-relaxed text-iron">
+                <span className="text-body-sm leading-relaxed text-slate">
                   {item}
                 </span>
               </li>
             ))}
           </ul>
-        </div>
-      </div>
+        </StaggerItem>
+      </Stagger>
 
-      <div className="mt-4 border border-warning/25 bg-warning/5 p-5 sm:p-6">
+      <Reveal className="mt-4 border border-warning/25 bg-warning/5 p-5 sm:p-6" delay={0.08}>
         <div className="flex gap-3">
           <ShieldAlert
             className="mt-0.5 size-4 shrink-0 text-warning"
@@ -105,10 +106,10 @@ export function Permissions() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-warning">
               Current status
             </p>
-            <h3 className="mt-2 text-subheading font-medium tracking-[-0.02em] text-ink">
+            <h3 className="mt-2 text-subheading font-medium tracking-[-0.02em] text-carbon">
               Public and commercial use is blocked.
             </h3>
-            <p className="mt-2 max-w-[680px] text-body-sm leading-relaxed text-iron">
+            <p className="mt-2 max-w-[680px] text-body-sm leading-relaxed text-slate">
               VoxCeleb2 data, InsightFace models, and StyleTTS2 weights keep
               VOIX research-only. Public use would need a license review, clear
               rights to the weights, documented consent, disclosure, and a
@@ -118,8 +119,8 @@ export function Permissions() {
             <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-warning/20 pt-4">
               {status.map(([label, value]) => (
                 <div key={label} className="flex items-baseline gap-2">
-                  <dt className="text-[12px] text-graphite">{label}</dt>
-                  <dd className="text-[12px] font-medium text-ink">{value}</dd>
+                  <dt className="text-[12px] text-slate">{label}</dt>
+                  <dd className="text-[12px] font-medium text-carbon">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -148,7 +149,7 @@ export function Permissions() {
             </div>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

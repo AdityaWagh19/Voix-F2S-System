@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 
+import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf9f6",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({
@@ -39,8 +40,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="min-h-screen bg-canvas-cream text-ink antialiased">
+      <body className="min-h-screen bg-white text-carbon antialiased">
         <Providers>
+          <ScrollProgress />
           <SiteHeader />
           {children}
           <SiteFooter />

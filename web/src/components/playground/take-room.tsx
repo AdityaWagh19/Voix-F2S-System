@@ -236,7 +236,7 @@ export function TakeRoom({
         }}
       />
 
-      <div className="border-b border-hairline pb-6">
+      <div className="border-b border-mist pb-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="eyebrow">Your takes</p>
@@ -248,27 +248,27 @@ export function TakeRoom({
             >
               Listen to your takes.
             </h2>
-            <p className="mt-3 max-w-[560px] text-body leading-relaxed text-iron">
+            <p className="mt-3 max-w-[560px] text-body leading-relaxed text-slate">
               {candidates.length === 1
                 ? "This is a new synthetic voice from the face and line you chose."
                 : "Each take is a new synthetic voice from the same face and line. Listen to all of them before you choose one."}
             </p>
           </div>
 
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] uppercase tracking-[0.06em] text-graphite">
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] uppercase tracking-[0.06em] text-slate">
             <span>
               {candidates.length}{" "}
               {candidates.length === 1 ? "take" : "takes"}
             </span>
-            <span className="h-3 w-px bg-hairline" aria-hidden="true" />
+            <span className="h-3 w-px bg-mist" aria-hidden="true" />
             <span>WAV downloads</span>
           </p>
         </div>
 
         {script ? (
-          <blockquote className="mt-6 max-w-[820px] border-l-2 border-electric-violet pl-4">
+          <blockquote className="mt-6 max-w-[820px] border-l-2 border-electric-blue pl-4">
             <p className="eyebrow">The line you used</p>
-            <p className="mt-1 text-body-sm leading-relaxed text-iron">
+            <p className="mt-1 text-body-sm leading-relaxed text-slate">
               {script}
             </p>
           </blockquote>
@@ -309,15 +309,15 @@ export function TakeRoom({
         live={playing}
         wide
         title="Voice field"
-        className="mt-6 h-[190px] border border-hairline sm:h-[210px]"
+        className="mt-6 h-[190px] border border-mist sm:h-[210px]"
       />
 
-      <div className="mt-4 border border-hairline bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-5 py-3">
+      <div className="mt-4 border border-mist bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mist px-5 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="eyebrow">Now playing</span>
-            <span className="h-3 w-px bg-hairline" aria-hidden="true" />
-            <span className="tabular text-body-sm text-ink">
+            <span className="h-3 w-px bg-mist" aria-hidden="true" />
+            <span className="tabular text-body-sm text-carbon">
               {currentLabel} of {candidates.length}
             </span>
 
@@ -325,7 +325,7 @@ export function TakeRoom({
               <div
                 role="group"
                 aria-label="A/B compare"
-                className="ml-1 flex overflow-hidden border border-hairline"
+                className="ml-1 flex overflow-hidden border border-mist"
               >
                 {(["A", "B"] as const).map((slot) => {
                   const index = slot === "A" ? pinnedA : pinnedB;
@@ -341,11 +341,11 @@ export function TakeRoom({
                         }
                       }}
                       className={cn(
-                        "flex h-8 items-center gap-1.5 px-3 text-[10px] font-medium uppercase tracking-[0.07em] transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-violet",
+                        "flex h-8 items-center gap-1.5 px-3 text-[10px] font-medium uppercase tracking-[0.07em] transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-blue",
                         selected
-                          ? "bg-ink text-white"
-                          : "bg-white text-graphite hover:bg-linen hover:text-ink",
-                        slot === "B" && "border-l border-hairline",
+                          ? "bg-carbon text-white"
+                          : "bg-white text-slate hover:bg-ash hover:text-carbon",
+                        slot === "B" && "border-l border-mist",
                       )}
                     >
                       {slot}
@@ -365,10 +365,10 @@ export function TakeRoom({
               aria-pressed={loop}
               onClick={() => setLoop((value) => !value)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 border px-3 text-[10px] font-medium uppercase tracking-[0.07em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
+                "inline-flex h-8 items-center gap-1.5 border px-3 text-[10px] font-medium uppercase tracking-[0.07em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue",
                 loop
-                  ? "border-ink bg-ink text-white"
-                  : "border-hairline bg-white text-graphite hover:border-ink hover:text-ink",
+                  ? "border-carbon bg-carbon text-white"
+                  : "border-mist bg-white text-slate hover:border-carbon hover:text-carbon",
               )}
             >
               <Repeat2 className="size-3" />
@@ -377,7 +377,7 @@ export function TakeRoom({
 
             <a
               href={audioUrl(job.job_id, active.index, true)}
-              className="inline-flex h-8 items-center gap-1.5 border border-hairline bg-white px-3 text-[10px] font-medium uppercase tracking-[0.07em] text-graphite transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet"
+              className="inline-flex h-8 items-center gap-1.5 border border-mist bg-white px-3 text-[10px] font-medium uppercase tracking-[0.07em] text-slate transition-colors hover:border-carbon hover:text-carbon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue"
             >
               <Download className="size-3" />
               Download
@@ -395,10 +395,10 @@ export function TakeRoom({
                 playing ? `Pause ${currentLabel}` : `Play ${currentLabel}`
               }
               className={cn(
-                "flex size-12 shrink-0 items-center justify-center rounded-[4px] border border-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet disabled:cursor-not-allowed disabled:opacity-40 sm:size-14",
+                "flex size-12 shrink-0 items-center justify-center rounded-[4px] border border-carbon transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue disabled:cursor-not-allowed disabled:opacity-40 sm:size-14",
                 playing
-                  ? "bg-ink text-white hover:bg-carbon"
-                  : "bg-white text-ink hover:bg-linen",
+                  ? "bg-carbon text-white hover:bg-carbon"
+                  : "bg-white text-carbon hover:bg-ash",
               )}
             >
               {playing ? (
@@ -427,7 +427,7 @@ export function TakeRoom({
                   error={waveform.status === "error"}
                 />
               )}
-              <div className="tabular mt-2 flex items-center justify-between gap-4 text-[11px] text-graphite">
+              <div className="tabular mt-2 flex items-center justify-between gap-4 text-[11px] text-slate">
                 <span>
                   {waveform.status === "loading"
                     ? "Reading the audio"
@@ -440,7 +440,7 @@ export function TakeRoom({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-hairline pt-4 text-[11px] leading-relaxed text-graphite">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-mist pt-4 text-[11px] leading-relaxed text-slate">
             <p>
               {compareReady
                 ? `Comparing ${takeLabel(pinnedA as number)} with ${takeLabel(
@@ -468,15 +468,15 @@ export function TakeRoom({
           ) : null}
         </div>
 
-        <div className="border-t border-hairline">
+        <div className="border-t border-mist">
           <div className="flex items-center justify-between gap-4 px-5 py-3">
             <p className="eyebrow">Takes</p>
-            <p className="hidden text-[11px] text-graphite sm:block">
+            <p className="hidden text-[11px] text-slate sm:block">
               Click a waveform to seek.
             </p>
           </div>
 
-          <ol className="divide-y divide-hairline border-t border-hairline">
+          <ol className="divide-y divide-mist border-t border-mist">
             {candidates.map((candidate) => (
               <TakeRow
                 key={candidate.index}
@@ -502,8 +502,8 @@ export function TakeRoom({
         </div>
       </div>
 
-      <div className="mt-6 flex flex-col gap-4 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-[580px] text-[11px] leading-relaxed text-graphite">
+      <div className="mt-6 flex flex-col gap-4 border-t border-mist pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-[580px] text-[11px] leading-relaxed text-slate">
           These takes stay available for one hour. Trying another direction or
           starting over deletes them now.
         </p>
@@ -573,13 +573,13 @@ function TakeRow({
       aria-current={active ? "true" : undefined}
       className={cn(
         "relative grid gap-3 px-5 py-4 transition-colors sm:px-6 md:grid-cols-[190px_minmax(0,1fr)_auto] md:items-center md:gap-5",
-        active && "bg-linen/55",
+        active && "bg-ash/55",
       )}
     >
       {active ? (
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 w-[2px] bg-electric-violet"
+          className="absolute inset-y-0 left-0 w-[2px] bg-electric-blue"
         />
       ) : null}
 
@@ -590,10 +590,10 @@ function TakeRow({
           disabled={audioError}
           aria-label={playing && active ? `Pause ${label}` : `Play ${label}`}
           className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-[4px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet disabled:cursor-not-allowed disabled:opacity-40",
+            "flex size-9 shrink-0 items-center justify-center rounded-[4px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue disabled:cursor-not-allowed disabled:opacity-40",
             active && playing
-              ? "border-ink bg-ink text-white"
-              : "border-hairline bg-white text-ink hover:border-ink hover:bg-linen",
+              ? "border-carbon bg-carbon text-white"
+              : "border-mist bg-white text-carbon hover:border-carbon hover:bg-ash",
           )}
         >
           {active && playing ? (
@@ -607,12 +607,12 @@ function TakeRow({
           <p
             className={cn(
               "tabular text-[11px] font-medium uppercase tracking-[0.07em]",
-              active ? "text-ink" : "text-graphite",
+              active ? "text-carbon" : "text-slate",
             )}
           >
             {label}
           </p>
-          <p className="mt-1 text-[11px] leading-none text-graphite">
+          <p className="mt-1 text-[11px] leading-none text-slate">
             {active ? (playing ? "Playing" : "Selected") : "Ready"}
           </p>
         </div>
@@ -634,7 +634,7 @@ function TakeRow({
             error={waveform.status === "error"}
           />
         )}
-        <div className="tabular mt-1 flex justify-between gap-3 text-[10px] text-graphite">
+        <div className="tabular mt-1 flex justify-between gap-3 text-[10px] text-slate">
           <span>
             {waveform.status === "loading"
               ? "Reading"
@@ -651,7 +651,7 @@ function TakeRow({
       <div className="flex items-center justify-between gap-3 md:justify-end">
         {compare ? (
           <div className="flex items-center gap-1">
-            <span className="mr-1 hidden text-[9px] uppercase tracking-[0.07em] text-graphite sm:inline">
+            <span className="mr-1 hidden text-[9px] uppercase tracking-[0.07em] text-slate sm:inline">
               Pin
             </span>
             {(["A", "B"] as const).map((slot) => {
@@ -664,10 +664,10 @@ function TakeRow({
                   aria-label={`Pin ${label} as ${slot}`}
                   aria-pressed={pinned}
                   className={cn(
-                    "flex size-7 items-center justify-center border text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
+                    "flex size-7 items-center justify-center border text-[10px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue",
                     pinned
-                      ? "border-ink bg-ink text-white"
-                      : "border-hairline bg-white text-graphite hover:border-ink hover:text-ink",
+                      ? "border-carbon bg-carbon text-white"
+                      : "border-mist bg-white text-slate hover:border-carbon hover:text-carbon",
                   )}
                 >
                   {slot}
@@ -680,7 +680,7 @@ function TakeRow({
         <a
           href={audioUrl(jobId, candidate.index, true)}
           aria-label={`Download ${label} as WAV`}
-          className="inline-flex size-7 items-center justify-center border border-hairline bg-white text-graphite transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet"
+          className="inline-flex size-7 items-center justify-center border border-mist bg-white text-slate transition-colors hover:border-carbon hover:text-carbon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue"
         >
           <Download className="size-3" />
         </a>

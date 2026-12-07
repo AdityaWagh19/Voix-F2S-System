@@ -164,7 +164,7 @@ export function FaceDrop({
             onPointerLeave={() => setTilt({ x: 0, y: 0, active: false })}
           >
             <div
-              className="relative overflow-hidden border border-hairline bg-linen transition-transform duration-200 ease-editorial will-change-transform [transform-style:preserve-3d]"
+              className="relative overflow-hidden border border-mist bg-ash transition-transform duration-200 ease-editorial will-change-transform [transform-style:preserve-3d]"
               style={{
                 transform:
                   tilt.active && !reduce
@@ -182,7 +182,7 @@ export function FaceDrop({
               />
               <svg
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 size-full text-electric-violet opacity-[0.18]"
+                className="pointer-events-none absolute inset-0 size-full text-electric-blue opacity-[0.18]"
               >
                 <defs>
                   <pattern
@@ -198,10 +198,10 @@ export function FaceDrop({
               </svg>
               <span
                 aria-hidden="true"
-                className="scan-line pointer-events-none absolute inset-x-0 top-0 h-px bg-electric-violet/70"
+                className="scan-line pointer-events-none absolute inset-x-0 top-0 h-px bg-electric-blue/70"
               />
               <span
-                className="absolute bottom-2 left-2 border border-hairline bg-white px-2 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.06em] text-graphite"
+                className="absolute bottom-2 left-2 border border-mist bg-white px-2 py-1 text-[10px] font-medium uppercase leading-none tracking-[0.06em] text-slate"
                 style={{ transform: "translateZ(16px)" }}
               >
                 Preview
@@ -210,13 +210,13 @@ export function FaceDrop({
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-body font-medium text-ink">
+            <p className="truncate text-body font-medium text-carbon">
               {value.file.name}
             </p>
-            <p className="mt-1 text-body-sm text-graphite">
+            <p className="mt-1 text-body-sm text-slate">
               {value.width} by {value.height} px, {formatBytes(value.file.size)}
             </p>
-            <p className="mt-3 text-[12px] leading-relaxed text-graphite">
+            <p className="mt-3 text-[12px] leading-relaxed text-slate">
               This preview stays in your browser until you remove it. The demo
               deletes its copy of the image after the run.
             </p>
@@ -248,21 +248,21 @@ export function FaceDrop({
         <div
           {...rootProps}
           className={cn(
-            "group flex min-h-[248px] cursor-pointer flex-col items-center justify-center border border-dashed border-stone bg-white px-5 py-10 text-center outline-none transition-colors hover:border-ink hover:bg-linen/40 focus-visible:border-electric-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
-            isDragActive && "border-electric-violet bg-linen",
+            "group flex min-h-[248px] cursor-pointer flex-col items-center justify-center border border-dashed border-mist bg-white px-5 py-10 text-center outline-none transition-colors hover:border-carbon hover:bg-ash/40 focus-visible:border-electric-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue",
+            isDragActive && "border-electric-blue bg-ash",
             disabled &&
-              "cursor-not-allowed border-hairline opacity-50 hover:border-hairline hover:bg-white",
+              "cursor-not-allowed border-mist opacity-50 hover:border-mist hover:bg-white",
           )}
         >
           <span
             aria-hidden="true"
             className="relative mb-5 block h-[84px] w-[132px] select-none [perspective:520px]"
           >
-            <span className="absolute inset-0 translate-x-2 translate-y-2 border border-hairline bg-linen" />
-            <span className="absolute inset-0 translate-x-1 translate-y-1 border border-electric-violet/30 bg-white" />
+            <span className="absolute inset-0 translate-x-2 translate-y-2 border border-mist bg-ash" />
+            <span className="absolute inset-0 translate-x-1 translate-y-1 border border-electric-blue/30 bg-white" />
             <svg
               viewBox="0 0 132 84"
-              className="relative size-full border border-hairline bg-white text-ink transition-transform duration-500 ease-editorial [transform-style:preserve-3d] group-hover:[transform:rotateX(13deg)_rotateY(-13deg)] group-focus-visible:[transform:rotateX(13deg)_rotateY(-13deg)]"
+              className="relative size-full border border-mist bg-white text-carbon transition-transform duration-500 ease-editorial [transform-style:preserve-3d] group-hover:[transform:rotateX(13deg)_rotateY(-13deg)] group-focus-visible:[transform:rotateX(13deg)_rotateY(-13deg)]"
             >
               <defs>
                 <pattern
@@ -334,10 +334,10 @@ export function FaceDrop({
                 <text x="10" y="11">FACE</text>
               </g>
             </svg>
-            <span className="scan-line pointer-events-none absolute inset-x-1 top-3 h-px bg-electric-violet/60" />
+            <span className="scan-line pointer-events-none absolute inset-x-1 top-3 h-px bg-electric-blue/60" />
             {reading ? (
               <span className="absolute inset-0 flex items-center justify-center bg-white/70">
-                <Loader2 className="size-4 animate-spin text-electric-violet" />
+                <Loader2 className="size-4 animate-spin text-electric-blue" />
               </span>
             ) : null}
           </span>
@@ -345,12 +345,12 @@ export function FaceDrop({
           <p className="mt-5 text-subheading">
             {reading ? "Checking the image…" : "Drop a face image"}
           </p>
-          <p className="mt-2 text-body-sm text-graphite">
+          <p className="mt-2 text-body-sm text-slate">
             {reading ? "Decoding dimensions." : "or click to browse"}
           </p>
           <p
             id="face-upload-note"
-            className="mt-6 text-[12px] leading-relaxed text-smoke"
+            className="mt-6 text-[12px] leading-relaxed text-fog"
           >
             JPEG, PNG, or WebP. Up to {maxMb} MB. From{" "}
             {limits.min_dimension} to {limits.max_dimension} px.

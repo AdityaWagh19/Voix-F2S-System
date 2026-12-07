@@ -1,5 +1,7 @@
 import { AudioLines, Code2, Database } from "lucide-react";
 
+import { Stagger, StaggerItem } from "@/components/motion/reveal";
+
 const layers = [
   {
     icon: Code2,
@@ -27,29 +29,37 @@ const layers = [
 export function LicenseSummary() {
   return (
     <section className="container-page pb-4">
-      <div className="grid gap-px border border-hairline bg-hairline md:grid-cols-3">
+      <Stagger className="grid gap-px border border-mist bg-mist md:grid-cols-3">
         {layers.map((layer) => {
           const Icon = layer.icon;
           return (
-            <article key={layer.label} className="bg-white p-6">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium tabular text-graphite">
-                  {layer.index}
-                </span>
-                <Icon className="size-4 text-graphite" aria-hidden="true" />
-              </div>
-              <p className="eyebrow mt-6">{layer.label}</p>
-              <h2 className="mt-2 text-heading-sm font-medium tracking-[-0.02em]">
-                {layer.title}
-              </h2>
-              <p className="mt-3 text-body-sm leading-relaxed text-graphite">
-                {layer.body}
-              </p>
-            </article>
+            <StaggerItem
+              key={layer.label}
+              className="group bg-white p-6 transition-colors duration-200 ease-editorial hover:bg-white"
+            >
+              <article>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium tabular text-slate">
+                    {layer.index}
+                  </span>
+                  <Icon
+                    className="size-4 text-slate transition-[color,transform] duration-300 ease-editorial group-hover:scale-110 group-hover:text-carbon"
+                    aria-hidden="true"
+                  />
+                </div>
+                <p className="eyebrow mt-6">{layer.label}</p>
+                <h2 className="mt-2 text-heading-sm font-medium tracking-[-0.02em]">
+                  {layer.title}
+                </h2>
+                <p className="mt-3 text-body-sm leading-relaxed text-slate">
+                  {layer.body}
+                </p>
+              </article>
+            </StaggerItem>
           );
         })}
-      </div>
-      <p className="mt-3 text-[12px] leading-relaxed text-graphite">
+      </Stagger>
+      <p className="mt-3 text-[12px] leading-relaxed text-slate">
         A plain-language summary, not legal advice. The upstream license text
         controls.
       </p>

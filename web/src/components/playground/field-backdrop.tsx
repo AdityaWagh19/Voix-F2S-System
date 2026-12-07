@@ -48,7 +48,7 @@ export function FieldBackdrop() {
       >
         <svg
           viewBox="0 0 600 600"
-          className="blob-drift size-full text-electric-violet opacity-90"
+          className="blob-drift size-full text-electric-blue opacity-90"
         >
           <g fill="none" stroke="currentColor" strokeWidth="0.9">
             <path
@@ -106,7 +106,7 @@ export function FieldBackdrop() {
       >
         <svg
           viewBox="0 0 320 320"
-          className="blob-drift size-full text-electric-violet opacity-70"
+          className="blob-drift size-full text-electric-blue opacity-70"
           style={{ animationDuration: "36s", animationDelay: "-8s" }}
         >
           <g fill="none" stroke="currentColor" strokeWidth="0.8">
@@ -133,7 +133,7 @@ export function FieldBackdrop() {
       >
         <svg
           viewBox="0 0 280 280"
-          className="preset-orbit size-full text-electric-violet opacity-60 [animation-duration:64s]"
+          className="preset-orbit size-full text-electric-blue opacity-60 [animation-duration:64s]"
         >
           <g
             fill="none"
@@ -154,7 +154,7 @@ export function FieldBackdrop() {
 
       <svg
         aria-hidden="true"
-        className="absolute inset-0 size-full text-ink/[0.075]"
+        className="absolute inset-0 size-full text-carbon/[0.075]"
       >
         <defs>
           <pattern

@@ -43,13 +43,13 @@ function TooltipContent({
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(
-          "z-50 max-w-xs rounded-[4px] bg-ink px-3 py-2 text-[12px] leading-4 text-white",
+          "z-50 max-w-xs rounded-[4px] bg-carbon px-3 py-2 text-[12px] leading-4 text-white",
           className,
         )}
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="fill-ink" />
+        <TooltipPrimitive.Arrow className="fill-carbon" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );

@@ -34,7 +34,7 @@ export function RunStatus({
   return (
     <section
       aria-labelledby="run-status-title"
-      className="mt-6 border border-hairline bg-white"
+      className="mt-6 border border-mist bg-white"
     >
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 p-6 sm:p-8">
@@ -45,7 +45,7 @@ export function RunStatus({
           <p
             role="status"
             aria-live="polite"
-            className="mt-4 text-body leading-relaxed text-iron"
+            className="mt-4 text-body leading-relaxed text-slate"
           >
             This usually takes a few seconds. Keep this tab open and the takes
             will appear here when the run finishes.
@@ -53,7 +53,7 @@ export function RunStatus({
 
           <div className="mt-7">
             <div
-              className="h-[3px] w-full overflow-hidden bg-hairline"
+              className="h-[3px] w-full overflow-hidden bg-mist"
               role="progressbar"
               aria-label="Run progress"
               aria-valuemin={0}
@@ -62,19 +62,19 @@ export function RunStatus({
             >
               <div
                 className={cn(
-                  "h-full bg-electric-violet transition-[width] duration-700 ease-editorial",
+                  "h-full bg-electric-blue transition-[width] duration-700 ease-editorial",
                   queued && "animate-pulse",
                 )}
                 style={{ width: `${Math.max(percent, queued ? 8 : 2)}%` }}
               />
             </div>
-            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-[11px] text-graphite">
+            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-[11px] text-slate">
               <span>{status}</span>
               <span className="tabular">{percent}%</span>
             </div>
           </div>
 
-          <div className="mt-7 border-t border-hairline pt-5">
+          <div className="mt-7 border-t border-mist pt-5">
             <p className="eyebrow">Your takes</p>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
               {Array.from({ length: total }).map((_, index) => {
@@ -85,17 +85,17 @@ export function RunStatus({
                     className={cn(
                       "border px-3 py-3 transition-colors",
                       done
-                        ? "border-electric-violet/40 bg-linen/60"
-                        : "border-hairline bg-white",
+                        ? "border-electric-blue/40 bg-ash/60"
+                        : "border-mist bg-white",
                     )}
                   >
-                    <p className="tabular text-[10px] font-medium uppercase tracking-[0.07em] text-graphite">
+                    <p className="tabular text-[10px] font-medium uppercase tracking-[0.07em] text-slate">
                       Take {String(index + 1).padStart(2, "0")}
                     </p>
                     <p
                       className={cn(
                         "mt-1.5 text-[11px]",
-                        done ? "text-ink" : "text-smoke",
+                        done ? "text-carbon" : "text-fog",
                       )}
                     >
                       {done ? "Ready" : "Waiting"}
@@ -107,7 +107,7 @@ export function RunStatus({
           </div>
         </div>
 
-        <div className="border-t border-hairline bg-linen/45 lg:border-l lg:border-t-0">
+        <div className="border-t border-mist bg-ash/45 lg:border-l lg:border-t-0">
           <VoiceField
             takes={total}
             temperature={job.request.temperature}
@@ -122,8 +122,8 @@ export function RunStatus({
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t border-hairline px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p className="text-[11px] leading-relaxed text-graphite">
+      <div className="flex flex-col gap-3 border-t border-mist px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p className="text-[11px] leading-relaxed text-slate">
           You can cancel while the demo is working. Nothing is kept from a
           cancelled run.
         </p>

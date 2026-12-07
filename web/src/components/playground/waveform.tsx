@@ -333,7 +333,7 @@ export function WaveformSeeker({
           : `${Math.round(current * 100)} percent`
       }
       className={cn(
-        "relative cursor-crosshair touch-none select-none rounded-[2px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet",
+        "relative cursor-crosshair touch-none select-none rounded-[2px] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue",
         className,
       )}
       onPointerDown={(event) => {
@@ -388,14 +388,14 @@ export function WaveformSeeker({
       {preview !== null ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-px bg-ink/30"
+          className="pointer-events-none absolute inset-y-0 w-px bg-carbon/30"
           style={{ left: `${preview * 100}%` }}
         />
       ) : null}
       {showPreview && preview !== null ? (
         <span
           aria-hidden="true"
-          className="tabular pointer-events-none absolute z-10 border border-hairline bg-white px-1.5 py-0.5 text-[10px] leading-none text-ink"
+          className="tabular pointer-events-none absolute z-10 border border-mist bg-white px-1.5 py-0.5 text-[10px] leading-none text-carbon"
           style={{
             left: `clamp(30px, ${preview * 100}%, calc(100% - 30px))`,
             top: -22,
@@ -409,12 +409,12 @@ export function WaveformSeeker({
         <>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 w-px bg-electric-violet"
+            className="pointer-events-none absolute inset-y-0 w-px bg-electric-blue"
             style={{ left: `${current * 100}%` }}
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-1 size-1.5 -translate-x-1/2 rotate-45 bg-electric-violet"
+            className="pointer-events-none absolute -top-1 size-1.5 -translate-x-1/2 rotate-45 bg-electric-blue"
             style={{ left: `${current * 100}%` }}
           />
         </>
@@ -441,7 +441,7 @@ export function WaveformPlaceholder({
       <span
         className={cn(
           "w-full border-t border-dashed",
-          error ? "border-error/30" : "border-hairline",
+          error ? "border-error/30" : "border-mist",
         )}
       />
     </div>

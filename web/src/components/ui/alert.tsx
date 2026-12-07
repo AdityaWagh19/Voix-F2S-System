@@ -8,7 +8,7 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-hairline bg-white text-iron",
+        default: "border-mist bg-white text-slate",
         warning: "border-warning/25 bg-warning/5 text-warning",
         error: "border-error/25 bg-error/5 text-error",
         success: "border-success/25 bg-success/5 text-success",

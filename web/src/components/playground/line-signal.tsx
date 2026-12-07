@@ -56,13 +56,13 @@ export function LineSignal({
   }
 
   return (
-    <div className="mt-4 border-t border-hairline pt-3">
-      <div className="flex items-center justify-between gap-3 text-[9px] font-medium uppercase tracking-[0.08em] text-graphite">
+    <div className="mt-4 border-t border-mist pt-3">
+      <div className="flex items-center justify-between gap-3 text-[9px] font-medium uppercase tracking-[0.08em] text-slate">
         <span className="inline-flex items-center gap-1.5">
-          <AudioWaveform className="size-3 text-electric-violet" />
+          <AudioWaveform className="size-3 text-electric-blue" />
           Line signal
         </span>
-        <span className="text-smoke">
+        <span className="text-fog">
           {hover !== null && text.trim()
             ? `Preview ${Math.round(hover * text.length)} / ${text.length} chars`
             : "Visual only"}
@@ -73,9 +73,9 @@ export function LineSignal({
         aria-hidden="true"
         onPointerMove={onPointerMove}
         onPointerLeave={() => setHover(null)}
-        className="relative mt-2 flex h-10 cursor-crosshair items-center gap-px overflow-hidden border-b border-hairline pb-1"
+        className="relative mt-2 flex h-10 cursor-crosshair items-center gap-px overflow-hidden border-b border-mist pb-1"
       >
-        <span className="absolute inset-x-0 top-1/2 h-px bg-hairline" />
+        <span className="absolute inset-x-0 top-1/2 h-px bg-mist" />
         {values.map((value, index) => {
           const position = index / (BAR_COUNT - 1);
           const near =
@@ -86,8 +86,8 @@ export function LineSignal({
               key={index}
               className={
                 near
-                  ? "signal-bar relative flex-1 bg-electric-violet transition-[height,background-color] duration-300 ease-editorial"
-                  : "signal-bar relative flex-1 bg-ink/30 transition-[height,background-color] duration-500 ease-editorial"
+                  ? "signal-bar relative flex-1 bg-electric-blue transition-[height,background-color] duration-300 ease-editorial"
+                  : "signal-bar relative flex-1 bg-carbon/30 transition-[height,background-color] duration-500 ease-editorial"
               }
               style={{
                 height: `${Math.round(value * 100)}%`,
@@ -98,18 +98,18 @@ export function LineSignal({
         })}
         {text ? (
           <span
-            className="absolute inset-y-0 w-px bg-electric-violet/70 transition-[left] duration-300 ease-editorial"
+            className="absolute inset-y-0 w-px bg-electric-blue/70 transition-[left] duration-300 ease-editorial"
             style={{ left: `calc(${cursor * 100}% - 1px)` }}
           />
         ) : null}
         {hover !== null && text.trim() ? (
           <>
             <span
-              className="pointer-events-none absolute inset-y-0 w-px bg-ink/35"
+              className="pointer-events-none absolute inset-y-0 w-px bg-carbon/35"
               style={{ left: `${hover * 100}%` }}
             />
             <span
-              className="pointer-events-none absolute -top-1 size-1.5 -translate-x-1/2 rotate-45 bg-ink/55"
+              className="pointer-events-none absolute -top-1 size-1.5 -translate-x-1/2 rotate-45 bg-carbon/55"
               style={{ left: `${hover * 100}%` }}
             />
           </>

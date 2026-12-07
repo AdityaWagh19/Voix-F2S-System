@@ -12,7 +12,7 @@ function ToggleGroup({
     <ToggleGroupPrimitive.Root
       data-slot="toggle-group"
       className={cn(
-        "flex w-full items-stretch overflow-hidden rounded-[4px] border border-hairline bg-white",
+        "flex w-full items-stretch overflow-hidden rounded-[4px] border border-mist bg-white",
         className,
       )}
       {...props}
@@ -28,7 +28,7 @@ function ToggleGroupItem({
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
       className={cn(
-        "inline-flex h-10 flex-1 items-center justify-center gap-2 px-3 text-body-sm text-graphite transition-colors hover:bg-linen hover:text-ink data-[state=on]:bg-ink data-[state=on]:text-white focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-violet disabled:pointer-events-none disabled:opacity-40 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-hairline",
+        "inline-flex h-10 flex-1 items-center justify-center gap-2 px-3 text-body-sm text-slate transition-colors hover:bg-ash hover:text-carbon data-[state=on]:bg-carbon data-[state=on]:text-white focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-electric-blue disabled:pointer-events-none disabled:opacity-40 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-mist",
         className,
       )}
       {...props}

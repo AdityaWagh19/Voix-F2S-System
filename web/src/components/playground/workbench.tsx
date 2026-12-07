@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RotateCcw, ShieldCheck } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 
 import { type FaceSelection } from "@/components/playground/face-drop";
@@ -255,6 +256,7 @@ function WorkbenchForm({
   } | null>(null);
   const [clock, setClock] = useState(() => Date.now());
   const rootRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
 
   const jobQuery = useQuery({
     queryKey: ["voix", "job", jobId],
@@ -578,7 +580,23 @@ function WorkbenchForm({
         onSelect={jobId || active ? undefined : goTo}
       />
 
-      {jobId ? (
+      <motion.div
+        key={
+          jobId
+            ? `job-${jobId}-${
+                jobStatus === "succeeded"
+                  ? "done"
+                  : jobStatus === "failed"
+                    ? "failed"
+                    : "run"
+              }`
+            : `step-${step}`
+        }
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        animate={reduce ? undefined : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {jobId ? (
         jobQuery.isPending ? (
           <StartingRun />
         ) : jobQuery.isError ? (
@@ -668,17 +686,18 @@ function WorkbenchForm({
           onSubmit={submit}
         />
       ) : null}
+      </motion.div>
     </div>
   );
 }
 
 function StartingRun() {
   return (
-    <section className="mt-6 border border-hairline bg-white p-6 sm:p-8">
+    <section className="mt-6 border border-mist bg-white p-6 sm:p-8">
       <p className="eyebrow">Creating takes</p>
       <p
         role="status"
-        className="mt-4 flex items-center gap-2 text-body-sm text-graphite"
+        className="mt-4 flex items-center gap-2 text-body-sm text-slate"
       >
         <Loader2 className="size-4 animate-spin" />
         Preparing your run
@@ -703,7 +722,7 @@ function RunFailure({
     >
       <p className="eyebrow text-error">Run stopped</p>
       <h2 className="display-md mt-4">The run stopped early.</h2>
-      <p className="mt-3 max-w-[560px] text-body leading-relaxed text-iron">
+      <p className="mt-3 max-w-[560px] text-body leading-relaxed text-slate">
         {runErrorMessage(job.error?.code)}
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
@@ -721,10 +740,10 @@ function RunFailure({
 
 function RunUnavailable({ onReset }: { onReset: () => void }) {
   return (
-    <section className="mt-6 border border-hairline bg-white p-6 sm:p-8">
+    <section className="mt-6 border border-mist bg-white p-6 sm:p-8">
       <p className="eyebrow">Run unavailable</p>
       <h2 className="display-md mt-4">We lost track of this run.</h2>
-      <p className="mt-3 max-w-[560px] text-body leading-relaxed text-iron">
+      <p className="mt-3 max-w-[560px] text-body leading-relaxed text-slate">
         It may have expired or the connection dropped. Your face and line are
         still here, so you can try again.
       </p>
@@ -744,10 +763,10 @@ function ServiceUnavailable({
   onRetry: () => void;
 }) {
   return (
-    <section className="mt-6 border border-hairline bg-white p-6 sm:p-10">
+    <section className="mt-6 border border-mist bg-white p-6 sm:p-10">
       <p className="eyebrow">Demo unavailable</p>
       <h2 className="display-md mt-5">The demo is offline right now.</h2>
-      <p className="mt-4 max-w-[560px] text-body leading-relaxed text-iron">
+      <p className="mt-4 max-w-[560px] text-body leading-relaxed text-slate">
         It may be starting up or briefly unavailable. Try again in a moment.
       </p>
       <Button
@@ -760,7 +779,7 @@ function ServiceUnavailable({
         {retrying ? <Loader2 className="animate-spin" /> : <RotateCcw />}
         Try again
       </Button>
-      <p className="mt-6 flex items-center gap-2 border-t border-hairline pt-4 text-[11px] text-graphite">
+      <p className="mt-6 flex items-center gap-2 border-t border-mist pt-4 text-[11px] text-slate">
         <ShieldCheck className="size-3.5" aria-hidden="true" />
         Every voice in this demo is synthetic. Nothing is pre-recorded.
       </p>
@@ -771,16 +790,16 @@ function ServiceUnavailable({
 function WorkbenchSkeleton() {
   return (
     <div>
-      <div className="border-y border-hairline py-3">
+      <div className="border-y border-mist py-3">
         <div className="grid grid-cols-4 gap-4">
           {[0, 1, 2, 3].map((item) => (
             <Skeleton key={item} className="h-5 w-full" />
           ))}
         </div>
       </div>
-      <div className="mt-6 border border-hairline bg-white">
+      <div className="mt-6 border border-mist bg-white">
         <div className="grid lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
-          <div className="border-b border-hairline p-6 sm:p-8 lg:border-b-0 lg:border-r">
+          <div className="border-b border-mist p-6 sm:p-8 lg:border-b-0 lg:border-r">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="mt-6 h-10 w-52" />
             <Skeleton className="mt-5 h-20 w-full" />

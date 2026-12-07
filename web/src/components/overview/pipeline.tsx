@@ -6,6 +6,7 @@ import {
   Volume2,
 } from "lucide-react";
 
+import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import {
   Accordion,
   AccordionContent,
@@ -54,47 +55,49 @@ export function Pipeline() {
           </>
         }
         description={
-          <p className="lead text-iron">
+          <p className="lead text-slate">
             Every run follows the same path. No identity lookup happens at any
             stage.
           </p>
         }
       />
 
-      <div className="mt-10 grid gap-px border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+      <Stagger className="mt-10 grid gap-px border border-mist bg-mist sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, index) => {
           const Icon = step.icon;
           return (
-            <article
+            <StaggerItem
               key={step.title}
-              className="group bg-canvas-cream p-5 transition-colors duration-200 ease-editorial hover:bg-white sm:p-6"
+              className="group bg-white p-5 transition-colors duration-200 ease-editorial hover:bg-white sm:p-6"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium tabular text-graphite">
-                  0{index + 1}
-                </span>
-                <Icon
-                  className="size-4 text-graphite transition-colors group-hover:text-ink"
-                  aria-hidden="true"
-                />
-              </div>
+              <article>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium tabular text-slate">
+                    0{index + 1}
+                  </span>
+                  <Icon
+                    className="size-4 text-slate transition-[color,transform] duration-300 ease-editorial group-hover:scale-110 group-hover:text-carbon"
+                    aria-hidden="true"
+                  />
+                </div>
 
-              <h3 className="mt-7 text-subheading font-medium tracking-[-0.02em]">
-                {step.title}
-              </h3>
-              <p className="mt-3 text-body-sm leading-relaxed text-graphite">
-                {step.body}
-              </p>
-              <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.06em] text-ink">
-                {step.tag}
-              </p>
-            </article>
+                <h3 className="mt-7 text-subheading font-medium tracking-[-0.02em]">
+                  {step.title}
+                </h3>
+                <p className="mt-3 text-body-sm leading-relaxed text-slate">
+                  {step.body}
+                </p>
+                <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.06em] text-carbon">
+                  {step.tag}
+                </p>
+              </article>
+            </StaggerItem>
           );
         })}
-      </div>
+      </Stagger>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[12px] leading-relaxed text-graphite">
+        <p className="text-[12px] leading-relaxed text-slate">
           The models stay fixed. Only the voice sampling changes between
           requests.
         </p>
@@ -102,7 +105,7 @@ export function Pipeline() {
           href="https://github.com/AdityaWagh19/Voix-F2S-System/blob/main/docs/ARCHITECTURE.md"
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-body-sm text-iron underline-offset-4 hover:text-ink hover:underline"
+          className="inline-flex items-center gap-1.5 text-body-sm text-slate underline-offset-4 hover:text-carbon hover:underline"
         >
           Read the architecture note
           <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -112,7 +115,7 @@ export function Pipeline() {
       <Accordion
         type="single"
         collapsible
-        className="mt-6 border-t border-hairline"
+        className="mt-6 border-t border-mist"
       >
         <AccordionItem value="technical">
           <AccordionTrigger className="text-body-sm font-medium">

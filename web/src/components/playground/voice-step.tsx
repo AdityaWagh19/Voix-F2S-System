@@ -93,7 +93,7 @@ function FaceThumb({ file }: { file: File }) {
     <img
       src={url}
       alt=""
-      className="size-14 shrink-0 border border-hairline object-cover"
+      className="size-14 shrink-0 border border-mist object-cover"
     />
   );
 }
@@ -179,7 +179,7 @@ export function VoiceStep({
         ? "bg-warning"
         : gate.tone === "error"
           ? "bg-error"
-          : "bg-silver";
+          : "bg-mist";
 
   return (
     <form
@@ -194,22 +194,22 @@ export function VoiceStep({
         title="Choose a direction."
         description="Each take is a new voice that fits the same face. More takes give you more to compare, and take a little longer."
         aside={
-          <div className="mt-6 border-t border-hairline pt-5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite">
+          <div className="mt-6 border-t border-mist pt-5">
+            <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate">
               Your run
             </p>
 
             <div className="mt-4 flex items-start gap-3">
               <FaceThumb file={face.file} />
               <div className="min-w-0 flex-1">
-                <p className="text-body-sm font-medium text-ink">Face ready</p>
-                <p className="mt-1 truncate text-[11px] text-graphite">
+                <p className="text-body-sm font-medium text-carbon">Face ready</p>
+                <p className="mt-1 truncate text-[11px] text-slate">
                   {face.file.name}
                 </p>
                 <button
                   type="button"
                   onClick={onEditFace}
-                  className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
+                  className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-carbon underline decoration-mist underline-offset-4 hover:decoration-electric-blue"
                 >
                   <Pencil className="size-3" />
                   Change face
@@ -217,39 +217,39 @@ export function VoiceStep({
               </div>
             </div>
 
-            <div className="mt-5 border-t border-hairline pt-4">
+            <div className="mt-5 border-t border-mist pt-4">
               <div className="flex items-start justify-between gap-3">
-                <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite">
+                <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate">
                   The line
                 </p>
                 <button
                   type="button"
                   onClick={onEditLine}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-ink underline decoration-silver underline-offset-4 hover:decoration-electric-violet"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-carbon underline decoration-mist underline-offset-4 hover:decoration-electric-blue"
                 >
                   <Pencil className="size-3" />
                   Edit
                 </button>
               </div>
-              <p className="mt-2 line-clamp-3 text-[12px] leading-relaxed text-iron">
+              <p className="mt-2 line-clamp-3 text-[12px] leading-relaxed text-slate">
                 {text}
               </p>
             </div>
 
-            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-hairline pt-4">
+            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-mist pt-4">
               <div>
-                <dt className="text-[10px] uppercase tracking-[0.08em] text-graphite">
+                <dt className="text-[10px] uppercase tracking-[0.08em] text-slate">
                   Takes
                 </dt>
-                <dd className="tabular mt-1 text-body-sm text-ink">
+                <dd className="tabular mt-1 text-body-sm text-carbon">
                   {numVoices}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase tracking-[0.08em] text-graphite">
+                <dt className="text-[10px] uppercase tracking-[0.08em] text-slate">
                   Speech
                 </dt>
-                <dd className="tabular mt-1 text-body-sm text-ink">
+                <dd className="tabular mt-1 text-body-sm text-carbon">
                   {estimatedSeconds ? `About ${estimatedSeconds} s` : "None"}
                 </dd>
               </div>
@@ -287,10 +287,10 @@ export function VoiceStep({
         }
       >
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite">
+          <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate">
             Pick a direction
           </p>
-          <p className="text-[11px] text-graphite">
+          <p className="text-[11px] text-slate">
             Same face. Same line. A different amount of range.
           </p>
         </div>
@@ -306,10 +306,10 @@ export function VoiceStep({
                 onClick={() => onPreset(preset.key)}
                 aria-pressed={selected}
                 className={cn(
-                  "group flex min-h-[160px] flex-col justify-between border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet disabled:cursor-not-allowed disabled:opacity-40",
+                  "group flex min-h-[160px] flex-col justify-between border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue disabled:cursor-not-allowed disabled:opacity-40",
                   selected
-                    ? "border-ink bg-ink text-white"
-                    : "border-hairline bg-white text-ink hover:border-ink hover:bg-linen/50",
+                    ? "border-carbon bg-carbon text-white"
+                    : "border-mist bg-white text-carbon hover:border-carbon hover:bg-ash/50",
                 )}
               >
                 <div>
@@ -323,7 +323,7 @@ export function VoiceStep({
                           "border px-1.5 py-1 text-[9px] font-medium uppercase leading-none tracking-[0.07em]",
                           selected
                             ? "border-white/30 text-white/75"
-                            : "border-electric-violet/30 text-electric-violet",
+                            : "border-electric-blue/30 text-electric-blue",
                         )}
                       >
                         Default
@@ -333,7 +333,7 @@ export function VoiceStep({
                   <p
                     className={cn(
                       "mt-2 text-[11px] leading-relaxed",
-                      selected ? "text-white/70" : "text-graphite",
+                      selected ? "text-white/70" : "text-slate",
                     )}
                   >
                     {preset.blurb}
@@ -344,7 +344,7 @@ export function VoiceStep({
                   <span
                     className={cn(
                       "tabular text-[10px] uppercase tracking-[0.06em]",
-                      selected ? "text-white/65" : "text-graphite",
+                      selected ? "text-white/65" : "text-slate",
                     )}
                   >
                     {preset.values.num_voices}{" "}
@@ -357,7 +357,7 @@ export function VoiceStep({
                     active={selected}
                     className={cn(
                       "h-9 w-16 shrink-0 transition-colors",
-                      selected ? "text-white/70" : "text-electric-violet",
+                      selected ? "text-white/70" : "text-electric-blue",
                     )}
                   />
                 </div>
@@ -367,14 +367,14 @@ export function VoiceStep({
         </div>
 
         {mode === "custom" ? (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-hairline bg-linen/60 px-3 py-2">
-            <p className="text-[11px] text-graphite">Custom settings</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border border-mist bg-ash/60 px-3 py-2">
+            <p className="text-[11px] text-slate">Custom settings</p>
             {defaultKey ? (
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => onPreset(defaultKey)}
-                className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.07em] text-electric-violet transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.07em] text-electric-blue transition-colors hover:text-carbon disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RotateCcw className="size-3" />
                 Reset
@@ -383,7 +383,7 @@ export function VoiceStep({
           </div>
         ) : null}
 
-        <Accordion type="single" collapsible className="mt-4 border-t border-hairline">
+        <Accordion type="single" collapsible className="mt-4 border-t border-mist">
           <AccordionItem value="advanced" className="border-b-0">
             <AccordionTrigger className="py-4 hover:no-underline">
               <span className="text-body-sm font-medium">
@@ -391,13 +391,13 @@ export function VoiceStep({
               </span>
             </AccordionTrigger>
             <AccordionContent className="pb-0 pr-0">
-              <div className="grid gap-x-8 gap-y-7 border-t border-hairline pt-6 md:grid-cols-2">
+              <div className="grid gap-x-8 gap-y-7 border-t border-mist pt-6 md:grid-cols-2">
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <Label className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite">
+                    <Label className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate">
                       Takes
                     </Label>
-                    <span className="tabular text-body-sm text-ink">
+                    <span className="tabular text-body-sm text-carbon">
                       {numVoices}
                     </span>
                   </div>
@@ -414,27 +414,27 @@ export function VoiceStep({
                         aria-pressed={count === numVoices}
                         onClick={() => onCandidates(count)}
                         className={cn(
-                          "tabular flex size-8 items-center justify-center border text-body-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet disabled:cursor-not-allowed disabled:opacity-40",
+                          "tabular flex size-8 items-center justify-center border text-body-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue disabled:cursor-not-allowed disabled:opacity-40",
                           count === numVoices
-                            ? "border-ink bg-ink text-white"
-                            : "border-hairline bg-white text-graphite hover:border-ink hover:text-ink",
+                            ? "border-carbon bg-carbon text-white"
+                            : "border-mist bg-white text-slate hover:border-carbon hover:text-carbon",
                         )}
                       >
                         {count}
                       </button>
                     ))}
                   </div>
-                  <p className="mt-2 text-[11px] leading-relaxed text-graphite">
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate">
                     More takes take a little longer.
                   </p>
                 </div>
 
                 <div>
                   <div className="flex items-baseline justify-between gap-4">
-                    <Label className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite">
+                    <Label className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate">
                       Variety
                     </Label>
-                    <span className="tabular text-body-sm text-ink">
+                    <span className="tabular text-body-sm text-carbon">
                       {temperatureLabel(temperature)}
                     </span>
                   </div>
@@ -448,11 +448,11 @@ export function VoiceStep({
                     disabled={disabled}
                     thumbLabel="Voice variety"
                   />
-                  <div className="mt-1 flex justify-between text-[11px] text-graphite">
+                  <div className="mt-1 flex justify-between text-[11px] text-slate">
                     <span>Consistent</span>
                     <span>More varied</span>
                   </div>
-                  <p className="mt-2 text-[11px] leading-relaxed text-graphite">
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate">
                     Lower keeps the takes close together. Higher spreads them
                     apart, with less predictable results.
                   </p>
@@ -460,7 +460,7 @@ export function VoiceStep({
 
                 {allowedSelections.length > 1 ? (
                   <div>
-                    <Label className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite">
+                    <Label className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate">
                       How the takes relate
                     </Label>
                     <ToggleGroup
@@ -480,7 +480,7 @@ export function VoiceStep({
                         </ToggleGroupItem>
                       ))}
                     </ToggleGroup>
-                    <p className="mt-2 text-[11px] leading-relaxed text-graphite">
+                    <p className="mt-2 text-[11px] leading-relaxed text-slate">
                       Varied asks for takes that differ. Independent samples
                       each take on its own.
                     </p>
@@ -492,11 +492,11 @@ export function VoiceStep({
                     <div>
                       <Label
                         htmlFor={seedFixed ? "seed" : undefined}
-                        className="text-[10px] font-medium uppercase tracking-[0.08em] text-graphite"
+                        className="text-[10px] font-medium uppercase tracking-[0.08em] text-slate"
                       >
                         Seed
                       </Label>
-                      <p className="mt-1 text-[11px] leading-relaxed text-graphite">
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate">
                         Auto draws a new seed each run.
                       </p>
                     </div>
@@ -537,7 +537,7 @@ export function VoiceStep({
                         id="seed-note"
                         className={cn(
                           "mt-2 text-[11px] leading-relaxed",
-                          seedError ? "text-error" : "text-graphite",
+                          seedError ? "text-error" : "text-slate",
                         )}
                       >
                         {seedError ??
@@ -548,7 +548,7 @@ export function VoiceStep({
                 </div>
 
                 {caps.watermark.available ? (
-                  <div className="border-t border-hairline pt-5 md:col-span-2">
+                  <div className="border-t border-mist pt-5 md:col-span-2">
                     <div className="flex items-start gap-3">
                       <Checkbox
                         id="watermark"
@@ -566,7 +566,7 @@ export function VoiceStep({
                         >
                           Audio watermark
                         </Label>
-                        <p className="mt-1 text-[11px] leading-relaxed text-graphite">
+                        <p className="mt-1 text-[11px] leading-relaxed text-slate">
                           {caps.watermark.required
                             ? "Required in this demo. It adds a machine-readable mark that identifies the audio as synthetic."
                             : "Adds a machine-readable mark that identifies the audio as synthetic."}
@@ -580,7 +580,7 @@ export function VoiceStep({
           </AccordionItem>
         </Accordion>
 
-        <div className="mt-2 border-t border-hairline pt-5">
+        <div className="mt-2 border-t border-mist pt-5">
           <div className="flex items-start gap-3">
             <Checkbox
               id="consent"
@@ -596,13 +596,13 @@ export function VoiceStep({
               >
                 I have permission to use this face.
               </Label>
-              <p className="mt-2 max-w-[560px] text-[11px] leading-relaxed text-graphite">
+              <p className="mt-2 max-w-[560px] text-[11px] leading-relaxed text-slate">
                 I understand the output is a new synthetic voice. It is not a
                 recording or an identity match, and I will not use it to
                 impersonate anyone.{" "}
                 <Link
                   href="/licenses"
-                  className="text-ink underline underline-offset-4 hover:text-electric-violet"
+                  className="text-carbon underline underline-offset-4 hover:text-electric-blue"
                 >
                   Read the limits
                 </Link>
@@ -630,12 +630,12 @@ export function VoiceStep({
         ) : null}
 
         <div
-          className="mt-4 flex items-start gap-2 border-t border-hairline pt-4 text-[11px] leading-relaxed text-graphite"
+          className="mt-4 flex items-start gap-2 border-t border-mist pt-4 text-[11px] leading-relaxed text-slate"
           role="status"
         >
           <span
             aria-hidden="true"
-            className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", dot)}
+            className={cn("mt-1.5 size-1.5 shrink-0", dot)}
           />
           <p>
             {gate.text}
@@ -645,7 +645,7 @@ export function VoiceStep({
                 <button
                   type="button"
                   onClick={gate.retry}
-                  className="font-medium text-ink underline underline-offset-4 hover:text-electric-violet"
+                  className="font-medium text-carbon underline underline-offset-4 hover:text-electric-blue"
                 >
                   Try again
                 </button>

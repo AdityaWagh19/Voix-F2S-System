@@ -14,15 +14,15 @@ export function ComingNext({
 }) {
   return (
     <section className="container-page pb-24">
-      <div className="border border-hairline bg-white p-6 sm:p-8 lg:p-10">
+      <div className="border border-mist bg-white p-6 sm:p-8 lg:p-10">
         <p className="eyebrow">Status / in progress</p>
         <h2 className="mt-5 text-heading font-normal tracking-[-0.025em]">
           {title}
         </h2>
-        <p className="mt-4 max-w-[620px] text-body leading-relaxed text-iron">
+        <p className="mt-4 max-w-[620px] text-body leading-relaxed text-slate">
           {body}
         </p>
-        <p className="mt-6 max-w-[620px] border-l-2 border-electric-violet pl-4 text-body-sm leading-relaxed text-graphite">
+        <p className="mt-6 max-w-[620px] border-l-2 border-electric-blue pl-4 text-body-sm leading-relaxed text-slate">
           {note}
         </p>
         <div className="mt-8">
