@@ -69,18 +69,23 @@ two candidates sound distinct to a listener.
 ## 4. Style calibration
 
 `voix.models.style_calibration` implements a gender-matched mean translation
-between face-derived styles and a real-style bank:
+between face-derived styles and a real-style bank. Serving applies it after the
+StyleAdapter; without it, face-derived styles sit off the real-speech manifold
+and produce audible high-band hiss.
 
 - calibration schema: `voix.style_calibration.v1`;
 - style dimension: 256;
-- default demo alpha: 1.00;
-- calibration artifact: `results/audit/style_calibration/calibration.json`;
+- serving alpha: 1.00 by default, overridable with
+  `inference.style_calibration_alpha`;
+- packaged serving artifact: `voix/data/calibration/style_calibration_v1.json`;
+- research source: `results/audit/style_calibration/calibration.json`;
 - real-style bank: `results/audit/style_calibration/real_style_bank.json`.
 
-The demo also applies a deterministic style-norm guard: if the calibrated style
+Serving also applies a deterministic style-norm guard: if the calibrated style
 exceeds the 95th percentile of the real-style bank for that gender, it is
 rescaled to the cap. The guard changes magnitude only, not direction, and is a
-robustness heuristic rather than a perceptual guarantee.
+robustness heuristic rather than a perceptual guarantee. The packaged caps are
+generated and verified by `scripts/audit/build_serving_calibration.py`.
 
 ## 5. Demo-only character layer
 

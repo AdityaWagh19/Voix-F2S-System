@@ -25,6 +25,12 @@ import torch.nn.functional as F
 from voix.models.adapter import StyleAdapter
 from voix.models.cvae import CVAE
 from voix.models.contrastive_net import ContrastiveFaceVoiceNet
+from voix.models.style_calibration import (
+    apply_translation,
+    cap_style_norm,
+    gender_for_code,
+    load_calibration as load_style_calibration,
+)
 from voix.models.tts_backend import StyleTTS2Backend
 from voix.models.watermarking import AudioSealWatermarker
 from voix.inference.candidate_selection import select_diverse_embeddings
@@ -36,8 +42,8 @@ from voix.data.feature_contract import (
     load_face_scaler,
 )
 from voix.utils.hardware import HardwareProfile, free_memory
-from voix.utils.paths import project_path
-from voix.utils.provenance import checkpoint_provenance
+from voix.utils.paths import package_path, project_path
+from voix.utils.provenance import checkpoint_provenance, sha256_file
 
 logger = logging.getLogger("voix.pipeline")
 
@@ -87,6 +93,8 @@ class VoixPipeline:
         tts_use_neural: Optional[bool] = None,
         tts_allow_fallback: Optional[bool] = None,
         validate_artifacts: bool = True,
+        style_calibration_path: Optional[str] = None,
+        use_style_calibration: Optional[bool] = None,
     ) -> None:
         # 1. Resolve Hardware Auto-Configuration.  Use the YAML-aware resolver:
         # calling detect_hardware() with no path silently ignored
@@ -235,6 +243,64 @@ class VoixPipeline:
         _cfg = load_config()
         self._inf_cfg = _cfg.get("inference", {})
 
+        # 7b. Load the serving style-manifold calibration.  Face-derived styles
+        # sit off the real-speech manifold; serving them directly produced
+        # audible 8-12 kHz hiss and, for some faces, unstable multi-second
+        # babble.  The package carries the calibrated deltas and the p95 norm
+        # caps, so a wheel does not depend on research outputs.
+        if use_style_calibration is None:
+            use_style_calibration = bool(
+                self._inf_cfg.get("style_calibration", True)
+            )
+        self.use_style_calibration = bool(use_style_calibration)
+        self.style_calibration_path: Optional[str] = (
+            str(style_calibration_path) if style_calibration_path else None
+        )
+        self.style_calibration = None
+        self.style_calibration_sha256: Optional[str] = None
+        self.style_norm_caps: Dict[str, float] = {}
+        if self.use_style_calibration:
+            resolved = (
+                Path(style_calibration_path)
+                if style_calibration_path
+                else package_path(
+                    "data", "calibration", "style_calibration_v1.json"
+                )
+            )
+            self.style_calibration_path = str(resolved)
+            if resolved.is_file():
+                self.style_calibration = load_style_calibration(resolved)
+                self.style_calibration_sha256 = sha256_file(resolved)
+                caps = self.style_calibration.get("norm_caps_p95", {})
+                self.style_norm_caps = {
+                    gender: float(caps[gender])
+                    for gender in ("female", "male")
+                    if gender in caps
+                }
+            else:
+                raise FileNotFoundError(
+                    "Style calibration is enabled but the artifact is missing at "
+                    f"{resolved}. Reinstall the package, pass a valid "
+                    "style_calibration_path, or set inference.style_calibration: "
+                    "false to serve uncalibrated styles (not recommended: they "
+                    "produce audible high-band hiss)."
+                )
+
+        self._style_calibration_alpha = self._inf_cfg.get(
+            "style_calibration_alpha"
+        )
+        if self._style_calibration_alpha is not None:
+            self._style_calibration_alpha = float(self._style_calibration_alpha)
+        self._style_norm_guard = bool(
+            self._inf_cfg.get("style_norm_guard", True)
+        )
+        self._prosody_bias_strength = float(
+            self._inf_cfg.get("prosody_bias_strength", 0.0)
+        )
+        self._loudness_lufs = float(
+            self._inf_cfg.get("loudness_target_lufs", -23.0)
+        )
+
         # 8. Structured provenance: every synthesis result records the exact
         # representation schema, checkpoint hashes, and runtime backend.
         self.provenance = checkpoint_provenance(
@@ -248,11 +314,21 @@ class VoixPipeline:
             backend=self.tts.backend_name,
             schema_version=SCHEMA_VERSION,
         )
+        self.provenance["style_calibration"] = {
+            "enabled": self.style_calibration is not None,
+            "path": self.style_calibration_path,
+            "sha256": self.style_calibration_sha256,
+            "alpha": self._style_calibration_alpha,
+            "norm_guard": self._style_norm_guard,
+            "norm_caps_p95": dict(self.style_norm_caps),
+        }
         logger.info(
-            "VOIX pipeline ready: schema=%s device=%s backend=%s",
+            "VOIX pipeline ready: schema=%s device=%s backend=%s "
+            "style_calibration=%s",
             SCHEMA_VERSION,
             self.device,
             self.tts.backend_name,
+            "on" if self.style_calibration is not None else "off",
         )
 
     def _ensure_watermarker(self) -> AudioSealWatermarker:
@@ -377,6 +453,9 @@ class VoixPipeline:
         seed: Optional[int] = None,
         face_input_is_normalized: bool = False,
         selection: Optional[str] = None,
+        loudness_lufs: Optional[float] = None,
+        prosody_bias_strength: Optional[float] = None,
+        target_f0: Optional[float] = None,
         progress_callback: Optional[Callable[[str], None]] = None,
     ) -> List[Dict[str, Any]]:
         """Generate K diverse candidate voice waveforms for a single face representation.
@@ -394,6 +473,12 @@ class VoixPipeline:
                 samples a larger pool and returns one central mode plus the
                 most dissimilar alternatives; ``None`` keeps the historical
                 independent sampling.
+            loudness_lufs: Optional integrated-loudness target override.
+                Defaults to ``inference.loudness_target_lufs``.
+            prosody_bias_strength: Optional gender/age residual override.
+                Defaults to ``inference.prosody_bias_strength`` (0 disables it).
+            target_f0: Optional absolute median F0.  Presets pass their declared
+                ``pitch_target_hz`` so the metadata matches the audio.
 
         Returns:
             List of dicts containing voice waveforms, speaker embeddings, and metadata.
@@ -410,6 +495,7 @@ class VoixPipeline:
         # Det gender/age defaults (set when face features are extracted)
         _det_gender = None
         _det_age = None
+        _preset_target_f0: Optional[float] = None
 
         # Process face input into the canonical 560-D normalized tensor.
         # All tensors/arrays are interpreted as *raw fused* FaceFeatureV2 vectors
@@ -426,6 +512,7 @@ class VoixPipeline:
                 raw_face = preset.embedding.to(self.device).float()
                 if gender is None: gender = preset.gender
                 if age is None: age = preset.age
+                _preset_target_f0 = float(preset.pitch_target_hz)
             else:
                 raw_face, _det_gender, _det_age, _ = self.extract_face_features(
                     str_path
@@ -456,6 +543,19 @@ class VoixPipeline:
             e_f = raw_face.to(self.device)
         else:
             e_f = self.normalize_face(raw_face.to(self.device))
+
+        if target_f0 is None:
+            target_f0 = _preset_target_f0
+        _gender = int(gender) if gender is not None else 1
+        _age = float(age) if age is not None else 30.0
+        effective_loudness = (
+            self._loudness_lufs if loudness_lufs is None else float(loudness_lufs)
+        )
+        effective_prosody_bias = (
+            self._prosody_bias_strength
+            if prosody_bias_strength is None
+            else float(prosody_bias_strength)
+        )
 
         # Map 560-D fused face -> 192-D ECAPA-space embedding via CFVN
         with torch.no_grad():
@@ -540,8 +640,33 @@ class VoixPipeline:
             # Dual-Head Style Adapter projection (192-D -> 256-D [timbre | prosody])
             s_hat_k = self.adapter(e_s_raw_k.unsqueeze(0))
 
-            _gender = gender if gender is not None else 1
-            _age = float(age) if age is not None else 30.0
+            # Serving calibration: translate the face-derived style onto the
+            # real-speech manifold for its gender, then optionally clamp the
+            # norm to the real-style p95.  Uncalibrated styles produced audible
+            # 8-12 kHz hiss and occasional unstable multi-second babble.
+            style_gender = gender_for_code(_gender)
+            calibration_info: Dict[str, Any] = {
+                "enabled": self.style_calibration is not None,
+                "gender": style_gender,
+                "translated": False,
+                "norm_guard": None,
+                "style_norm": None,
+            }
+            if self.style_calibration is not None:
+                s_hat_k = apply_translation(
+                    s_hat_k,
+                    self.style_calibration,
+                    style_gender,
+                    alpha=self._style_calibration_alpha,
+                )
+                calibration_info["translated"] = True
+                cap = self.style_norm_caps.get(style_gender)
+                if self._style_norm_guard and cap is not None:
+                    s_hat_k, guard_info = cap_style_norm(s_hat_k, cap)
+                    calibration_info["norm_guard"] = guard_info
+            calibration_info["style_norm"] = float(
+                torch.linalg.vector_norm(s_hat_k).item()
+            )
 
             final_duration = _inf.get("duration_scale", 1.0)
             final_beta = float(np.clip(_inf.get("beta", 0.22), 0.10, 0.90))
@@ -556,6 +681,9 @@ class VoixPipeline:
                 alpha=eff_alpha,
                 duration_scale=final_duration,
                 diffusion_steps=diffusion_steps,
+                loudness_lufs=effective_loudness,
+                target_f0=target_f0,
+                prosody_bias_strength=effective_prosody_bias,
             )
 
             _notify(
@@ -591,6 +719,7 @@ class VoixPipeline:
                 "is_watermarked": is_wm,
                 "watermark_status": wm_status,
                 "backend": self.tts.backend_name,
+                "style_calibration": calibration_info,
                 "provenance": self.provenance,
             })
 
@@ -632,6 +761,7 @@ class VoixPipeline:
             watermark=watermark,
             gender=preset.gender,
             age=preset.age,
+            target_f0=float(preset.pitch_target_hz),
         )
 
     def save_audio(

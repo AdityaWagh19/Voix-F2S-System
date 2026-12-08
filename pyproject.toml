@@ -82,6 +82,9 @@ voix = "voix.cli:main"
 where = ["."]
 include = ["voix*"]
 
+[tool.setuptools.package-data]
+voix = ["data/calibration/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]

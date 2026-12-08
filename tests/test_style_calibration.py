@@ -11,6 +11,7 @@ import torch
 from voix.models.style_calibration import (
     CALIBRATION_SCHEMA,
     apply_translation,
+    cap_style_norm,
     face_mean_for,
     fit_translation,
     gender_for_code,
@@ -171,3 +172,38 @@ def test_apply_rejects_wrong_style_width():
 def test_gender_code_mapping():
     assert gender_for_code(0) == "female"
     assert gender_for_code(1) == "male"
+
+
+def test_cap_style_norm_leaves_in_distribution_styles_untouched():
+    style = torch.tensor([[3.0, 4.0] + [0.0] * 254])
+    capped, info = cap_style_norm(style, 10.0)
+
+    assert capped is style
+    assert info["applied"] is False
+    assert info["original_norm"] == pytest.approx(5.0)
+    assert info["scale"] == 1.0
+
+
+def test_cap_style_norm_rescales_outliers_to_the_cap():
+    style = torch.tensor([[6.0, 8.0] + [0.0] * 254])
+    capped, info = cap_style_norm(style, 5.0)
+
+    assert info["applied"] is True
+    assert info["original_norm"] == pytest.approx(10.0)
+    assert float(torch.linalg.vector_norm(capped).item()) == pytest.approx(5.0)
+    assert torch.allclose(capped, style * 0.5)
+
+
+def test_packaged_serving_artifact_is_valid_and_carries_norm_caps():
+    from voix.utils.paths import package_path
+
+    path = package_path("data", "calibration", "style_calibration_v1.json")
+    calibration = load_calibration(path)
+
+    assert calibration["schema_version"] == CALIBRATION_SCHEMA
+    caps = calibration["norm_caps_p95"]
+    assert caps["female"] == pytest.approx(3.7179350588596396)
+    assert caps["male"] == pytest.approx(3.8083506138081766)
+    assert calibration["serving_artifact"]["real_style_bank_sha256"] == (
+        "edd3428481f53ddfcf12de7eea0145b92f7c5217a3d857afbc919b4150a61959"
+    )

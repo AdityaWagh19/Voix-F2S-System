@@ -24,8 +24,14 @@ face image
   -> frozen CFVN -> 192-D e_f_voice
   -> frozen CVAE -> candidate speaker embedding e_s
   -> frozen StyleAdapter -> 256-D StyleTTS2 style
+  -> gender-matched style calibration + p95 norm guard
   -> frozen StyleTTS2 -> 24 kHz waveform
 ```
+
+The style calibration is part of the serving pipeline, not a demo-only step.
+It moves the face-derived style onto the real-speech style manifold. Without
+it, serving produced audible 8-12 kHz hiss and, for some faces, unstable
+multi-second output. See `docs/QUALITY.md`.
 
 Demo-only character layer:
 
@@ -74,8 +80,9 @@ it is not the default.
   attribute.
 - **Not a production system.** The canonical models are research-only and
   VoxCeleb2/InsightFace-derived. See §9.
-- **Not a replacement for the canonical serving path.** The character layer is
-  demo-only; serving remains `CFVN -> CVAE -> StyleAdapter -> StyleTTS2`.
+- **Not a replacement for the canonical serving path.** The bounded pitch
+  character layer is demo-only. Serving applies the same style calibration and
+  norm guard but not the face-derived pitch offset.
 
 ## 3. Quick start
 
@@ -327,11 +334,9 @@ layer. Do not describe the proxy numbers as perceptual validation.
   and the norm guard. This is a diagnostic path, not the recommended demo. In
   the five-face check, several uncalibrated styles were unstable (one face had
   WER 1.0 and a collapsed F0 track), which is why calibration is the default.
-- **Canonical serving path:** unchanged. It does not apply the character layer
-  or the demo style calibration.
-
-Do not wire the character layer into serving until it passes the project's
-gates and has human validation.
+- **Canonical serving path:** applies the same gender-matched style calibration
+  and norm guard. It does not apply the bounded character pitch offset, which
+  remains demo-only until it passes the project's gates and human validation.
 
 ## 12. Reproduce the evidence
 

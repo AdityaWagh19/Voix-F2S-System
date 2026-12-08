@@ -27,12 +27,14 @@ face image
   -> frozen CFVN -> 192-D e_f_voice
   -> frozen CVAE -> candidate e_s
   -> frozen StyleAdapter
+  -> style calibration + norm guard
   -> frozen StyleTTS2 -> 24 kHz waveform
 ```
 
-The character demo adds a bounded pitch offset on top of this path. It does not
-change the canonical checkpoints or the serving path. It is documented in
-[`DEMO.md`](DEMO.md); the contracts are in [`ARCHITECTURE.md`](ARCHITECTURE.md).
+The character demo adds a bounded pitch offset on top of this path. The style
+calibration is part of serving; neither layer changes the canonical checkpoints.
+The demo is documented in [`DEMO.md`](DEMO.md); the contracts are in
+[`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## 2. Supported surface
 

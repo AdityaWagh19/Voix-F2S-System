@@ -217,15 +217,16 @@ def test_style_norm_caps_are_per_gender_p95():
 
 
 def test_style_norm_cap_only_rescales_outliers():
-    module = _load_demo_module()
+    from voix.models.style_calibration import cap_style_norm
+
     in_range = torch.tensor([[3.0, 4.0]])
-    unchanged, info = module._cap_style_norm(in_range, 5.0)
+    unchanged, info = cap_style_norm(in_range, 5.0)
     assert torch.equal(unchanged, in_range)
     assert info["applied"] is False
     assert info["scale"] == 1.0
 
     outlier = torch.tensor([[6.0, 8.0]])
-    capped, info = module._cap_style_norm(outlier, 5.0)
+    capped, info = cap_style_norm(outlier, 5.0)
     assert float(torch.linalg.vector_norm(capped)) == pytest.approx(5.0, abs=1e-6)
     assert info["applied"] is True
     assert info["original_norm"] == pytest.approx(10.0)

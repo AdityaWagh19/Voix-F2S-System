@@ -1,4 +1,4 @@
-"""Experimental style-manifold calibration for face-derived StyleTTS2 styles.
+"""Style-manifold calibration for face-derived StyleTTS2 styles.
 
 The canonical face-to-voice path (CFVN -> CVAE -> StyleAdapter) produces style
 vectors that sit off the real-speech style manifold.  A gender-matched mean
@@ -11,9 +11,9 @@ preserves every pairwise difference exactly, because the same constant is
 added to every vector.  Cross-gender differences change by the difference of
 the two gender deltas, so the transform is not a global rigid translation.
 
-This module is deliberately separate from the serving pipeline.  It does not
-load, modify, or replace any canonical checkpoint.  The demo generator applies
-it explicitly and records the artifact hash in its metadata.
+The serving pipeline applies this transform and the optional p95 norm guard
+from the packaged artifact.  It does not load, modify, or replace any
+canonical checkpoint, and the research artifact remains the source of truth.
 
 Schema: ``voix.style_calibration.v1``.
 """
@@ -167,6 +167,45 @@ def validate_calibration(calibration: Mapping[str, Any]) -> None:
             )
         if not np.isfinite(delta).all():
             raise ValueError(f"calibration delta for {gender!r} is not finite")
+    caps = calibration.get("norm_caps_p95")
+    if caps is not None:
+        if not isinstance(caps, Mapping):
+            raise ValueError("norm_caps_p95 must be a mapping")
+        for gender in GENDERS:
+            cap = float(caps.get(gender, 0.0))
+            if not np.isfinite(cap) or cap <= 0.0:
+                raise ValueError(
+                    f"norm_caps_p95[{gender!r}] must be finite and > 0, "
+                    f"got {cap!r}"
+                )
+
+
+def cap_style_norm(
+    style: torch.Tensor, cap: float
+) -> tuple[torch.Tensor, Dict[str, Any]]:
+    """Rescale a style vector only when its L2 norm exceeds ``cap``.
+
+    A constant gender translation can push an unusual face style outside the
+    real-style norm range, where StyleTTS2 becomes unstable.  The guard is
+    deterministic and leaves in-distribution styles untouched.
+    """
+    if not np.isfinite(cap) or cap <= 0.0:
+        raise ValueError(f"style norm cap must be finite and > 0, got {cap!r}")
+    norm = float(torch.linalg.vector_norm(style).item())
+    if norm <= cap:
+        return style, {
+            "cap": float(cap),
+            "original_norm": norm,
+            "applied": False,
+            "scale": 1.0,
+        }
+    scale = float(cap) / norm
+    return style * scale, {
+        "cap": float(cap),
+        "original_norm": norm,
+        "applied": True,
+        "scale": scale,
+    }
 
 
 def face_mean_for(
@@ -209,9 +248,8 @@ def apply_translation(
 
     ``deviation_gain`` scales each style's deviation from the gender-matched
     face mean before the translation is applied.  ``1.0`` is the original
-    behavior.  Values above one restore the style spread that a
-    mean-regressing adapter loses, while still mapping the face mean onto the
-    real-style mean; this is a demo calibration, not a serving path.
+    serving behavior.  Values above one restore the style spread that a
+    mean-regressing adapter loses; this is a research/demo ablation knob.
     """
     validate_calibration(calibration)
     if gender not in GENDERS:

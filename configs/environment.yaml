@@ -38,6 +38,15 @@ inference:
   loudness_target_lufs: -23.0
   enable_denoising: true
   enable_watermarking: false
+  # Serving style-manifold calibration.  Uncalibrated face-derived styles
+  # produced audible 8-12 kHz hiss and occasional unstable babble.
+  style_calibration: true
+  # null = use the artifact's fitted alpha.
+  style_calibration_alpha: null
+  style_norm_guard: true
+  # 0 disables the heuristic gender/age prosody residual; calibrated styles
+  # carry the gender signal on their own.
+  prosody_bias_strength: 0.0
 
 training:
   cvae:

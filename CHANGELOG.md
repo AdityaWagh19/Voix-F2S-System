@@ -4,6 +4,35 @@ VOIX ships two release surfaces from one codebase: `cli-v*` and `web-v*`. The
 Python package version and the web package version track the shared core
 version.
 
+## Unreleased
+
+### Core quality
+
+- Apply the gender-matched style-manifold calibration and per-gender p95 norm
+  guard in the serving pipeline, not only in the research demo. Uncalibrated
+  face-derived styles produced audible 8-12 kHz hiss and occasional unstable
+  multi-second output. Across 16 labeled faces, median serving SNR rose from
+  29.2 dB to 42.4 dB and median 10-12 kHz energy fell from -46.9 dB to
+  -67.4 dB.
+- Package the calibration artifact at
+  `voix/data/calibration/style_calibration_v1.json` so wheel installs do not
+  depend on the repository's `results/audit` tree.
+- Disable the heuristic gender/age prosody residual by default
+  (`prosody_bias_strength: 0.0`); calibrated styles carry the gender signal.
+- Apply preset `pitch_target_hz` during synthesis instead of only recording it
+  in metadata.
+- Stop peak-normalizing candidate WAVs to 0.90 on export. The synthesis backend
+  already targets -23 LUFS; peak normalization raised the noise floor of quiet
+  output by about 6 dB. Export now applies only a true-peak safety limiter.
+- Expose calibration state, style norm, and norm-guard decisions in each
+  candidate's metadata and pipeline provenance.
+
+### Research
+
+- Add `scripts/audit/build_serving_calibration.py`, which verifies the
+  calibration against the real-style bank hash, computes the per-gender p95
+  norm caps, and writes the packaged serving artifact.
+
 ## 0.1.0 - 2026-12-08
 
 First tagged release of the CLI and web surfaces.

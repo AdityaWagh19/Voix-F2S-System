@@ -84,10 +84,10 @@ table lists the serving and evaluation stack and why each component is used.
 
 `FaceFeatureV2` is formed by per-stream L2 normalization, a fixed seed-42 fusion
 projection, and speaker-disjoint z-scoring. The CVAE is the only per-request
-sampling stage; all serving components are frozen. The demo layer adds style
-calibration and a deterministic pitch offset from `e_f_voice`; AudioSeal is
-opt-in. Full shapes and artifact paths are in
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+sampling stage; all serving components are frozen. Serving applies a
+gender-matched style calibration and norm guard, while the demo adds a
+deterministic pitch offset from `e_f_voice`; AudioSeal is opt-in. Full shapes
+and artifact paths are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Quick start
 

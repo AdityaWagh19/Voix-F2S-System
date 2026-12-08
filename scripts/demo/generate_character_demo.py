@@ -45,6 +45,7 @@ from voix.inference.voice_character import (  # noqa: E402
 )
 from voix.models.style_calibration import (  # noqa: E402
     apply_translation,
+    cap_style_norm,
     gender_for_code,
     load_calibration as load_style_calibration,
 )
@@ -163,29 +164,6 @@ def _style_norm_caps(bank: Mapping[str, Any]) -> Dict[str, float]:
     return {
         gender: float(np.percentile(norms, 95))
         for gender, norms in grouped.items()
-    }
-
-
-def _cap_style_norm(
-    style: torch.Tensor, cap: float
-) -> tuple[torch.Tensor, Dict[str, Any]]:
-    """Rescale a style vector only when it exceeds ``cap``."""
-    if not np.isfinite(cap) or cap <= 0.0:
-        raise ValueError(f"style norm cap must be finite and > 0, got {cap!r}")
-    norm = float(torch.linalg.vector_norm(style).item())
-    if norm <= cap:
-        return style, {
-            "cap": float(cap),
-            "original_norm": norm,
-            "applied": False,
-            "scale": 1.0,
-        }
-    scale = float(cap) / norm
-    return style * scale, {
-        "cap": float(cap),
-        "original_norm": norm,
-        "applied": True,
-        "scale": scale,
     }
 
 
@@ -683,7 +661,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         gender_for_code(gender),
                         alpha=float(args.style_calibration_alpha),
                     )
-                    style, style_guard = _cap_style_norm(
+                    style, style_guard = cap_style_norm(
                         style, style_caps[gender_for_code(gender)]
                     )
             waveform = _synthesize_candidate(

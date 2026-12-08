@@ -115,3 +115,21 @@ class TestVoixPipeline:
                 num_voices=1,
                 selection="unknown",
             )
+
+    def test_generate_applies_serving_style_calibration(self, pipeline):
+        results = pipeline.generate(
+            face_input=torch.randn(560),
+            text="Serving calibration guard test.",
+            num_voices=2,
+            temperature=1.0,
+            watermark=False,
+        )
+
+        assert pipeline.style_calibration is not None
+        assert pipeline.style_calibration_sha256
+        for item in results:
+            info = item["style_calibration"]
+            assert info["enabled"] is True
+            assert info["translated"] is True
+            assert info["gender"] in ("female", "male")
+            assert info["style_norm"] <= pipeline.style_norm_caps[info["gender"]] + 1e-4

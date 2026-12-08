@@ -22,6 +22,7 @@ import torch
 
 from voix.inference.pipeline import VoixPipeline
 from voix.utils.artifacts import load_manifest
+from voix.utils.audio import limit_true_peak
 from voix.utils.config import get_hardware_profile
 from voix.utils.model_cache import (
     audioseal_cache_dir,
@@ -180,8 +181,15 @@ class VoiceCandidate:
     backend: str = ""
     watermark_status: str = "disabled"
 
-    def save(self, path: Union[str, Path], normalize_peak: bool = True) -> Path:
-        """Persist waveform to disk as a 24 kHz WAV file."""
+    def save(self, path: Union[str, Path], normalize_peak: bool = False) -> Path:
+        """Persist waveform to disk as a 24 kHz WAV file.
+
+        The synthesis backend already normalizes integrated loudness, so the
+        default export path must not peak-normalize again: rescaling to 0.90
+        peak overrides the loudness target and raises the noise floor of quiet
+        conditions.  Export applies only a true-peak safety limiter.
+        ``normalize_peak=True`` remains as an explicit legacy opt-in.
+        """
         target_p = Path(path)
         target_p.parent.mkdir(parents=True, exist_ok=True)
         
@@ -190,6 +198,8 @@ class VoiceCandidate:
             peak = float(np.max(np.abs(wav_data)))
             if peak > 1e-4:
                 wav_data = wav_data / peak * 0.90
+        else:
+            wav_data = limit_true_peak(wav_data)
                 
         sf.write(str(target_p), wav_data, self.sample_rate)
         self.file_path = str(target_p)
