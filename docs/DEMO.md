@@ -144,6 +144,34 @@ The repository's local test fixtures live under `data/test_subjects/` and are
 ignored by git. They are not cleared for public use. Supply your own face images
 with consent for any public demo.
 
+### Web walkthrough video
+
+`scripts/demo/record_web_demo.py` records the browser flow with Playwright:
+upload, line, the blue direction cards, generation, and playback. It removes
+the multi-minute synthesis wait, muxes the first generated WAV, and writes an
+MP4. Both servers must be running:
+
+```powershell
+python -m pip install -e ".[demo]"
+python -m playwright install chromium
+
+# terminal 1
+python -m voix serve --host 127.0.0.1 --port 8000
+
+# terminal 2
+cd web
+npm ci
+npm run build
+npm run start -- --port 3001
+
+# terminal 3, repository root
+python scripts/demo/record_web_demo.py --image inde_demo.jpg
+```
+
+The default output is `results/demo/frontend_walkthrough.mp4`. Use
+`--direction stable` for one take or `--direction wide` for five. The generated
+video is a UI walkthrough, not a perceptual validation of the voices.
+
 ## 4. Inputs and outputs
 
 ### 4.1 Inputs

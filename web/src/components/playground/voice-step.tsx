@@ -306,10 +306,10 @@ export function VoiceStep({
                 onClick={() => onPreset(preset.key)}
                 aria-pressed={selected}
                 className={cn(
-                  "group flex min-h-[160px] flex-col justify-between border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-blue disabled:cursor-not-allowed disabled:opacity-40",
+                  "group flex min-h-[160px] flex-col justify-between border bg-electric-blue p-4 text-left text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-carbon disabled:cursor-not-allowed disabled:opacity-40",
                   selected
-                    ? "border-carbon bg-carbon text-white"
-                    : "border-mist bg-white text-carbon hover:border-carbon hover:bg-ash/50",
+                    ? "border-white hover:bg-electric-blue/90"
+                    : "border-electric-blue hover:border-white/60 hover:bg-electric-blue/90",
                 )}
               >
                 <div>
@@ -322,31 +322,21 @@ export function VoiceStep({
                         className={cn(
                           "border px-1.5 py-1 text-[9px] font-medium uppercase leading-none tracking-[0.07em]",
                           selected
-                            ? "border-white/30 text-white/75"
-                            : "border-electric-blue/30 text-electric-blue",
+                            ? "border-white/50 text-white"
+                            : "border-white/30 text-white/80",
                         )}
                       >
                         Default
                       </span>
                     ) : null}
                   </div>
-                  <p
-                    className={cn(
-                      "mt-2 text-[11px] leading-relaxed",
-                      selected ? "text-white/70" : "text-slate",
-                    )}
-                  >
+                  <p className="mt-2 text-[11px] leading-relaxed text-white/80">
                     {preset.blurb}
                   </p>
                 </div>
 
                 <div className="mt-4 flex items-end justify-between gap-2">
-                  <span
-                    className={cn(
-                      "tabular text-[10px] uppercase tracking-[0.06em]",
-                      selected ? "text-white/65" : "text-slate",
-                    )}
-                  >
+                  <span className="tabular text-[10px] uppercase tracking-[0.06em] text-white/70">
                     {preset.values.num_voices}{" "}
                     {preset.values.num_voices === 1 ? "take" : "takes"}
                   </span>
@@ -355,10 +345,7 @@ export function VoiceStep({
                     temperature={preset.values.temperature}
                     selection={preset.values.selection}
                     active={selected}
-                    className={cn(
-                      "h-9 w-16 shrink-0 transition-colors",
-                      selected ? "text-white/70" : "text-electric-blue",
-                    )}
+                    className="h-9 w-16 shrink-0 text-white/80 transition-colors"
                   />
                 </div>
               </button>

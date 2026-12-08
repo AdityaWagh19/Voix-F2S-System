@@ -32,6 +32,7 @@ data/india_benchmark/audio/
 data/india_benchmark/video/
 *.wav
 *.mp4
+*.webm
 *.mp3
 !demo/**/*.wav
 

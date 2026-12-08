@@ -51,6 +51,7 @@ with it, the scope document wins.
 | `voix/inference/voice_character.py` | Demo-only character calibration and pitch mapping |
 | `voix/models/style_calibration.py` | Gender-matched style translation and norm guard |
 | `scripts/demo/run_character_demo.py` | One-command demo launcher and report verifier |
+| `scripts/demo/record_web_demo.py` | Playwright walkthrough recorder for the web demo |
 | `scripts/demo/check_api.py` | Stdlib-only live API smoke client |
 | `scripts/setup/verify_artifacts.py` | Artifact validation and restore |
 | `scripts/evaluation/ci_gate_v2.py` | Canonical identity/structure gate |
