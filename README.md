@@ -16,6 +16,19 @@ open research questions. See [`docs/SCOPE.md`](docs/SCOPE.md).
 **Use:** research and demo only. Licensing and consent constraints are in
 [Limits and licensing](#limits-and-licensing).
 
+## Two interfaces
+
+VOIX ships two surfaces from one codebase. They share the same model stack,
+artifacts, and research restrictions.
+
+| Interface | Best for | Start here |
+|---|---|---|
+| CLI and Python API | Batch runs, preflight, research scripts | `voix synth`, `voix batch`, [`docs/SETUP.md`](docs/SETUP.md) |
+| Web demo | Interactive candidate comparison | [`web/README.md`](web/README.md) |
+
+Release tags: [`cli-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/cli-v0.1.0) and [`web-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.0).
+See [`docs/RELEASES.md`](docs/RELEASES.md) for the tag policy.
+
 ## Vision
 
 VOIX tests a cross-modal representation-learning hypothesis: facial appearance
@@ -141,6 +154,22 @@ face files are deleted after synthesis, jobs expire after one hour, and the
 API key stays server-side. See [`docs/API.md`](docs/API.md) for the contract,
 environment variables, smoke-test script, and local/AWS deployment notes.
 
+### 5. Web interface
+
+With the API running on port 8000, start the Next.js app:
+
+```powershell
+cd web
+Copy-Item .env.example .env.local
+# set VOIX_API_KEY to the same value used by the API
+npm ci
+npm run build
+npm start -- --port 3001
+```
+
+Open <http://localhost:3001>. See [`web/README.md`](web/README.md) for the BFF
+surface and development commands.
+
 ## Evidence
 
 Canonical gate: [`results/ci_gate_v2.json`](results/ci_gate_v2.json).
@@ -196,6 +225,17 @@ filter candidates.
 diagnostics. Full contract: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 API contract: [`docs/API.md`](docs/API.md).
 
+## Releases
+
+| Tag | Surface | Assets |
+|---|---|---|
+| [`cli-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/cli-v0.1.0) | CLI | wheel, sdist, `SHA256SUMS` |
+| [`web-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.0) | Web | source bundle, `SHA256SUMS` |
+
+Each tag labels one surface of the same codebase. They are not separate
+branches. See [`docs/RELEASES.md`](docs/RELEASES.md) for versioning and the
+release checklist.
+
 ## Tests
 
 ```powershell
@@ -234,4 +274,5 @@ evidence · `docs/` guides · `tests/` contracts.
 - [`docs/API.md`](docs/API.md) — HTTP job API and security/deployment notes
 - [`docs/DEMO.md`](docs/DEMO.md) — character-demo guide
 - [`docs/SETUP.md`](docs/SETUP.md) — setup, artifacts, caches, and diagnostics
+- [`docs/RELEASES.md`](docs/RELEASES.md): release tags, artifacts, and checklist
 - [`results/RESEARCH_STATUS.md`](results/RESEARCH_STATUS.md) — current evidence index

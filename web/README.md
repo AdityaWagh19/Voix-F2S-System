@@ -2,7 +2,9 @@
 
 The public site for the VOIX face-to-voice research demo. Built with Next.js 16
 (App Router), React 19, Tailwind CSS 4, and shadcn-style primitives on an
-editorial cream/ink/violet system.
+editorial cream, ink, and Electric Blue system.
+
+![VOIX overview](../docs/screenshots/overview.png)
 
 ## Status
 
@@ -18,6 +20,12 @@ consent, polls job progress, and plays only the audio the API actually returns.
 When the API is unavailable, the page shows an offline state instead of
 simulated output.
 
+## Release
+
+The web surface is released as [`web-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.0).
+See [`../docs/RELEASES.md`](../docs/RELEASES.md) for the tag policy and the
+source bundle contents.
+
 ## Run locally
 
 The site needs the API running and a server-side API key. The key is never
@@ -25,14 +33,14 @@ exposed to the browser.
 
 ```powershell
 # terminal 1 — API from the repository root
-pip install -e ".[api]"
+python -m pip install -e ".[api,serving]"
 $env:VOIX_API_KEY = "replace-with-a-long-random-key"
 python -m voix serve --host 127.0.0.1 --port 8000
 
 # terminal 2 — web
 cd web
 Copy-Item .env.example .env.local   # then set the same VOIX_API_KEY
-npm install
+npm ci
 npm run dev
 ```
 
@@ -50,10 +58,17 @@ Never rename these to `NEXT_PUBLIC_*`.
 ## Scripts
 
 ```bash
-npm run dev     # development server
+npm run dev     # development server on port 3000
 npm run build   # production build
 npm start       # production server (required for the BFF)
 npm run lint    # eslint
+```
+
+For the demo production server on port 3001:
+
+```powershell
+npm run build
+npm start -- --port 3001
 ```
 
 There is no static export: the Next.js Node server hosts

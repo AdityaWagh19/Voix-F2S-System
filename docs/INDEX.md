@@ -13,6 +13,8 @@ with it, the scope document wins.
 | [`API.md`](API.md) | HTTP job API, security model, configuration, deployment |
 | [`DEMO.md`](DEMO.md) | Face-derived character demo, calibration, results, limits |
 | [`SETUP.md`](SETUP.md) | Environment, artifacts, model caches, preflight, CUDA OOM fallback |
+| [`RELEASES.md`](RELEASES.md) | Release tags, artifacts, and the two-surface policy |
+| [`../web/README.md`](../web/README.md) | Web demo setup, BFF surface, and release notes |
 
 ## Evidence and operational records
 
