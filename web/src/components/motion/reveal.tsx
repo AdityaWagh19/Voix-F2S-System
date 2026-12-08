@@ -1,24 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import {
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "motion/react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-
-const itemVariants: Variants = {
-  hidden: { y: 22, scale: 0.985 },
-  show: {
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.75, ease: EASE },
-  },
-};
 
 export function Reveal({
   children,
@@ -39,15 +26,15 @@ export function Reveal({
     <motion.div
       className={className}
       initial={
-        reduce ? false : { opacity: 0, y, scale: 0.99, filter: "blur(10px)" }
+        reduce === false
+          ? { opacity: 0, y, scale: 0.99, filter: "blur(10px)" }
+          : false
       }
-      whileInView={
-        reduce
-          ? undefined
-          : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
-      }
+      whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
       viewport={{ once, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.8, delay, ease: EASE }}
+      transition={
+        reduce ? { duration: 0 } : { duration: 0.8, delay, ease: EASE }
+      }
     >
       {children}
     </motion.div>
@@ -74,9 +61,11 @@ export function LineReveal({
     >
       <motion.span
         className="block"
-        initial={reduce ? false : { y: "115%" }}
-        animate={reduce ? undefined : { y: "0%" }}
-        transition={{ duration: 0.9, delay, ease: EASE }}
+        initial={reduce === false ? { y: "115%" } : false}
+        animate={{ y: "0%" }}
+        transition={
+          reduce ? { duration: 0 } : { duration: 0.9, delay, ease: EASE }
+        }
       >
         {children}
       </motion.span>
@@ -100,13 +89,16 @@ export function Stagger({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : "hidden"}
-      whileInView={reduce ? undefined : "show"}
+      initial={reduce === false ? "hidden" : false}
+      whileInView="show"
       viewport={{ once, margin: "0px 0px -8% 0px" }}
       variants={{
         hidden: {},
         show: {
-          transition: { staggerChildren: 0.08, delayChildren: delay },
+          transition: {
+            staggerChildren: reduce ? 0 : 0.08,
+            delayChildren: reduce ? 0 : delay,
+          },
         },
       }}
     >
@@ -122,8 +114,18 @@ export function StaggerItem({
   children: ReactNode;
   className?: string;
 }) {
+  const reduce = useReducedMotion();
+  const variants: Variants = {
+    hidden: { y: 22, scale: 0.985 },
+    show: {
+      y: 0,
+      scale: 1,
+      transition: { duration: reduce ? 0 : 0.75, ease: EASE },
+    },
+  };
+
   return (
-    <motion.div variants={itemVariants} className={className}>
+    <motion.div variants={variants} className={className}>
       {children}
     </motion.div>
   );

@@ -18,10 +18,14 @@ export function GrowBar({
   return (
     <motion.div
       className={cn("h-full origin-left bg-carbon", className)}
-      initial={reduce ? false : { scaleX: 0 }}
-      whileInView={reduce ? undefined : { scaleX: 1 }}
+      initial={reduce === false ? { scaleX: 0 } : false}
+      whileInView={{ scaleX: 1 }}
       viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }
+      }
       style={{ width: `${width}%` }}
     />
   );

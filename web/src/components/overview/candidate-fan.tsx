@@ -42,10 +42,14 @@ export function CandidateFan() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
                 key={active ?? "none"}
-                initial={reduce ? false : { opacity: 0, y: 4 }}
-                animate={reduce ? undefined : { opacity: 1, y: 0 }}
-                exit={reduce ? undefined : { opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                initial={reduce === false ? { opacity: 0, y: 4 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce === false ? { opacity: 0, y: -4 } : undefined}
+                transition={
+                  reduce
+                    ? { duration: 0 }
+                    : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
+                }
                 className="mt-1 text-[12px] text-slate"
               >
                 {active !== null

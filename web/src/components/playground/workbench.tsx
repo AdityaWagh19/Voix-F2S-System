@@ -594,21 +594,21 @@ function WorkbenchForm({
               : `step-${step}`
           }
           initial={
-            reduce
-              ? false
-              : { opacity: 0, y: 16, scale: 0.995, filter: "blur(8px)" }
+            reduce === false
+              ? { opacity: 0, y: 16, scale: 0.995, filter: "blur(8px)" }
+              : false
           }
-          animate={
-            reduce
-              ? undefined
-              : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
-          }
+          animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
           exit={
-            reduce
-              ? undefined
-              : { opacity: 0, y: -10, scale: 0.995, filter: "blur(8px)" }
+            reduce === false
+              ? { opacity: 0, y: -10, scale: 0.995, filter: "blur(8px)" }
+              : undefined
           }
-          transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+          transition={
+            reduce
+              ? { duration: 0 }
+              : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+          }
         >
         {jobId ? (
         jobQuery.isPending ? (
