@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const TAU = Math.PI * 2;
 const INK = [17, 17, 17] as const;
-const VIOLET = [0, 7, 203] as const;
+const ELECTRIC_BLUE = [0, 0, 255] as const;
 const HAIRLINE = [222, 219, 214] as const;
 const LINEN = [241, 238, 233] as const;
 const WARNING = [138, 90, 0] as const;
@@ -307,7 +307,7 @@ function drawBlob(
     context.strokeStyle = failed
       ? rgba(WARNING, 0.26 - ring * 0.06)
       : ring === 0
-        ? rgba(VIOLET, 0.24)
+        ? rgba(ELECTRIC_BLUE, 0.24)
         : rgba(INK, 0.13 - ring * 0.03);
     context.lineWidth = ring === 0 ? 0.9 : 0.6;
     context.stroke(path);
@@ -370,7 +370,7 @@ function drawOrbits(
     context.translate(centerX, centerY);
     context.rotate(tilt);
     context.strokeStyle = rgba(
-      config.selection === "diverse" ? VIOLET : INK,
+      config.selection === "diverse" ? ELECTRIC_BLUE : INK,
       config.selection === "diverse" ? 0.11 : 0.08,
     );
     context.lineWidth = 0.6;
@@ -380,12 +380,12 @@ function drawOrbits(
 
     const dotX = Math.cos(angle) * orbitX;
     const dotY = Math.sin(angle) * orbitY;
-    context.strokeStyle = rgba(VIOLET, 0.26);
+    context.strokeStyle = rgba(ELECTRIC_BLUE, 0.26);
     context.beginPath();
     context.ellipse(0, 0, orbitX, orbitY, 0, angle - 0.34, angle);
     context.stroke();
 
-    context.fillStyle = rgba(VIOLET, 0.8);
+    context.fillStyle = rgba(ELECTRIC_BLUE, 0.8);
     context.beginPath();
     context.arc(dotX, dotY, 1.7, 0, TAU);
     context.fill();
@@ -437,7 +437,7 @@ function drawProgressRing(
   if (progress > 0.001) {
     const start = -Math.PI / 2;
     const end = start + TAU * progress;
-    const color = config.mood === "failed" ? WARNING : VIOLET;
+    const color = config.mood === "failed" ? WARNING : ELECTRIC_BLUE;
 
     context.strokeStyle = rgba(color, 0.78);
     context.lineWidth = 1.6;
@@ -551,7 +551,7 @@ function drawOrb(
 
   for (const { point, violet } of points) {
     context.fillStyle = violet
-      ? rgba(VIOLET, 0.18 + point.depth * 0.5)
+      ? rgba(ELECTRIC_BLUE, 0.18 + point.depth * 0.5)
       : rgba(INK, 0.08 + point.depth * 0.26);
     context.beginPath();
     context.arc(
@@ -565,7 +565,7 @@ function drawOrb(
   }
 
   const scanPhi = state.time * 0.34;
-  context.strokeStyle = rgba(VIOLET, 0.45);
+  context.strokeStyle = rgba(ELECTRIC_BLUE, 0.45);
   context.lineWidth = 1.1;
   context.beginPath();
   for (let lat = 0; lat <= latitudeCount * 2; lat += 1) {
@@ -615,7 +615,7 @@ function drawOrb(
         radius,
       );
 
-      context.strokeStyle = rgba(VIOLET, 0.12 + from.depth * 0.4);
+      context.strokeStyle = rgba(ELECTRIC_BLUE, 0.12 + from.depth * 0.4);
       context.lineWidth = 0.8;
       context.beginPath();
       context.moveTo(from.x, from.y);
@@ -661,20 +661,20 @@ function drawWaveWindow(
     const barX = x + (index + 0.5) * gap;
 
     context.fillStyle = near
-      ? rgba(VIOLET, 0.9)
+      ? rgba(ELECTRIC_BLUE, 0.9)
       : rgba(INK, 0.18 + sample * 0.34);
     context.fillRect(barX - 0.75, centerY - barHeight / 2, 1.5, barHeight);
   }
 
   const cursorX = x + cursor * width;
-  context.strokeStyle = rgba(VIOLET, real ? 0.7 : 0.25);
+  context.strokeStyle = rgba(ELECTRIC_BLUE, real ? 0.7 : 0.25);
   context.lineWidth = 0.9;
   context.beginPath();
   context.moveTo(cursorX, y + 4);
   context.lineTo(cursorX, y + height - 4);
   context.stroke();
 
-  context.fillStyle = rgba(VIOLET, real ? 0.9 : 0.3);
+  context.fillStyle = rgba(ELECTRIC_BLUE, real ? 0.9 : 0.3);
   context.beginPath();
   context.arc(cursorX, y + 4, 2, 0, TAU);
   context.fill();

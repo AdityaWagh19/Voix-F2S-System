@@ -9,13 +9,14 @@ import {
 
 import { cn } from "@/lib/utils";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 const itemVariants: Variants = {
-  hidden: { y: 18 },
+  hidden: { y: 22, scale: 0.985 },
   show: {
     y: 0,
-    transition: { duration: 0.62, ease: EASE },
+    scale: 1,
+    transition: { duration: 0.75, ease: EASE },
   },
 };
 
@@ -37,10 +38,16 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+      initial={
+        reduce ? false : { opacity: 0, y, scale: 0.99, filter: "blur(10px)" }
+      }
+      whileInView={
+        reduce
+          ? undefined
+          : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+      }
       viewport={{ once, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.65, delay, ease: EASE }}
+      transition={{ duration: 0.8, delay, ease: EASE }}
     >
       {children}
     </motion.div>

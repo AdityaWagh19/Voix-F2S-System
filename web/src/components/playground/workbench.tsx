@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RotateCcw, ShieldCheck } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 
 import { type FaceSelection } from "@/components/playground/face-drop";
@@ -580,22 +580,36 @@ function WorkbenchForm({
         onSelect={jobId || active ? undefined : goTo}
       />
 
-      <motion.div
-        key={
-          jobId
-            ? `job-${jobId}-${
-                jobStatus === "succeeded"
-                  ? "done"
-                  : jobStatus === "failed"
-                    ? "failed"
-                    : "run"
-              }`
-            : `step-${step}`
-        }
-        initial={reduce ? false : { opacity: 0, y: 12 }}
-        animate={reduce ? undefined : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={
+            jobId
+              ? `job-${jobId}-${
+                  jobStatus === "succeeded"
+                    ? "done"
+                    : jobStatus === "failed"
+                      ? "failed"
+                      : "run"
+                }`
+              : `step-${step}`
+          }
+          initial={
+            reduce
+              ? false
+              : { opacity: 0, y: 16, scale: 0.995, filter: "blur(8px)" }
+          }
+          animate={
+            reduce
+              ? undefined
+              : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+          }
+          exit={
+            reduce
+              ? undefined
+              : { opacity: 0, y: -10, scale: 0.995, filter: "blur(8px)" }
+          }
+          transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+        >
         {jobId ? (
         jobQuery.isPending ? (
           <StartingRun />
@@ -685,8 +699,9 @@ function WorkbenchForm({
           onEditLine={() => goTo(2)}
           onSubmit={submit}
         />
-      ) : null}
-      </motion.div>
+        ) : null}
+        </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

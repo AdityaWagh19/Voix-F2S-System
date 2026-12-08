@@ -10,7 +10,7 @@ import {
 } from "@/components/face-mesh-data";
 
 const INK: readonly [number, number, number] = [17, 17, 17];
-const VIOLET: readonly [number, number, number] = [0, 7, 203];
+const ELECTRIC_BLUE: readonly [number, number, number] = [0, 0, 255];
 
 type Candidate = {
   freq: number;
@@ -302,7 +302,7 @@ function draw(
     context.stroke();
 
     context.strokeStyle = isActive
-      ? "rgba(0,7,203,0.55)"
+      ? "rgba(0,0,255,0.55)"
       : `rgba(88,88,88,${laneAlpha})`;
     context.lineWidth = isActive ? 1.2 : 1;
     context.beginPath();
@@ -353,9 +353,9 @@ function draw(
         Math.exp(-((distance / scanBand) ** 2)) *
         (state.active === null ? 0.65 : 0.4);
       const color: readonly [number, number, number] = [
-        lerp(INK[0], VIOLET[0], glow),
-        lerp(INK[1], VIOLET[1], glow),
-        lerp(INK[2], VIOLET[2], glow),
+        lerp(INK[0], ELECTRIC_BLUE[0], glow),
+        lerp(INK[1], ELECTRIC_BLUE[1], glow),
+        lerp(INK[2], ELECTRIC_BLUE[2], glow),
       ];
 
       context.strokeStyle = rgba(color, contourAlpha + glow * 0.14);
@@ -400,14 +400,14 @@ function draw(
       (state.active === null ? 0.34 : 0.22) +
       (state.pointerActive ? 0.1 : 0);
 
-    context.strokeStyle = rgba(VIOLET, scanAlpha);
+    context.strokeStyle = rgba(ELECTRIC_BLUE, scanAlpha);
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(scanLeft, scanY);
     context.lineTo(scanRight, scanY);
     context.stroke();
 
-    context.strokeStyle = rgba(VIOLET, scanAlpha * 0.55);
+    context.strokeStyle = rgba(ELECTRIC_BLUE, scanAlpha * 0.55);
     context.beginPath();
     context.moveTo(scanLeft, scanY - 3);
     context.lineTo(scanLeft, scanY + 3);
@@ -420,7 +420,7 @@ function draw(
     const candidate = CANDIDATES[state.active];
     const laneY = waveCenterY + (state.active - 1) * laneGap;
 
-    context.strokeStyle = `rgba(0,7,203,${0.25 + state.morph * 0.55})`;
+    context.strokeStyle = `rgba(0,0,255,${0.25 + state.morph * 0.55})`;
     context.lineWidth = 1.5;
     context.beginPath();
 
@@ -462,9 +462,9 @@ function draw(
       (KEY_POINTS.has(index) ? 1.35 : 1) *
       (1 + scanGlow * 0.3 + (state.pointerActive ? 0.04 : 0));
     const color: readonly [number, number, number] = [
-      lerp(INK[0], VIOLET[0], scanGlow),
-      lerp(INK[1], VIOLET[1], scanGlow),
-      lerp(INK[2], VIOLET[2], scanGlow),
+      lerp(INK[0], ELECTRIC_BLUE[0], scanGlow),
+      lerp(INK[1], ELECTRIC_BLUE[1], scanGlow),
+      lerp(INK[2], ELECTRIC_BLUE[2], scanGlow),
     ];
 
     context.fillStyle = rgba(color, faceAlpha);
@@ -501,9 +501,9 @@ function draw(
       traveler.bow * arc * (compact ? 7 : 11);
 
     const travelColor: readonly [number, number, number] = [
-      lerp(INK[0], VIOLET[0], local),
-      lerp(INK[1], VIOLET[1], local),
-      lerp(INK[2], VIOLET[2], local),
+      lerp(INK[0], ELECTRIC_BLUE[0], local),
+      lerp(INK[1], ELECTRIC_BLUE[1], local),
+      lerp(INK[2], ELECTRIC_BLUE[2], local),
     ];
     const alpha = lerp(0.3, 0.95, local);
     const travelRadius = lerp(radius * 0.9, 1.1, local);

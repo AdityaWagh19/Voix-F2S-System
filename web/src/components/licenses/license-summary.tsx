@@ -29,29 +29,29 @@ const layers = [
 export function LicenseSummary() {
   return (
     <section className="container-page pb-4">
-      <Stagger className="grid gap-px border border-mist bg-mist md:grid-cols-3">
+      <Stagger className="grid gap-px border border-electric-blue bg-mist md:grid-cols-3">
         {layers.map((layer) => {
           const Icon = layer.icon;
           return (
             <StaggerItem
               key={layer.label}
-              className="group bg-white p-6 transition-colors duration-200 ease-editorial hover:bg-white"
+              className="group bg-electric-blue p-6 text-white"
             >
               <article>
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium tabular text-slate">
+                  <span className="text-[11px] font-medium tabular text-white/60">
                     {layer.index}
                   </span>
                   <Icon
-                    className="size-4 text-slate transition-[color,transform] duration-300 ease-editorial group-hover:scale-110 group-hover:text-carbon"
+                    className="size-4 text-white/70 transition-[color,transform] duration-300 ease-editorial group-hover:scale-110 group-hover:text-white"
                     aria-hidden="true"
                   />
                 </div>
-                <p className="eyebrow mt-6">{layer.label}</p>
-                <h2 className="mt-2 text-heading-sm font-medium tracking-[-0.02em]">
+                <p className="eyebrow mt-6 text-white/70">{layer.label}</p>
+                <h2 className="mt-2 text-heading-sm font-medium tracking-[-0.02em] text-white">
                   {layer.title}
                 </h2>
-                <p className="mt-3 text-body-sm leading-relaxed text-slate">
+                <p className="mt-3 text-body-sm leading-relaxed text-white/80">
                   {layer.body}
                 </p>
               </article>

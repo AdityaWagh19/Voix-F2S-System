@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
+import { Parallax } from "@/components/motion/parallax";
 import { LineReveal, Reveal } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { CandidateFan } from "./candidate-fan";
@@ -62,9 +63,11 @@ export function Hero() {
         </Reveal>
       </div>
 
-      <Reveal className="mt-12 lg:mt-16" delay={0.28} y={24}>
-        <CandidateFan />
-      </Reveal>
+      <Parallax className="mt-12 lg:mt-16" distance={26}>
+        <Reveal delay={0.28} y={24}>
+          <CandidateFan />
+        </Reveal>
+      </Parallax>
     </section>
   );
 }

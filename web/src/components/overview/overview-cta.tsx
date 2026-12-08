@@ -39,16 +39,16 @@ const guardrails = [
 export function OverviewCta() {
   return (
     <section className="container-page pb-24 pt-4 lg:pb-32">
-      <Reveal className="border border-mist bg-ash p-6 sm:p-8 lg:p-12">
+      <Reveal className="border border-electric-blue bg-electric-blue p-6 text-white sm:p-8 lg:p-12">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
-            <p className="eyebrow">03 / Try it</p>
-            <h2 className="display-lg mt-5 max-w-[680px]">
+            <p className="eyebrow text-white/70">03 / Try it</p>
+            <h2 className="display-lg mt-5 max-w-[680px] text-white">
               Hear it for yourself.
               <br />
               Then read the limits.
             </h2>
-            <p className="mt-6 max-w-[540px] text-body leading-relaxed text-slate">
+            <p className="mt-6 max-w-[540px] text-body leading-relaxed text-white/80">
               Start with a photo you have permission to use. Listen to the
               voices it suggests, then check what this demo can and cannot do.
             </p>
@@ -99,7 +99,7 @@ export function OverviewCta() {
         </div>
 
         <Stagger
-          className="mt-10 grid gap-px border border-mist bg-mist sm:grid-cols-3"
+          className="mt-10 grid gap-px border border-white/30 bg-white/30 sm:grid-cols-3"
           delay={0.12}
         >
           {guardrails.map((guardrail) => {

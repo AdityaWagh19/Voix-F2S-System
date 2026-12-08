@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 
+import { CountUp } from "@/components/motion/count-up";
 import { GrowBar } from "@/components/motion/grow-bar";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import {
@@ -76,8 +77,15 @@ export function Evidence() {
               <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-slate">
                 {item.label}
               </p>
-              <p className="mt-4 text-[44px] font-light leading-none tracking-[-0.04em] tabular text-carbon">
-                {item.value}
+              <p
+                className="mt-4 text-[44px] font-light leading-none tracking-[-0.04em] tabular text-carbon"
+                aria-label={item.value}
+              >
+                <CountUp
+                  value={Number.parseFloat(item.value)}
+                  suffix="%"
+                  decimals={1}
+                />
               </p>
               <p className="mt-3 text-body-sm leading-relaxed text-slate">
                 {item.note}
@@ -103,38 +111,38 @@ export function Evidence() {
       </Stagger>
 
       <Reveal
-        className="mt-4 grid gap-8 border border-mist bg-ash p-6 sm:p-8 lg:grid-cols-[1.15fr_0.85fr]"
+        className="mt-4 grid gap-8 border border-electric-blue bg-electric-blue p-6 text-white sm:p-8 lg:grid-cols-[1.15fr_0.85fr]"
         delay={0.08}
       >
         <div>
-          <p className="eyebrow">How to read this</p>
-          <h3 className="mt-4 text-heading-sm font-medium tracking-[-0.02em]">
+          <p className="eyebrow text-white/70">How to read this</p>
+          <h3 className="mt-4 text-heading-sm font-medium tracking-[-0.02em] text-white">
             A retrieval test, not an identity test.
           </h3>
-          <p className="mt-3 max-w-[560px] text-body-sm leading-relaxed text-slate">
+          <p className="mt-3 max-w-[560px] text-body-sm leading-relaxed text-white/80">
             The model sees a face and ranks voices from a held-out set. A top-1
             result means the right voice came first. That is evidence of a
             statistical link, not an identity match.
           </p>
-          <p className="mt-4 text-[12px] leading-relaxed text-slate">
-            Chance top-1 is 0.85%, about 1 in 118. The violet marker shows
+          <p className="mt-4 text-[12px] leading-relaxed text-white/60">
+            Chance top-1 is 0.85%, about 1 in 118. The blue marker shows
             chance.
           </p>
         </div>
 
-        <div className="border-t border-mist pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-          <p className="eyebrow">What this does not show</p>
+        <div className="border-t border-white/25 pt-5 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+          <p className="eyebrow text-white/70">What this does not show</p>
           <ul className="mt-3">
             {notShown.map((item) => (
               <li
                 key={item}
-                className="flex gap-3 border-b border-mist py-2.5 first:pt-0 last:border-0 last:pb-0"
+                className="flex gap-3 border-b border-white/20 py-2.5 first:pt-0 last:border-0 last:pb-0"
               >
                 <span
-                  className="mt-2 size-1 shrink-0 bg-electric-blue"
+                  className="mt-2 size-1 shrink-0 bg-white"
                   aria-hidden="true"
                 />
-                <span className="text-body-sm leading-relaxed text-slate">
+                <span className="text-body-sm leading-relaxed text-white/80">
                   {item}
                 </span>
               </li>

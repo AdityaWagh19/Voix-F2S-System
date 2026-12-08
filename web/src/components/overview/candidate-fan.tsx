@@ -30,7 +30,7 @@ export function CandidateFan() {
   };
 
   return (
-    <div className="border border-mist bg-ash p-3 sm:p-5 lg:p-6">
+    <div className="border border-electric-blue bg-electric-blue p-3 text-white sm:p-5 lg:p-6">
       <div className="overflow-hidden border border-mist bg-white">
         <div className="flex items-start justify-between gap-4 border-b border-mist px-4 py-3 sm:px-5">
           <div>
@@ -134,21 +134,21 @@ export function CandidateFan() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 border-t border-mist pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[12px] leading-relaxed text-slate">
+      <div className="mt-4 flex flex-col gap-2 border-t border-white/25 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[12px] leading-relaxed text-white/80">
           An illustration of the idea, not a real result. No identity match.
         </p>
         {pinned !== null ? (
           <button
             type="button"
             onClick={() => setPinned(null)}
-            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-carbon underline decoration-mist underline-offset-4 hover:decoration-electric-blue"
+            className="inline-flex items-center gap-1.5 text-[12px] font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
             Clear selection
           </button>
         ) : (
-          <p className="text-[12px] text-slate">
+          <p className="text-[12px] text-white/70">
             Select a voice to trace its waveform
           </p>
         )}
