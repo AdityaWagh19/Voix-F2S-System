@@ -80,9 +80,9 @@ needs the API from the repository or the CLI release.
 7. Create annotated tags and push them:
 
    ```powershell
-   git tag -a cli-v0.1.0 -m "VOIX CLI 0.1.0"
-   git tag -a web-v0.1.0 -m "VOIX Web 0.1.0"
-   git push origin cli-v0.1.0 web-v0.1.0
+   git tag -a cli-v0.1.1 -m "VOIX CLI 0.1.1"
+   git tag -a web-v0.1.1 -m "VOIX Web 0.1.1"
+   git push origin cli-v0.1.1 web-v0.1.1
    ```
 
 8. Watch the `Release CLI` and `Release Web` workflows. Each workflow builds the

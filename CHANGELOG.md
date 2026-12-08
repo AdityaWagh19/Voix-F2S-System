@@ -4,7 +4,7 @@ VOIX ships two release surfaces from one codebase: `cli-v*` and `web-v*`. The
 Python package version and the web package version track the shared core
 version.
 
-## Unreleased
+## 0.1.1 - 2026-12-08
 
 ### Core quality
 

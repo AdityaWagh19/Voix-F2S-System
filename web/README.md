@@ -22,7 +22,7 @@ simulated output.
 
 ## Release
 
-The web surface is released as [`web-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.0).
+The web surface is released as [`web-v0.1.1`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.1).
 See [`../docs/RELEASES.md`](../docs/RELEASES.md) for the tag policy and the
 source bundle contents.
 

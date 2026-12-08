@@ -26,7 +26,7 @@ artifacts, and research restrictions.
 | CLI and Python API | Batch runs, preflight, research scripts | `voix synth`, `voix batch`, [`docs/SETUP.md`](docs/SETUP.md) |
 | Web demo | Interactive candidate comparison | [`web/README.md`](web/README.md) |
 
-Release tags: [`cli-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/cli-v0.1.0) and [`web-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.0).
+Release tags: [`cli-v0.1.1`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/cli-v0.1.1) and [`web-v0.1.1`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.1).
 See [`docs/RELEASES.md`](docs/RELEASES.md) for the tag policy.
 
 ## Vision
@@ -229,8 +229,8 @@ API contract: [`docs/API.md`](docs/API.md).
 
 | Tag | Surface | Assets |
 |---|---|---|
-| [`cli-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/cli-v0.1.0) | CLI | wheel, sdist, `SHA256SUMS` |
-| [`web-v0.1.0`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.0) | Web | source bundle, `SHA256SUMS` |
+| [`cli-v0.1.1`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/cli-v0.1.1) | CLI | wheel, sdist, `SHA256SUMS` |
+| [`web-v0.1.1`](https://github.com/AdityaWagh19/Voix-F2S-System/releases/tag/web-v0.1.1) | Web | source bundle, `SHA256SUMS` |
 
 Each tag labels one surface of the same codebase. They are not separate
 branches. See [`docs/RELEASES.md`](docs/RELEASES.md) for versioning and the

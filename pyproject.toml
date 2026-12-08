@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voix-f2s"
-version = "0.1.0"
+version = "0.1.1"
 description = "Probabilistic Face-to-Voice Generation Through Cross-Modal Identity Modeling"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -81,7 +81,7 @@ pipeline.
   "status": "ready",
   "ready": true,
   "device": "cuda",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "checks": {
     "artifacts": true,
     "tts_backend": true,
