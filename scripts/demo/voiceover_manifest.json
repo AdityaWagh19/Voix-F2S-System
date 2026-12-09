@@ -1,0 +1,87 @@
+{
+  "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+  "voice_name": "George - Warm, Captivating Storyteller",
+  "model_id": "eleven_multilingual_v2",
+  "output_format": "mp3_44100_128",
+  "voice_settings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 0.97
+  },
+  "clips": [
+    {
+      "id": "01_overview",
+      "text": "A face is only a hint. Vwah reads it, then generates new voices. Not a recording. Not an identity match. One photo.",
+      "target_in": 0.6,
+      "target_out": 9.4
+    },
+    {
+      "id": "02_licenses",
+      "text": "Open code. Restricted weights. Synthetic output. The limits are built in.",
+      "target_in": 10.3,
+      "target_out": 14.6
+    },
+    {
+      "id": "03a_photo",
+      "text": "Start with one photo. Vwah checks the image, shows its dimensions, and keeps the preview local.",
+      "target_in": 15.3,
+      "target_out": 22.2
+    },
+    {
+      "id": "03b_line",
+      "text": "Confirm the line it will speak.",
+      "target_in": 22.4,
+      "target_out": 24.4
+    },
+    {
+      "id": "03c_direction",
+      "text": "Choose a direction. Three takes, here.",
+      "target_in": 24.6,
+      "target_out": 27.8
+    },
+    {
+      "id": "04_run_wait",
+      "text": "While the model works, each take resolves in turn.",
+      "target_in": 29.6,
+      "target_out": 33.6
+    },
+    {
+      "id": "05_result",
+      "text": "Three new voices from the same face.",
+      "target_in": 33.8,
+      "target_out": 36.4
+    },
+    {
+      "id": "06_take_one",
+      "text": "Take one.",
+      "target_in": 36.6,
+      "target_out": 37.6
+    },
+    {
+      "id": "07_take_two",
+      "text": "Take two.",
+      "target_in": 41.6,
+      "target_out": 42.6
+    },
+    {
+      "id": "08_take_three",
+      "text": "Take three.",
+      "target_in": 46.3,
+      "target_out": 47.3
+    },
+    {
+      "id": "09_playground_outro",
+      "text": "Same source, different timbres. Download any take as a wave file.",
+      "target_in": 51.0,
+      "target_out": 54.4
+    },
+    {
+      "id": "10_closing",
+      "text": "Vwah. A face is a hint. The voice is generated.",
+      "target_in": 55.7,
+      "target_out": 59.5
+    }
+  ]
+}

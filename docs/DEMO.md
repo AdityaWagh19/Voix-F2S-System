@@ -172,6 +172,69 @@ The default output is `results/demo/frontend_walkthrough.mp4`. Use
 `--direction stable` for one take or `--direction wide` for five. The generated
 video is a UI walkthrough, not a perceptual validation of the voices.
 
+### Product demo video (60 s)
+
+The 60-second product reel is built from a real browser capture, an ElevenLabs
+narration, and the three WAVs generated during that capture.
+
+| Piece | Script / asset |
+|---|---|
+| Capture | `scripts/demo/record_product_demo.py` |
+| Narration | `scripts/demo/generate_voiceover.py` + `scripts/demo/voiceover_manifest.json` |
+| Cut selection | `scripts/demo/make_contact_sheets.py` + `results/demo/raw/cut.json` |
+| Closing card | `scripts/demo/make_end_card.py` |
+| Master | `scripts/demo/build_product_demo.py` |
+
+Capture a new run (both servers up, as above):
+
+```powershell
+python scripts/demo/record_product_demo.py --image inde_demo.jpg `
+  --out-dir results\demo\raw --json
+python scripts/demo/make_contact_sheets.py --start 0 --end 40 --fps 2
+```
+
+Generate the narration and closing card, write `results/demo/raw/cut.json`
+from the timestamped sheets, then build:
+
+```powershell
+python scripts/demo/generate_voiceover.py
+python scripts/demo/make_end_card.py
+python scripts/demo/build_product_demo.py --preview
+python scripts/demo/build_product_demo.py
+```
+
+`generate_voiceover.py` caches each clip, so reruns do not spend credits.
+
+The final file is `results/demo/voix_demo_60s.mp4`: 60.00 s, 1920x1080,
+30 fps, H.264/AAC 48 kHz stereo. Audio is normalized with `loudnorm` to
+-16 LUFS / -2 dBTP (measured -16.4 LUFS integrated, -2.0 dBTP true peak).
+A Whisper `small` transcript of the mix matches all 12 narration lines and
+places the three take introductions just before their real audio.
+
+Structure: overview 0-10 s, licenses 10-15.2 s, playground 15.2-55 s,
+closing card 55-60 s. The three generated takes are placed at 36.4, 41.2,
+and 46.0 s. Narration cue points are in `VOICE_CUES` in the build script.
+
+The synthesis wait is real footage retimed about 50x and is labeled
+`Synthesis time-lapse - real run takes minutes`. The video only shows the
+actual UI, the actual generated takes, and the product's own disclosures. It
+makes no identity, demographic, or impersonation claim.
+
+Voice: ElevenLabs `George` (`JBFqnCBsd6RMkjVDRZzb`), `eleven_multilingual_v2`,
+speed 0.97. `generate_voiceover.py` reads `ELEVENLABS_API_KEY` from `.env`
+(gitignored). The 12 clips total about 41 s and used 579 characters of the
+free tier. Do not commit `.env`; rotate the key after sharing a machine or the
+repository.
+
+**Face-image consent is a release gate.** `inde_demo.jpg` is an untracked
+local file. Written consent for the person in the image has been confirmed for
+the published 60-second demo; the image itself is not committed. Any new face
+image, re-recording, or extended cut needs its own consent. The same rule
+applies to any face image under `data/test_subjects/`.
+
+The published video is embedded in the top-level `README.md` as a GitHub
+`user-attachments` asset, the only URL form GitHub renders as an inline player.
+
 ## 4. Inputs and outputs
 
 ### 4.1 Inputs

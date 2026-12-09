@@ -16,6 +16,19 @@ open research questions. See [`docs/SCOPE.md`](docs/SCOPE.md).
 **Use:** research and demo only. Licensing and consent constraints are in
 [Limits and licensing](#limits-and-licensing).
 
+## Demo
+
+60-second walkthrough of the web demo: the overview and license pages, then
+three takes generated from one face image.
+
+https://github.com/user-attachments/assets/684fad4f-e21f-49fa-a0c6-8bce921ed6e7
+
+The video shows the real UI and the actual generated takes; the synthesis wait
+is labeled as a time-lapse and the narration is synthetic (ElevenLabs). It is a
+research demo of synthetic voices, not impersonation. The demo subject
+consented to the use of their image. Build details are in
+[`docs/DEMO.md`](docs/DEMO.md).
+
 ## Two interfaces
 
 VOIX ships two surfaces from one codebase. They share the same model stack,

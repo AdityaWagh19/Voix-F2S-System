@@ -1,7 +1,12 @@
- Virtual environment
+# Virtual environment
 .venv/
 venv/
 env/
+
+# Local secrets
+.env
+.env.local
+.secrets/
 
 # Python
 __pycache__/
@@ -35,6 +40,11 @@ data/india_benchmark/video/
 *.webm
 *.mp3
 !demo/**/*.wav
+
+# Demo capture intermediates (local only; cut.json is the shared edit point)
+results/demo/raw/*
+!results/demo/raw/cut.json
+results/demo/voiceover/
 
 # Experiment outputs
 artifacts/*.png
@@ -73,6 +83,7 @@ data/raw/
 # Local test assets
 inde/
 inde.jpeg
+inde_demo.jpg
 
 # Stress test assets and local evaluation artifacts
 artifacts/stress_test/

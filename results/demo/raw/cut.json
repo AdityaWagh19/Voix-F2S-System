@@ -1,0 +1,22 @@
+{
+  "source": "product_demo_raw.webm",
+  "note": "Cut points chosen from timestamped contact sheets (run 5). Times are seconds in the raw WebM.",
+  "segments": [
+    { "name": "s01_hero", "in": 0.928, "out": 6.171, "target": 5.2 },
+    { "name": "s02_field", "in": 6.171, "out": 9.156, "target": 3.2 },
+    { "name": "s03_to_licenses", "in": 9.156, "out": 11.875, "target": 1.6 },
+    { "name": "s04_licenses", "in": 11.875, "out": 18.5, "target": 5.2 },
+    { "name": "s05_playground", "in": 18.9, "out": 20.109, "target": 1.4 },
+    { "name": "s06_meta", "in": 20.109, "out": 22.828, "target": 2.8 },
+    { "name": "s07_hold", "in": 22.828, "out": 25.2, "target": 2.4 },
+    { "name": "s08_line", "in": 25.2, "out": 27.8, "target": 2.6 },
+    { "name": "s09_dirs", "in": 27.8, "out": 31.4, "target": 3.6 },
+    { "name": "s10_consent", "in": 31.4, "out": 33.0, "target": 1.6 },
+    { "name": "s11_wait", "in": 33.0, "out": 203.968, "target": 3.4 },
+    { "name": "s12_reveal", "in": 203.968, "out": 205.453, "target": 1.8 },
+    { "name": "s13_hold", "in": 205.453, "out": 206.859, "target": 1.6 },
+    { "name": "s14_take1", "in": 206.859, "out": 212.031, "target": 4.8 },
+    { "name": "s15_take2", "in": 212.031, "out": 217.078, "target": 4.8 },
+    { "name": "s16_take3", "in": 217.078, "out": 226.4, "target": 9.0 }
+  ]
+}
